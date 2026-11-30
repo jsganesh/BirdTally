@@ -60,6 +60,8 @@ export interface Sighting extends RecordMeta {
   possibleCaptive?: boolean;
   /** Recorded after a warning that the bird is not on the trip's regional species lists. */
   unusualHere?: boolean;
+  /** Place the user typed, copied from the current place when the entry was added. */
+  place?: string;
   /** Notebook marks such as 'photo' or 'lifer' (see core/tags.ts). Unknown values come from a newer app version. */
   tags?: string[];
   /** Deleted, and its details and media permanently removed. Only the "deleted" mark is kept, for merging. */
@@ -169,6 +171,12 @@ export interface TaxonomyInfo {
   count: number;
 }
 
+/** The place typed on Today. `position` is the first GPS fix of an entry made there. */
+export interface CurrentPlace {
+  name: string;
+  position?: GeoPoint;
+}
+
 export interface Settings {
   deviceId: string;
   deviceName: string;
@@ -178,6 +186,8 @@ export interface Settings {
   /** Short hint lines under unclear buttons. Absent counts as on. */
   showHints?: boolean;
   ebirdApiKey?: string;
+  /** Copied onto new entries until changed. Kept on this device only. */
+  place?: CurrentPlace;
   theme: 'auto' | 'light' | 'dark';
   lastBackupAt?: string;
   entriesSinceBackup: number;

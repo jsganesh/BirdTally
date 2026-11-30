@@ -52,9 +52,11 @@ describe('daySheet', () => {
     );
   });
 
-  it('names the place from GPS when no checklist has a name, else gives the date alone', () => {
+  it('names the place from typed places, then GPS, when no checklist has a name, else gives the date alone', () => {
     const fix = { lat: 9.617123, lng: 76.430104, at: at('01:00') };
     expect(daySheet('Thu', [entry({ speciesCode: 'eurgol', position: fix })], [], name).split('\n')[0]).toBe('Thu · GPS 9.61712, 76.43010');
     expect(daySheet('Thu', [entry({ speciesCode: 'eurgol', positionStatus: 'denied' })], [outing()], name).split('\n')[0]).toBe('Thu');
+    const typed = [entry({ id: 'x', place: 'Lake', position: fix }), entry({ id: 'y', place: 'Marsh' }), entry({ id: 'z', place: 'Lake' })];
+    expect(daySheet('Thu', typed, [], name).split('\n')[0]).toBe('Thu · Lake, Marsh');
   });
 });

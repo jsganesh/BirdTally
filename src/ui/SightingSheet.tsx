@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
+import { cleanPlace } from '../core/place';
 import type { CountMode, Detection, Sighting } from '../core/types';
 import { db } from '../db';
 import { addMedia, deleteSighting, restoreSighting, updateSighting } from '../store';
@@ -172,6 +173,10 @@ export function SightingSheet({ id, onClose }: { id: string; onClose: () => void
       <label className="field">
         Note
         <DraftField multiline stored={s.note ?? ''} onSave={(v) => set({ note: v || undefined })} />
+      </label>
+      <label className="field">
+        Place
+        <DraftField stored={s.place ?? ''} placeholder="e.g. Kumarakom, lake trail" onSave={(v) => set({ place: cleanPlace(v) })} />
       </label>
       <label className="field">
         Merlin suggested (typed by you; nothing is synced from Merlin)

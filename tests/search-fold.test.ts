@@ -15,7 +15,9 @@ const taxa = [
   taxon('y00001', 'European/Gray-crowned Goldfinch', 'slash'),
   taxon('amegfi', 'American Goldfinch', 'species', ['AMGO']),
   taxon('mallar3', 'Mallard', 'species', ['MALL']),
-  taxon('mallar2', 'Mallard (Domestic type)', 'domestic')
+  taxon('mallar2', 'Mallard (Domestic type)', 'domestic'),
+  taxon('litspa1', 'Little Sparrowhawk'),
+  taxon('houspa', 'House Sparrow')
 ];
 const index = buildIndex(taxa, ['en']);
 const split = (q: string) => splitFolded(searchTaxa(index, q, { limit: 40 }), q);
@@ -46,5 +48,15 @@ describe('a code that spells a word', () => {
   it('still wins when no name has the word', () => {
     expect(split('eugo').main[0].taxon.en).toBe('European Goldfinch');
     expect(split('MALL').main[0].taxon.en).toBe('Mallard');
+  });
+});
+
+describe('a whole word', () => {
+  it('beats the start of a longer word', () => {
+    expect(split('sparrow').main.map((h) => h.taxon.en)).toEqual(['House Sparrow', 'Little Sparrowhawk']);
+  });
+
+  it('still finds the longer word when typed', () => {
+    expect(split('sparrowh').main[0].taxon.en).toBe('Little Sparrowhawk');
   });
 });

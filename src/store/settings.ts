@@ -1,3 +1,4 @@
+import { cleanPlace } from '../core/place';
 import { newId, newMeta } from '../core/records';
 import type { GeoPoint, Sighting, Trip } from '../core/types';
 import { db, type SettingsRow } from '../db';
@@ -35,6 +36,20 @@ function guessDeviceName(): string {
 export async function updateSettings(changes: Partial<SettingsRow>) {
   await getSettings();
   await db.settings.update('main', changes);
+}
+
+/** Set the place typed on Today. A new name forgets the old one's position; empty clears it. */
+export async function setPlace(name: string) {
+  const st = await getSettings();
+  const clean = cleanPlace(name);
+  if (clean === st.place?.name) return;
+  await db.settings.update('main', { place: clean ? { name: clean } : undefined });
+}
+
+/** "Yes, still here": the place now starts from this position. */
+export async function confirmPlace(position: GeoPoint) {
+  const { place } = await getSettings();
+  if (place) await db.settings.update('main', { place: { ...place, position } });
 }
 
 // ---------- location: one fix per entry, never continuous tracking ----------

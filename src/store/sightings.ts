@@ -2,9 +2,9 @@ import { clearable, stripSighting } from '../core/clearing';
 import { currentOffsetMin, currentZone } from '../core/geotime';
 import { newMeta, touch } from '../core/records';
 import { toggled, type Tag } from '../core/tags';
-import type { CountMode, Detection, ID, MediaMeta, Sighting } from '../core/types';
+import type { CountMode, Detection, GeoPoint, ID, MediaMeta, Outing, Sighting } from '../core/types';
 import { db } from '../db';
-import { bumpOutingTx } from './outings';
+import { bumpOutingTx, editOutingTx } from './outings';
 import { getPosition, getSettings } from './settings';
 
 
@@ -38,21 +38,35 @@ export async function addSighting(input: NewSighting): Promise<Sighting> {
     detection: input.detection ?? 'seen',
     note: input.note,
     unusualHere: input.unusualHere,
+    place: st.place?.name,
     mediaIds: [],
     idHistory: input.speciesCode ? [{ at: iso, speciesCode: input.speciesCode, source: 'me' }] : []
   };
   await db.transaction('rw', db.sightings, db.settings, db.outings, async () => {
     await db.sightings.put(s);
     await db.settings.where('key').equals('main').modify((row) => void (row.entriesSinceBackup = (row.entriesSinceBackup ?? 0) + 1));
-    if (s.outingId) await bumpOutingTx(s.outingId, st.deviceId);
+    if (s.outingId) await editOutingTx(s.outingId, await nameFromPlace(s), st.deviceId);
   });
   void getPosition().then(({ pos, status }) =>
-    db.transaction('rw', db.sightings, async () => {
+    db.transaction('rw', db.sightings, db.settings, async () => {
       const cur = await db.sightings.get(s.id);
       if (cur && cur.positionStatus === 'pending') await db.sightings.put(touch(cur, { position: pos, positionStatus: status }, st.deviceId));
+      await anchorPlaceTx(s.place, pos);
     })
   );
   return s;
+}
+
+/** The entry's place names its checklist, if the checklist has no name yet. */
+async function nameFromPlace(s: Sighting): Promise<Partial<Outing>> {
+  const o = s.outingId ? await db.outings.get(s.outingId) : undefined;
+  return s.place && o && !o.locationName ? { locationName: s.place } : {};
+}
+
+/** The current place gets its position from the first located entry made there. */
+async function anchorPlaceTx(place: string | undefined, pos: GeoPoint | undefined) {
+  const row = await db.settings.get('main');
+  if (pos && place && row?.place?.name === place && !row.place.position) await db.settings.update('main', { place: { name: place, position: pos } });
 }
 
 // Every read-modify-write runs inside a transaction so two quick edits (e.g. typing a field

@@ -1,6 +1,7 @@
 // Boundary check for BirdTally files. An imported file is untrusted: a damaged or hand-edited
 // record must be refused before it reaches storage, where a missing list or a wrong type
 // would break the app or win a merge it should not.
+import { MAX_PLACE } from './place';
 import { BACKUP_FORMAT, BACKUP_FORMAT_VERSION, type BirdTallyFile } from './merge';
 
 type Check = (v: unknown) => boolean;
@@ -68,6 +69,7 @@ const SIGHTING: Spec = {
   merlinSuggestion: optional(str),
   possibleCaptive: optional(bool),
   unusualHere: optional(bool),
+  place: optional((v) => typeof v === 'string' && v.length <= MAX_PLACE),
   // Any short words, so a tag added by a newer version does not make the file fail to import.
   tags: optional((v) => Array.isArray(v) && v.length <= 30 && v.every((t) => typeof t === 'string' && t.length > 0 && t.length <= 30)),
   cleared: optional(bool),

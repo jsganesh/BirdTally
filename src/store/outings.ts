@@ -90,7 +90,8 @@ export async function confirmProposal(p: OutingProposal): Promise<Outing> {
     version: 1,
     submission: 'draft',
     observers: st.defaultObservers,
-    protocol: 'Incidental'
+    protocol: 'Incidental',
+    locationName: first?.place
   };
   await db.transaction('rw', db.outings, db.sightings, async () => {
     await db.outings.put(o);

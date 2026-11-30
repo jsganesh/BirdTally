@@ -164,6 +164,8 @@ function nameScore(n: string, q: string, tokens: string[]): number {
   if (n === q) return 90;
   if (n.startsWith(q)) return 80;
   const words = n.split(' ');
+  // A whole word ("sparrow" in House Sparrow) beats the start of a longer one (Sparrowhawk).
+  if (tokens.every((tk) => words.includes(tk))) return tokens.length > 1 ? 75 : 74;
   if (tokens.every((tk) => words.some((w) => w.startsWith(tk)))) return tokens.length > 1 ? 72 : 70;
   if (q.length >= 3 && n.includes(q)) return 30;
   return 0;

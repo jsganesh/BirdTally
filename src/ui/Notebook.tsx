@@ -45,6 +45,7 @@ export function Notebook() {
           ...(t?.codes ?? []),
           s.note,
           s.merlinSuggestion,
+          s.place,
           o?.locationName,
           o?.ebirdChecklistId,
           s.tripId ? tripById.get(s.tripId)?.name : '',
@@ -112,7 +113,8 @@ export function Notebook() {
                         {[
                           names.alt(s.speciesCode),
                           s.countMode === 'present' ? 'X' : `${s.countMode === 'estimate' ? '~' : ''}${s.count}`,
-                          o ? (o.locationName ?? 'in a birding session') : 'not in a birding session',
+                          s.place,
+                          o ? (o.locationName && o.locationName !== s.place ? o.locationName : 'in a birding session') : 'not in a birding session',
                           o?.ebirdChecklistId,
                           s.note
                         ]

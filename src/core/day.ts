@@ -13,11 +13,13 @@ export function gpsLabel(newest: Sighting | undefined): string {
   return 'No GPS fix';
 }
 
-/** The day's place: its checklists' location names, else the first GPS fix. */
+/** The day's place: its checklists' location names, else the places typed on its entries, else the first GPS fix. */
 function dayPlace(entries: Sighting[], outings: Outing[]): string | undefined {
   const ids = new Set(entries.map((s) => s.outingId));
   const named = [...new Set(outings.filter((o) => ids.has(o.id) && o.locationName?.trim()).map((o) => o.locationName!.trim()))];
   if (named.length) return named.join(', ');
+  const typed = [...new Set(entries.map((s) => s.place).filter(Boolean))];
+  if (typed.length) return typed.join(', ');
   const fix = entries.find((s) => s.position)?.position;
   return fix && `GPS ${fix.lat.toFixed(5)}, ${fix.lng.toFixed(5)}`;
 }

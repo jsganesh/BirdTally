@@ -104,7 +104,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
         </button>
       )}
 
-      <TodayHeader outing={activeOuting} newest={todays[0]} />
+      <TodayHeader place={settings?.place} newest={todays[0]} />
 
       {lastFix && (
         <RegionNotice position={lastFix.position} what={`Your last GPS fix (${names.name(lastFix.speciesCode)}, ${timeOf(lastFix.observedAt, lastFix.utcOffsetMin)})`} onSetup={() => go('setup')} />
