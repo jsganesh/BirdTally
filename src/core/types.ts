@@ -177,6 +177,14 @@ export interface CurrentPlace {
   position?: GeoPoint;
 }
 
+/** What the last eBird history import brought in. The rows themselves live in the `history` table. */
+export interface HistoryStatus {
+  importedAt: string;
+  observations: number;
+  species: number;
+  unmatched: string[];
+}
+
 export interface Settings {
   deviceId: string;
   deviceName: string;
@@ -188,6 +196,8 @@ export interface Settings {
   ebirdApiKey?: string;
   /** Copied onto new entries until changed. Kept on this device only. */
   place?: CurrentPlace;
+  /** Present once an eBird history file has been imported. Not part of backups: eBird can send it again. */
+  history?: HistoryStatus;
   theme: 'auto' | 'light' | 'dark';
   lastBackupAt?: string;
   entriesSinceBackup: number;

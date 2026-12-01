@@ -6,19 +6,23 @@ import type { Sighting } from '../core/types';
 import { db } from '../db';
 import { restoreSighting } from '../store';
 import { DeletedCleaner } from './DeletedCleaner';
-import { useNames, useTaxonomy } from './hooks';
+import { useNames, useSettings, useTaxonomy } from './hooks';
 import { DaySheet } from './DaySheet';
+import { LifeList, NotOnEbird } from './LifeViews';
 import { SightingSheet } from './SightingSheet';
 import { tagMarks } from '../core/tags';
 import { dayLabel, timeOf } from './util';
 
-type Filter = 'all' | 'pending' | 'deleted';
+type Filter = 'all' | 'pending' | 'deleted' | 'life' | 'noebird';
+const LABEL: Record<Filter, string> = { all: 'All', pending: 'To identify', deleted: 'Deleted', life: 'Life list', noebird: 'Not on eBird' };
 
 /** Personal archive: every sighting, whether or not it ever reaches eBird. */
 export function Notebook() {
   const names = useNames();
   const { taxa } = useTaxonomy();
-  const [filter, setFilter] = useState<Filter>('all');
+  const hasHistory = !!useSettings()?.history;
+  const [chosen, setFilter] = useState<Filter>('all');
+  const filter: Filter = chosen === 'noebird' && !hasHistory ? 'all' : chosen; // Remove in Setup hides that view
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string>();
   const [sheetDay, setSheetDay] = useState<{ key: string; title: string }>();
@@ -28,7 +32,9 @@ export function Notebook() {
   const outingById = useMemo(() => new Map((outings ?? []).map((o) => [o.id, o])), [outings]);
   const tripById = useMemo(() => new Map((trips ?? []).map((t) => [t.id, t])), [trips]);
 
+  const isList = filter === 'life' || filter === 'noebird'; // species lists, not entries
   const rows = useMemo(() => {
+    if (isList) return [];
     const nq = normalize(q);
     return (all ?? []).filter((s) => {
       if (filter === 'deleted' ? !s.deleted : s.deleted) return false;
@@ -56,7 +62,7 @@ export function Notebook() {
       );
       return nq.split(' ').every((tk) => hay.includes(tk));
     });
-  }, [all, filter, q, taxa, outingById, tripById]);
+  }, [all, filter, isList, q, taxa, outingById, tripById]);
 
   const byDay = useMemo(() => {
     const m = new Map<string, Sighting[]>();
@@ -80,17 +86,21 @@ export function Notebook() {
         aria-label="Search notebook"
       />
       <div className="seg" role="group" aria-label="Filter">
-        {(['all', 'pending', 'deleted'] as Filter[]).map((f) => (
+        {(['all', 'pending', 'deleted', 'life', ...(hasHistory ? ['noebird'] : [])] as Filter[]).map((f) => (
           <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-            {f === 'all' ? 'All' : f === 'pending' ? 'To identify' : 'Deleted'}
+            {LABEL[f]}
           </button>
         ))}
       </div>
       {filter === 'deleted' && <DeletedCleaner />}
-      <div className="muted small">
-        {rows.length} entries · {speciesCount} species
-      </div>
-      {byDay.length === 0 && <div className="empty card">No entries match.</div>}
+      {filter === 'life' && <LifeList q={q} />}
+      {filter === 'noebird' && <NotOnEbird q={q} onOpen={setOpen} />}
+      {!isList && (
+        <div className="muted small">
+          {rows.length} entries · {speciesCount} species
+        </div>
+      )}
+      {!isList && byDay.length === 0 && <div className="empty card">No entries match.</div>}
       {byDay.map(([day, list]) => (
         <section key={day} className="stack">
           <div className="section-title">

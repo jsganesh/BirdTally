@@ -17,6 +17,7 @@ import { addRegionCode } from '../core/region';
 import { useOnline, useSettings, useTaxonomy } from './hooks';
 import { Conflicts } from './Conflicts';
 import { DraftField } from './DraftField';
+import { HistoryCard } from './HistoryCard';
 import { RegionKeyGuide } from './RegionKeyGuide';
 import { RegionPicker } from './RegionPicker';
 import { Check } from './SetupControls';
@@ -209,8 +210,10 @@ export function Setup() {
         <Conflicts />
       </section>
 
+      <HistoryCard />
+
       <section className="card stack">
-        <h2>4 · Preferences</h2>
+        <h2>5 · Preferences</h2>
         <label className="field">
           Device name (shown in backup files)
           <DraftField stored={settings.deviceName} onSave={(v) => updateSettings({ deviceName: v || 'Device' })} />

@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import type { HistoryRow } from './core/history';
 import type { Conflict, ExportRecord, GeoBounds, MediaMeta, Outing, Settings, Sighting, Taxon, TaxonomyInfo, Trip } from './core/types';
 
 export interface TaxonomyBlob extends TaxonomyInfo {
@@ -30,6 +31,7 @@ class BirdTallyDB extends Dexie {
   mediaBlobs!: Table<{ id: string; blob: Blob }, string>;
   exports!: Table<ExportRecord, string>;
   conflicts!: Table<Conflict, string>;
+  history!: Table<HistoryRow, number>;
 
   constructor(name = 'birdtally') {
     super(name);
@@ -45,6 +47,8 @@ class BirdTallyDB extends Dexie {
       exports: 'id, createdAt',
       conflicts: 'id, recordId, resolved'
     });
+    // eBird history imported from "Download My Data": rows only, never in backups.
+    this.version(2).stores({ history: '++id, code, date' });
   }
 }
 

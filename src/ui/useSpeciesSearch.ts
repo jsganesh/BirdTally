@@ -9,12 +9,12 @@ const POOL = 40;
  * Species search with hybrids, slashes and domestic types folded away. `showFolded` reveals them for the current
  * query only; typing again folds them back.
  */
-export function useSpeciesSearch(q: string, limit: number, opts: { recent?: string[]; regional?: string[] } = {}) {
+export function useSpeciesSearch(q: string, limit: number, opts: { recent?: string[]; regional?: string[]; life?: Set<string> } = {}) {
   const { index } = useTaxonomy();
   const [shownFor, setShownFor] = useState<string>();
   const { main, folded } = useMemo(
-    () => (q.trim() ? splitFolded(searchTaxa(index, q, { recent: opts.recent, regional: opts.regional, limit: POOL }), q) : { main: [] as SearchHit[], folded: [] as SearchHit[] }),
-    [q, index, opts.recent, opts.regional]
+    () => (q.trim() ? splitFolded(searchTaxa(index, q, { recent: opts.recent, regional: opts.regional, life: opts.life, limit: POOL }), q) : { main: [] as SearchHit[], folded: [] as SearchHit[] }),
+    [q, index, opts.recent, opts.regional, opts.life]
   );
   const open = shownFor === q;
   const hits = open ? [...main.slice(0, limit), ...folded.slice(0, limit)] : main.slice(0, limit);

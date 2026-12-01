@@ -22,9 +22,9 @@ React 19, TypeScript 7, Vite 8, Dexie (IndexedDB), vite-plugin-pwa, Vitest 5 wit
 
 ## Layout
 ```
-src/core/    pure TypeScript rules, no browser APIs: types, taxonomy, outings, checklist, ebirdCsv, merge, records, region, validate, geotime, clearing, hints
+src/core/    pure TypeScript rules, no browser APIs: types, taxonomy, outings, checklist, ebirdCsv, merge, records, region, validate, geotime, clearing, hints, history
 src/db.ts    Dexie schema
-src/store/   every user action is one atomic local write (settings, sightings, outings, backup, conflicts, ebirdApi)
+src/store/   every user action is one atomic local write (settings, sightings, outings, backup, conflicts, ebirdApi, history)
 src/ui/      React screens: Today, Notebook, Checklists, Setup, and dialogs
 tests/       one *.test.ts per area, plus e2e.test.ts through the real storage layer
 docs/        01-feasibility-and-architecture.md, 02-requirements.md, USER-GUIDE.md, superpowers/specs/
@@ -38,6 +38,7 @@ docs/        01-feasibility-and-architecture.md, 02-requirements.md, USER-GUIDE.
 - eBird CSV export: 19 columns, no header row, at most 1 MB per file, no double quotes and no line breaks in fields.
 - Backup and trip file: JSON with `format: "birdtally"`, `formatVersion: 2`. Version 1 files must keep importing. Each record carries `updatedAt`, `deviceId` and an edit `history`. Merging keeps both versions on a clash. An imported file is validated first, and a damaged file stores nothing.
 - Deleted entries stay restorable until the user clears them. Clearing keeps a blank "deleted" mark so merges and old backups cannot bring them back.
+- The eBird history (`MyEBirdData.csv` import, table `history`) stays on the device and is never part of backups or trip files. Never commit a user's file.
 - Never store or commit the user's eBird API key. It lives only on the device.
 - A species line is never silently summed (`checklist.ts`).
 

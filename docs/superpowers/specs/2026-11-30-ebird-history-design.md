@@ -56,5 +56,11 @@ to unzip it. Do not open the CSV in Excel or Numbers first: they rewrite the dat
 - Not on eBird: S-number excludes; same-date history row excludes; different date stays.
 - Search: life-list boost puts House Sparrow first for "sparrow" when it is on the list.
 
-## Open
-- The exact current column names: to verify against a real `MyEBirdData.csv` before building the parser.
+## Verified against a real file (2026-12-02)
+23 columns, comma-separated, quoted fields, no BOM, dates `YYYY-MM-DD`, time `09:30 AM` (12-hour, sometimes empty), Count
+`X` for present. All 273 rows matched the current taxonomy, domestic types and `sp.` rows included.
+
+## Built differently from the above
+- Rows keep only code, submission ID, date and location. Time, count and coordinates are not stored: nothing uses them.
+- With no species list downloaded the import is refused, instead of storing everything as unmatched.
+- The status row lives in the settings row (`Settings.history`), which backups do not include.

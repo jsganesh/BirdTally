@@ -39,7 +39,7 @@ Short grey hint lines sit under buttons whose meaning is not obvious (Voice note
 
 The top of Today shows the date and the GPS state of your latest entry, so you can see the time and position are being saved without writing them down. The place you type there is a name for you (GPS numbers are hard to read, and the app cannot look names up offline). It shows in the Notebook and on the day sheet, Notebook search finds it, and you can change it on any entry. If your latest entry is more than 2 km from where you first used the place, Today asks **Still at …?**: tap **Change place** or **Yes**.
 
-Marks work like a paper notebook: **P** camera photos, **V** camera video, **PV** phone video, **A** sound recorded, **♂ ♀ juv** sex and age, **B** breeding behaviour or nest, **★** lifer, **?** check the ID from your photos later. They show after the name in your lists and on the day sheet. P, V, PV, A, ♂, ♀, juv and B go to eBird as words in the species comment ("Photographed. Male."); you still upload the media on eBird yourself. ★ and ? never leave the phone, and review reminds you about entries still marked ?. BirdTally cannot tell a lifer by itself yet: it needs your eBird history, planned for release 2.
+Marks work like a paper notebook: **P** camera photos, **V** camera video, **PV** phone video, **A** sound recorded, **♂ ♀ juv** sex and age, **B** breeding behaviour or nest, **★** lifer, **?** check the ID from your photos later. They show after the name in your lists and on the day sheet. P, V, PV, A, ♂, ♀, juv and B go to eBird as words in the species comment ("Photographed. Male."); you still upload the media on eBird yourself. ★ and ? never leave the phone, and review reminds you about entries still marked ?. With your eBird history imported (see **eBird history** below), a species new to you gets ★ by itself; untap it if it is wrong and it stays off. Without a history nothing is automatic.
 
 The **Day sheet** lists every entry of the day, repeats included, one line each: time, name, count, marks and note. Use it to match camera files to birds when you cull photos.
 
@@ -65,6 +65,18 @@ Every entry is saved immediately, with its time and one GPS position. The count 
 **Photos** are never part of the eBird file. Add them later on each eBird checklist with **Add Media**. They must come from the same date and place as the checklist.
 
 **Your first upload.** Upload a file with a single checklist first, and confirm that eBird reads the protocol and location correctly before sending a whole trip.
+
+## eBird history
+
+**Setup → 4 · eBird history** reads eBird's own list of what you have reported, so BirdTally knows your lifers.
+
+1. On eBird open My eBird → **Download My Data**. eBird emails a zip containing `MyEBirdData.csv`.
+2. Unzip it (on iPhone, tap the zip in Files). Do not open the CSV in Excel or Numbers first: they rewrite the dates and the file is refused.
+3. Download species names first (step 1), then tap **Import MyEBirdData.csv**. Names not found in the species list are shown under the status line.
+
+The file stays on this device and is not part of backups; import a fresh download whenever you like, it replaces the old one. **Remove** deletes it.
+
+With a history: a new species gets ★ by itself, birds on your life list rank first in search, **Notebook → Life list** shows every species with the first date and place, and **Notebook → Not on eBird** lists entries whose checklist has no S-number and whose bird eBird has no row for that day. Hybrids, slashes, spuhs and domestic types do not count as species, and a subspecies counts as its species.
 
 ## Moving data and backups
 

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { isAmbiguous } from '../core/taxonomy';
 import { useTaxonomy, useSettings } from './hooks';
 import { displayNames } from '../core/taxonomy';
+import { useLife } from './useLife';
 import { useRegion } from './useRegion';
 import { foldedLabel, useSpeciesSearch } from './useSpeciesSearch';
 
@@ -13,11 +14,12 @@ export function AddBar({ recent, regional, onPick }: { recent: string[]; regiona
   const { info } = useTaxonomy();
   const settings = useSettings();
   const region = useRegion();
+  const { codes: life } = useLife();
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
   const [chose, setChose] = useState(false); // used the arrow keys: Enter then means that row
   const inputRef = useRef<HTMLInputElement>(null);
-  const { hits, main, hidden, showFolded } = useSpeciesSearch(q, 12, { recent, regional });
+  const { hits, main, hidden, showFolded } = useSpeciesSearch(q, 12, { recent, regional, life });
   const locales = settings?.displayLocales ?? ['en'];
   const unsure = isAmbiguous(main) && !chose;
 

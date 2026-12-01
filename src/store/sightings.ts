@@ -4,6 +4,7 @@ import { newMeta, touch } from '../core/records';
 import { toggled, type Tag } from '../core/tags';
 import type { CountMode, Detection, GeoPoint, ID, MediaMeta, Outing, Sighting } from '../core/types';
 import { db } from '../db';
+import { withLifer } from './history';
 import { bumpOutingTx, editOutingTx } from './outings';
 import { getPosition, getSettings } from './settings';
 
@@ -42,7 +43,8 @@ export async function addSighting(input: NewSighting): Promise<Sighting> {
     mediaIds: [],
     idHistory: input.speciesCode ? [{ at: iso, speciesCode: input.speciesCode, source: 'me' }] : []
   };
-  await db.transaction('rw', db.sightings, db.settings, db.outings, async () => {
+  await db.transaction('rw', db.sightings, db.settings, db.outings, db.history, db.taxonomy, async () => {
+    if (s.speciesCode) s.tags = await withLifer(s.tags, s.speciesCode, s.id);
     await db.sightings.put(s);
     await db.settings.where('key').equals('main').modify((row) => void (row.entriesSinceBackup = (row.entriesSinceBackup ?? 0) + 1));
     if (s.outingId) await editOutingTx(s.outingId, await nameFromPlace(s), st.deviceId);
@@ -73,12 +75,14 @@ async function anchorPlaceTx(place: string | undefined, pos: GeoPoint | undefine
 // and immediately tapping a button) are applied one after the other instead of overwriting.
 export async function updateSighting(id: ID, changes: Partial<Sighting>) {
   const { deviceId } = await getSettings();
-  await db.transaction('rw', db.sightings, db.outings, async () => {
+  await db.transaction('rw', db.sightings, db.outings, db.settings, db.history, db.taxonomy, async () => {
     const cur = await db.sightings.get(id);
     if (!cur) return;
     const next = { ...changes };
-    if ('speciesCode' in changes && changes.speciesCode !== cur.speciesCode)
+    if ('speciesCode' in changes && changes.speciesCode !== cur.speciesCode) {
       next.idHistory = [...cur.idHistory, { at: new Date().toISOString(), speciesCode: changes.speciesCode, source: 'me' }];
+      if (changes.speciesCode) next.tags = await withLifer(cur.tags, changes.speciesCode, id);
+    }
     await db.sightings.put(touch(cur, next, deviceId));
     if (cur.outingId) await bumpOutingTx(cur.outingId, deviceId);
     if (changes.outingId && changes.outingId !== cur.outingId) await bumpOutingTx(changes.outingId, deviceId);

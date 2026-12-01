@@ -147,6 +147,15 @@ export interface SearchHit {
   matched: string;
 }
 
+/** Hybrids, slashes, spuhs and domestic types never count on a life list, as on eBird. */
+const COUNTED = new Set(['species', 'issf', 'form']);
+
+/** Species a taxon counts as on a life list: itself, or the species an ISSF or form belongs to. */
+export function lifeCode(t: Taxon | undefined): string | undefined {
+  return t && COUNTED.has(t.category) ? (t.reportAs ?? t.code) : undefined;
+}
+
+const LIFE_BONUS = 6;
 const CATEGORY_BONUS: Record<string, number> = { species: 6, issf: 2, form: 1 };
 /** Categories whose code lists include their parents' codes (e.g. a hybrid lists both). */
 const COMPOSITE = new Set(['hybrid', 'slash', 'intergrade', 'spuh']);
@@ -177,12 +186,12 @@ function nameScore(n: string, q: string, tokens: string[]): number {
  *    hybrids and slashes also carry their parents' codes, so they score lower on a code match.
  *  - Names in the user's chosen extra languages get a bonus, so "piwa" finds Pīwakawaka before
  *    Pine Warbler (code PIWA) for someone who chose te reo Māori names.
- *  - Recently used and regional-list species are boosted.
+ *  - Recently used, regional-list and life-list species are boosted.
  */
 export function searchTaxa(
   index: SearchIndexEntry[],
   query: string,
-  opts: { recent?: string[]; regional?: string[]; limit?: number } = {}
+  opts: { recent?: string[]; regional?: string[]; life?: Set<string>; limit?: number } = {}
 ): SearchHit[] {
   const q = normalize(query);
   if (!q) return [];
@@ -218,6 +227,7 @@ export function searchTaxa(
       score += CATEGORY_BONUS[e.taxon.category] ?? 0;
       if (recent.has(e.taxon.code)) score += 10;
       if (regional.has(e.taxon.code)) score += 8;
+      if (opts.life?.has(lifeCode(e.taxon) ?? '')) score += LIFE_BONUS;
       if (e.taxon.extinct) score -= 20;
       hits.push({ taxon: e.taxon, score, matched });
     }
