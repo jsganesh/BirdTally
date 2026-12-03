@@ -1,4 +1,5 @@
 import { clearable, stripSighting } from '../core/clearing';
+import { steppedCount, typedCount } from '../core/count';
 import { currentOffsetMin, currentZone } from '../core/geotime';
 import { newMeta, touch } from '../core/records';
 import { toggled, type Tag } from '../core/tags';
@@ -96,6 +97,22 @@ export async function toggleTag(id: ID, tag: Tag) {
     const cur = await db.sightings.get(id);
     if (!cur) return;
     await db.sightings.put(touch(cur, { tags: toggled(cur.tags, tag) }, deviceId));
+    if (cur.outingId) await bumpOutingTx(cur.outingId, deviceId);
+  });
+}
+
+/**
+ * Change an entry's count by `delta` (the Saved bar's − / + / +10), or set it from typed text.
+ * Read and write in one transaction, so fast taps on a flock all count.
+ */
+export async function stepCount(id: ID, delta: number | string) {
+  const { deviceId } = await getSettings();
+  await db.transaction('rw', db.sightings, db.outings, async () => {
+    const cur = await db.sightings.get(id);
+    if (!cur || cur.deleted) return;
+    const next = typeof delta === 'number' ? steppedCount(cur, delta) : typedCount(cur, delta);
+    if (next.countMode === cur.countMode && next.count === cur.count) return;
+    await db.sightings.put(touch(cur, next, deviceId));
     if (cur.outingId) await bumpOutingTx(cur.outingId, deviceId);
   });
 }

@@ -332,6 +332,11 @@ audio { width: 100%; }
 .tag { min-width: var(--tap); min-height: var(--tap); padding: 0 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font-weight: 800; font-size: 1rem; }
 .tag[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .toast .tags { gap: 6px; }
+.toast .count-row { gap: 6px; align-items: center; }
+.toast .count-row .muted { color: inherit; opacity: 0.75; margin-right: auto; white-space: nowrap; }
+.toast .count-row button { min-width: 44px; font-size: 1.1rem; }
+.toast .count-row button:disabled { opacity: 0.4; }
+.toast .count-row input { width: 4.5em; min-height: 44px; border-radius: 10px; border: 0; text-align: center; font: inherit; font-weight: 800; font-size: 1.1rem; background: var(--bg); color: var(--text); }
 .toast .tag { min-width: 44px; min-height: 44px; border-color: transparent; }
 .marks { margin-left: 6px; font-weight: 800; color: var(--accent); }
 .daysheet { margin: 0; white-space: pre-wrap; font: 0.95rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }

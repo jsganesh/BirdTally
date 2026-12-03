@@ -57,7 +57,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
   }, [recent, tripList, taxa]);
 
   useEffect(() => {
-    if (!toast) return;
+    if (!toast || toast.hold) return;
     const t = setTimeout(() => setToast(undefined), 5000);
     return () => clearTimeout(t);
   }, [toast]);
@@ -228,6 +228,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
             setToast(undefined);
           }}
           onKeep={() => setToast({ ...toast })}
+          onHold={(hold) => setToast((t) => (t && t.id === toast.id ? { ...t, hold } : t))}
         />
       )}
       {sheet && <DaySheet dayKey={todayKey} title={dayLabel(new Date().toISOString(), currentOffsetMin())} onClose={() => setSheet(false)} />}

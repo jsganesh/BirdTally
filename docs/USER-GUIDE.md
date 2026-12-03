@@ -23,6 +23,7 @@
 | Record a call to identify later | **Voice note**, then tap it again to stop |
 | Record a phone photo to identify later | **Photo** |
 | Note a bird you couldn't identify | **Unknown bird**, then add a note |
+| Count a flock | On the confirmation bar, tap **+** or **+10** under **How many**, or tap the number and type it (for example 25) |
 | Change a count, mark heard-only, add a note | **Details** on the confirmation bar, or tap the entry |
 | Fix a mistake straight away | **Undo** on the confirmation bar |
 | Delete a wrong bird | tap the entry, then **Delete** at the top of its sheet. The sheet then offers **Restore** |
@@ -43,7 +44,7 @@ Marks work like a paper notebook: **P** camera photos, **V** camera video, **PV*
 
 The **Day sheet** lists every entry of the day, repeats included, one line each: time, name, count, marks and note. Use it to match camera files to birds when you cull photos.
 
-Every entry is saved immediately, with its time and one GPS position. The count starts as **present (X)**; switch it to **About** or **Exactly** only if you want a number.
+Every entry is saved immediately, with its time and one GPS position. The count starts as **present (X)**. For a flock, save the bird once and set **How many** on the confirmation bar: the first **+** makes it 2, **+10** adds ten, or tap the number to type it. Don't add the same flock again and again: separate entries of one species are not added up, because they may be the same birds. Under **Details** you can also switch the count to **About** for an estimate.
 
 ## Back at base
 
