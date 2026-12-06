@@ -15,6 +15,7 @@ npm run preview   # serves dist/ on 127.0.0.1; use this to test the service work
 `.claude/launch.json` defines `birdtally` (preview, 4173) and `birdtally-dev` (dev, 5173).
 
 ## Deploy
+Every pull request runs `.github/workflows/test.yml` (`npm ci`, `npm test`, `npm run build`).
 Pushing to `main` runs `.github/workflows/pages.yml` (pushes that change only `*.md` or `docs/` skip it): `npm ci`, `npm test`, `npm run build`, then publishes `dist/` to GitHub Pages. Failing tests block the deploy.
 
 ## Stack
