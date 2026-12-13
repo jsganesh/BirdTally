@@ -1,4 +1,7 @@
+import { Capacitor } from '@capacitor/core';
 import { localDateKey, localTimeLabel } from '../core/geotime';
+import { shareFile } from '../native/files';
+import type { ImportSummary } from '../store';
 
 export function timeOf(iso: string, offset: number) {
   return localTimeLabel(iso, offset);
@@ -13,6 +16,8 @@ export function dayLabel(iso: string, offset: number) {
 
 /** Save a file: share sheet on phones (AirDrop, Files, email), download elsewhere. */
 export async function saveFile(name: string, data: string | Blob, mime: string): Promise<'shared' | 'downloaded'> {
+  // In the iOS app the web share sheet cannot be relied on for files, so use the native one.
+  if (Capacitor.isNativePlatform()) return shareFile(name, data).then(() => 'shared');
   const blob = typeof data === 'string' ? new Blob([data], { type: mime }) : data;
   const file = new File([blob], name, { type: mime });
   const nav = navigator as Navigator & { canShare?: (d: unknown) => boolean };
@@ -76,4 +81,9 @@ export function parseChecklistId(input: string): string | undefined {
 export function formatBytes(bytes: number): string {
   if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(1)} MB`;
   return `${Math.max(1, Math.round(bytes / 1e3))} KB`;
+}
+
+/** One line about a merged BirdTally file. */
+export function importSummaryText(r: ImportSummary): string {
+  return `Merged file from ${r.from}: ${r.added} new, ${r.updated} updated${r.conflicts ? `, ${r.conflicts} conflicts to review in Setup` : ''}.`;
 }

@@ -18,14 +18,27 @@ describe('iOS shell', () => {
     expect(plist).not.toContain('~ipad');
   });
 
-  it('includes the native location plugin in the Xcode project', () => {
-    expect(read('ios/App/CapApp-SPM/Package.swift')).toContain('CapacitorGeolocation');
+  it('includes the native plugins in the Xcode project', () => {
+    const pkg = read('ios/App/CapApp-SPM/Package.swift');
+    // Location, the share sheet, the file system (automatic copy, shared files) and opened files.
+    for (const p of ['CapacitorGeolocation', 'CapacitorShare', 'CapacitorFilesystem', 'CapacitorApp']) expect(pkg).toContain(p);
+  });
+
+  it('shows the automatic copy in Files and opens BirdTally files', () => {
+    const plist = read('ios/App/App/Info.plist');
+    expect(plist).toMatch(/<key>UIFileSharingEnabled<\/key>\s*<true\/>/);
+    expect(plist).toMatch(/<key>LSSupportsOpeningDocumentsInPlace<\/key>\s*<true\/>/);
+    expect(plist).toContain('<string>public.json</string>');
+    // Opened files are security-scoped; the app copies them somewhere the web layer can read.
+    expect(read('ios/App/App/App.swift')).toContain('IncomingFile.readableCopy(of: url)');
   });
 
   it('explains every permission the web app asks for', () => {
     const plist = read('ios/App/App/Info.plist');
-    // Location for each sighting (store/settings.ts) and voice notes (ui/recorder.ts): iOS crashes without these.
+    // Location for each sighting (store/settings.ts), voice notes (ui/recorder.ts) and record photos
+    // (capturePhoto in ui/util.ts): iOS stops the app without these.
     expect(plist).toMatch(/<key>NSLocationWhenInUseUsageDescription<\/key>\s*<string>[^<]{20,}<\/string>/);
     expect(plist).toMatch(/<key>NSMicrophoneUsageDescription<\/key>\s*<string>[^<]{20,}<\/string>/);
+    expect(plist).toMatch(/<key>NSCameraUsageDescription<\/key>\s*<string>[^<]{20,}<\/string>/);
   });
 });
