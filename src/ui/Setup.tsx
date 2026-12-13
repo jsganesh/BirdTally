@@ -21,6 +21,7 @@ import { HistoryCard } from './HistoryCard';
 import { RegionKeyGuide } from './RegionKeyGuide';
 import { RegionPicker } from './RegionPicker';
 import { Check } from './SetupControls';
+import { SupportCard } from './Support';
 import { pickFile, saveFile, sha256, stamp } from './util';
 
 /** eBird locales that are useful here; any other eBird locale code can be typed. */
@@ -245,6 +246,8 @@ export function Setup() {
           <DraftField inputMode="numeric" stored={String(settings.defaultObservers)} onSave={(v) => updateSettings({ defaultObservers: Math.max(1, parseInt(v, 10) || 1) })} />
         </label>
       </section>
+
+      <SupportCard />
 
       <section className="stack small muted">
         <div>
