@@ -12,6 +12,8 @@ const POLICY = [
   "base-uri 'self'"
 ].join('; ');
 
+// The same policy serves the iOS app: there 'self' is capacitor://localhost, and Capacitor's bridge is injected
+// natively, so it is not blocked. Native plugins that make their own requests are not covered by connect-src.
 // GitHub Pages cannot send headers, so the policy is a <meta> tag. Build only: the dev server injects inline scripts.
 const csp = (): Plugin => ({
   name: 'csp-meta',
@@ -19,12 +21,15 @@ const csp = (): Plugin => ({
   transformIndexHtml: () => [{ tag: 'meta', injectTo: 'head-prepend', attrs: { 'http-equiv': 'Content-Security-Policy', content: POLICY } }]
 });
 
-export default defineConfig({
+// `vite build --mode native` makes the bundle for the iOS app (Capacitor). The app's files ship inside it, so it
+// works offline without a service worker, and WKWebView does not run service workers for the app's own pages.
+export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [
     react(),
     csp(),
     VitePWA({
+      disable: mode === 'native',
       registerType: 'prompt',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
@@ -53,4 +58,4 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts']
   }
-});
+}));

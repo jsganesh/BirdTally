@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { cleanPlace } from '../core/place';
 import { newId, newMeta } from '../core/records';
 import type { GeoPoint, Sighting, Trip } from '../core/types';
@@ -54,7 +55,11 @@ export async function confirmPlace(position: GeoPoint) {
 
 // ---------- location: one fix per entry, never continuous tracking ----------
 
-export function getPosition(timeoutMs = 15000): Promise<{ pos?: GeoPoint; status: Sighting['positionStatus'] }> {
+type Fix = { pos?: GeoPoint; status: Sighting['positionStatus'] };
+const OPTIONS = { enableHighAccuracy: true, maximumAge: 30_000 };
+
+export function getPosition(timeoutMs = 15000): Promise<Fix> {
+  if (Capacitor.isNativePlatform()) return nativePosition(timeoutMs);
   return new Promise((resolve) => {
     if (!('geolocation' in navigator)) return resolve({ status: 'unavailable' });
     navigator.geolocation.getCurrentPosition(
@@ -64,9 +69,39 @@ export function getPosition(timeoutMs = 15000): Promise<{ pos?: GeoPoint; status
           pos: { lat: p.coords.latitude, lng: p.coords.longitude, accuracyM: Math.round(p.coords.accuracy), at: new Date(p.timestamp).toISOString() }
         }),
       (e) => resolve({ status: e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable' }),
-      { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 30_000 }
+      { ...OPTIONS, timeout: timeoutMs }
     );
   });
+}
+
+/** In the iOS app the web view's own location API is unreliable, so ask iOS through Capacitor's plugin. */
+async function nativePosition(timeoutMs: number): Promise<Fix> {
+  const { Geolocation } = await import('@capacitor/geolocation');
+  try {
+    let perm = await Geolocation.checkPermissions();
+    if (perm.location === 'prompt' || perm.location === 'prompt-with-rationale') perm = await Geolocation.requestPermissions({ permissions: ['location'] });
+    if (perm.location === 'denied') return { status: 'denied' };
+    const p = await Geolocation.getCurrentPosition({ ...OPTIONS, timeout: timeoutMs });
+    return {
+      status: 'ok',
+      pos: { lat: p.coords.latitude, lng: p.coords.longitude, accuracyM: Math.round(p.coords.accuracy), at: new Date(p.timestamp).toISOString() }
+    };
+  } catch {
+    return { status: 'unavailable' };
+  }
+}
+
+/** Location permission for Setup's offline check: granted, denied, prompt or unknown. */
+export async function locationPermission(): Promise<string> {
+  try {
+    if (Capacitor.isNativePlatform()) {
+      const { Geolocation } = await import('@capacitor/geolocation');
+      return (await Geolocation.checkPermissions()).location;
+    }
+    return (await navigator.permissions.query({ name: 'geolocation' as PermissionName })).state;
+  } catch {
+    return 'unknown';
+  }
 }
 
 // ---------- trips ----------

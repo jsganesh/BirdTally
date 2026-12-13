@@ -25,7 +25,7 @@ An offline field notebook for bird photographers. You log birds in a few taps wi
 
 ## Running it
 
-Requires Node 22.12 or later.
+Requires Node 24 or later. To build the iPhone app, see [docs/IOS.md](docs/IOS.md).
 
 ```bash
 npm install
