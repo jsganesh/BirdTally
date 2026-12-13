@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
@@ -7,6 +8,7 @@ import { HintsContext } from './ui/Hint';
 import { hintsOn } from './core/hints';
 import { FailureBanner } from './ui/FailureBanner';
 import { TaxonomyProvider, useOnline, useSettings } from './ui/hooks';
+import { CopyOfferBanner, IncomingFileBanner } from './ui/NativeBanners';
 import { Notebook } from './ui/Notebook';
 import { Setup } from './ui/Setup';
 import { Today } from './ui/Today';
@@ -55,6 +57,12 @@ export function App() {
             </span>
           </header>
           <FailureBanner />
+          {Capacitor.isNativePlatform() && (
+            <>
+              <CopyOfferBanner />
+              <IncomingFileBanner />
+            </>
+          )}
           {needRefresh && (
             <div className="banner info" style={{ margin: '10px 16px 0' }}>
               <span className="grow">A new version of BirdTally is ready.</span>

@@ -30,14 +30,15 @@ src/core/    pure TypeScript rules, no browser APIs: types, taxonomy, outings, c
 src/db.ts    Dexie schema
 src/store/   every user action is one atomic local write (settings, sightings, outings, backup, conflicts, ebirdApi, history)
 src/ui/      React screens: Today, Notebook, Checklists, Setup, and dialogs
-ios/         Xcode project (Capacitor). Info.plist holds the location and microphone permission texts
+src/native/  iOS app only: Capacitor file system, share sheet and opened files (src/store/autoCopy.ts keeps the automatic copy)
+ios/         Xcode project (Capacitor). Info.plist holds the location, microphone and camera permission texts
 tests/       one *.test.ts per area, plus e2e.test.ts through the real storage layer
 docs/        01-feasibility-and-architecture.md, 02-requirements.md, USER-GUIDE.md, superpowers/specs/
 ```
 
 ## Constraints
 - Keep `src/core/` free of browser APIs so it can be reused on other platforms.
-- Data stays on the device in IndexedDB. The only network calls are the eBird taxonomy download (`api.ebird.org`, no key) and, when the user adds their own key, the regional species list.
+- Data stays on the device in IndexedDB. In the iOS app, an automatic copy in the backup format is also kept in the app's Documents folder, because iOS can clear a web view's storage. The only network calls are the eBird taxonomy download (`api.ebird.org`, no key) and, when the user adds their own key, the regional species list.
 - The built app sets a Content Security Policy through a `<meta>` tag (`POLICY` in `vite.config.ts`, build only). `connect-src` allows only `'self'` and `https://api.ebird.org`. A new network host needs a change there. The iOS app uses the same policy ('self' is `capacitor://localhost` there).
 - eBird has no public submission API. The app never signs in to eBird or Merlin and never submits for the user. A file is "Ready", then "Exported", then "Submitted" only when the user records the S-number.
 - eBird CSV export: 19 columns, no header row, at most 1 MB per file, no double quotes and no line breaks in fields.

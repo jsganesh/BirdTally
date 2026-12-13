@@ -23,7 +23,8 @@ import { HistoryCard } from './HistoryCard';
 import { RegionKeyGuide } from './RegionKeyGuide';
 import { RegionPicker } from './RegionPicker';
 import { Check } from './SetupControls';
-import { pickFile, saveFile, sha256, stamp } from './util';
+import { useCopyStatus } from './NativeBanners';
+import { importSummaryText, pickFile, saveFile, sha256, stamp } from './util';
 
 /** eBird locales that are useful here; any other eBird locale code can be typed. */
 const LOCALES: { code: string; label: string }[] = [
@@ -51,6 +52,7 @@ export function Setup() {
   const [geo, setGeo] = useState<string>('unknown');
   const [swReady, setSwReady] = useState(false);
   const native = Capacitor.isNativePlatform();
+  const copy = useCopyStatus();
   const [tripName, setTripName] = useState('');
   const [tripCountries, setTripCountries] = useState('');
   const [importMsg, setImportMsg] = useState<string>();
@@ -100,13 +102,15 @@ export function Setup() {
     if (f.size > MAX_IMPORT_BYTES) return setImportMsg(`Could not import: the file is ${(f.size / 1e6).toFixed(0)} MB; the limit is ${MAX_IMPORT_BYTES / 1e6} MB.`);
     try {
       const r: ImportSummary = await importFile(await f.text());
-      setImportMsg(`Merged file from ${r.from}: ${r.added} new, ${r.updated} updated${r.conflicts ? `, ${r.conflicts} conflicts to review below` : ''}.`);
+      setImportMsg(importSummaryText(r));
     } catch (e) {
       setImportMsg(`Could not import: ${(e as Error).message}`);
     }
   };
 
-  const ready = !!info && (persisted ?? false);
+  // In the iOS app the automatic copy in Files is what protects the notebook; the web view's own flag is not.
+  const protectedNow = native ? !copy.error && !copy.offer : (persisted ?? false);
+  const ready = !!info && protectedNow;
 
   return (
     <div className="screen">
@@ -143,7 +147,11 @@ export function Setup() {
           <div style={{ fontWeight: 800 }}>Offline check</div>
           <Check ok={!!info} label={info ? `Species names: eBird taxonomy ${info.version}, ${info.count.toLocaleString()} taxa, languages ${info.locales.join(', ')}` : 'Species names not downloaded'} />
           <Check ok={swReady} label={swReady ? (native ? 'App installed, works offline' : 'App saved for offline use') : 'App not yet saved for offline use (open it once while online, then reload)'} />
-          <Check ok={!!persisted} label={persisted ? 'Storage protected from automatic clearing' : native ? 'Storage may be cleared by the system — keep backups' : 'Storage may be cleared by the system — add BirdTally to your Home Screen and keep backups'} />
+          {native ? (
+            <Check ok={protectedNow} label={copyLabel(copy)} />
+          ) : (
+            <Check ok={!!persisted} label={persisted ? 'Storage protected from automatic clearing' : 'Storage may be cleared by the system — add BirdTally to your Home Screen and keep backups'} />
+          )}
           <Check ok={geo === 'granted'} warnOnly label={geo === 'granted' ? 'Location allowed' : 'Location permission not yet granted (asked on your first bird)'} />
           {ready && <div className="banner info">✓ Ready to record without a connection.</div>}
         </div>
@@ -206,6 +214,12 @@ export function Setup() {
         <div className="muted small">
           Last backup: {settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleString() : 'never'} · {settings.entriesSinceBackup} entries since
         </div>
+        {native && (
+          <div className="muted small">
+            {copyLabel(copy)}. It is in Files › On My iPhone › BirdTally › Automatic copy, and in your iPhone’s own backup. It brings your notebook back if iOS clears the app’s storage, but not if you
+            lose the phone or delete the app: save a backup file somewhere else as well.
+          </div>
+        )}
         <div className="row wrap">
           <button className="btn primary" onClick={() => backup('backup')}>Save backup file</button>
           {settings.activeTripId && <button className="btn" onClick={() => backup('trip')}>Save trip file</button>}
@@ -264,4 +278,11 @@ export function Setup() {
       </section>
     </div>
   );
+}
+
+function copyLabel(c: ReturnType<typeof useCopyStatus>): string {
+  if (c.error) return `Automatic copy could not be saved: ${c.error}`;
+  if (c.offer) return 'Automatic copy waiting: restore it or set it aside (top of the screen)';
+  if (c.savedAt) return `Automatic copy saved ${new Date(c.savedAt).toLocaleString()}`;
+  return 'Automatic copy starts with your first entry';
 }
