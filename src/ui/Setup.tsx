@@ -7,6 +7,7 @@ import {
   createTrip,
   downloadTaxonomy,
   importFile,
+  locationPermission,
   markBackedUp,
   MAX_IMPORT_BYTES,
   requestPersistentStorage,
@@ -60,7 +61,7 @@ export function Setup() {
   }, [settings?.displayLocales.join()]);
   useEffect(() => {
     navigator.storage?.persisted?.().then(setPersisted).catch(() => setPersisted(false));
-    navigator.permissions?.query({ name: 'geolocation' as PermissionName }).then((p) => setGeo(p.state)).catch(() => setGeo('unknown'));
+    void locationPermission().then(setGeo);
     // The iOS app carries its own files, so it needs no service worker to work offline.
     if (native) setSwReady(true);
     else navigator.serviceWorker?.getRegistration().then((r) => setSwReady(!!r?.active));

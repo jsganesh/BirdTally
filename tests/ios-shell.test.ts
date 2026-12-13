@@ -18,6 +18,10 @@ describe('iOS shell', () => {
     expect(plist).not.toContain('~ipad');
   });
 
+  it('includes the native location plugin in the Xcode project', () => {
+    expect(read('ios/App/CapApp-SPM/Package.swift')).toContain('CapacitorGeolocation');
+  });
+
   it('explains every permission the web app asks for', () => {
     const plist = read('ios/App/App/Info.plist');
     // Location for each sighting (store/settings.ts) and voice notes (ui/recorder.ts): iOS crashes without these.

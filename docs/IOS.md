@@ -36,7 +36,8 @@ Run `npm run ios:sync` again, then Run in Xcode. Xcode does not rebuild the web 
 - `vite build --mode native` leaves out the service worker. The app's files are inside the app, so it works offline from the first launch, and iOS web views do not run service workers for app pages anyway. Setup's offline check shows "App installed, works offline".
 - The Content Security Policy is the same. Inside the app the page's origin is `capacitor://localhost`, which `'self'` covers, and the only outside host is still `https://api.ebird.org`.
 - iPhone only, portrait only (`TARGETED_DEVICE_FAMILY = 1`).
-- `Info.plist` explains the two permissions the app asks for: location (where each bird was seen) and microphone (voice notes). iOS stops an app that asks without them.
+- Location comes from Capacitor's geolocation plugin (`@capacitor/geolocation`), not the web view's `navigator.geolocation`, which gave no fix in the app. It takes one fix per entry, as on the web.
+- `Info.plist` explains the two permissions the app asks for: location (where each bird was seen) and microphone (voice notes). iOS stops an app that asks without them. The plugin also needs `NSLocationAlwaysAndWhenInUseUsageDescription`, although the app never asks for background location.
 - `ITSAppUsesNonExemptEncryption` is false: the app uses only Apple's standard HTTPS.
 - The app icon and launch screen are made from `public/icon.svg` on the app's dark green.
 
