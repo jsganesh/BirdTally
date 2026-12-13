@@ -29,3 +29,6 @@ jobs:
       - run: npm test
       # Also type-checks (tsc -b).
       - run: npm run build
+      # iOS shell: build the native bundle and sync it, then fail if the Xcode project drifts from what is committed.
+      - run: npm run ios:sync
+      - run: git diff --exit-code -- ios

@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { db } from '../db';
@@ -48,6 +49,7 @@ export function Setup() {
   const [persisted, setPersisted] = useState<boolean>();
   const [geo, setGeo] = useState<string>('unknown');
   const [swReady, setSwReady] = useState(false);
+  const native = Capacitor.isNativePlatform();
   const [tripName, setTripName] = useState('');
   const [tripCountries, setTripCountries] = useState('');
   const [importMsg, setImportMsg] = useState<string>();
@@ -59,7 +61,9 @@ export function Setup() {
   useEffect(() => {
     navigator.storage?.persisted?.().then(setPersisted).catch(() => setPersisted(false));
     navigator.permissions?.query({ name: 'geolocation' as PermissionName }).then((p) => setGeo(p.state)).catch(() => setGeo('unknown'));
-    navigator.serviceWorker?.getRegistration().then((r) => setSwReady(!!r?.active));
+    // The iOS app carries its own files, so it needs no service worker to work offline.
+    if (native) setSwReady(true);
+    else navigator.serviceWorker?.getRegistration().then((r) => setSwReady(!!r?.active));
   }, [progress]);
 
   if (!settings) return null;
@@ -137,8 +141,8 @@ export function Setup() {
         <div className="stack" aria-label="Offline readiness">
           <div style={{ fontWeight: 800 }}>Offline check</div>
           <Check ok={!!info} label={info ? `Species names: eBird taxonomy ${info.version}, ${info.count.toLocaleString()} taxa, languages ${info.locales.join(', ')}` : 'Species names not downloaded'} />
-          <Check ok={swReady} label={swReady ? 'App saved for offline use' : 'App not yet saved for offline use (open it once while online, then reload)'} />
-          <Check ok={!!persisted} label={persisted ? 'Storage protected from automatic clearing' : 'Storage may be cleared by the system — add BirdTally to your Home Screen and keep backups'} />
+          <Check ok={swReady} label={swReady ? (native ? 'App installed, works offline' : 'App saved for offline use') : 'App not yet saved for offline use (open it once while online, then reload)'} />
+          <Check ok={!!persisted} label={persisted ? 'Storage protected from automatic clearing' : native ? 'Storage may be cleared by the system — keep backups' : 'Storage may be cleared by the system — add BirdTally to your Home Screen and keep backups'} />
           <Check ok={geo === 'granted'} warnOnly label={geo === 'granted' ? 'Location allowed' : 'Location permission not yet granted (asked on your first bird)'} />
           {ready && <div className="banner info">✓ Ready to record without a connection.</div>}
         </div>
