@@ -98,5 +98,6 @@ With a history: a new species gets ★ by itself, birds on your life list rank f
 
 ## Good to know
 
+- **Text size** follows your iPhone: Settings › Display & Brightness › Text Size, or Accessibility › Display & Text Size › Larger Text for the biggest sizes. At the largest sizes, buttons that sit side by side stack into one column.
 - The **Online/Offline** indicator shows only whether the device has a network connection. Nothing in the field needs one.
 - On iPhone in Safari, add BirdTally to the Home Screen. The system protects a home-screen app's storage much better than a Safari tab's. Keep backups anyway.

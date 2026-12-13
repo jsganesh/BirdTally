@@ -4,6 +4,7 @@ import { useTaxonomy, useSettings } from './hooks';
 import { displayNames } from '../core/taxonomy';
 import { useLife } from './useLife';
 import { useRegion } from './useRegion';
+import { useLargeText } from './textScale';
 import { foldedLabel, useSpeciesSearch } from './useSpeciesSearch';
 
 /**
@@ -19,6 +20,7 @@ export function AddBar({ recent, regional, onPick }: { recent: string[]; regiona
   const [sel, setSel] = useState(0);
   const [chose, setChose] = useState(false); // used the arrow keys: Enter then means that row
   const inputRef = useRef<HTMLInputElement>(null);
+  const large = useLargeText();
   const { hits, main, hidden, showFolded } = useSpeciesSearch(q, 12, { recent, regional, life });
   const locales = settings?.displayLocales ?? ['en'];
   const unsure = isAmbiguous(main) && !chose;
@@ -81,7 +83,7 @@ export function AddBar({ recent, regional, onPick }: { recent: string[]; regiona
           autoCapitalize="none"
           spellCheck={false}
           aria-label="Add a bird: type a name or code"
-          placeholder="Add bird — name or code"
+          placeholder={large ? 'Add bird' : 'Add bird — name or code'}
           value={q}
           onChange={(e) => {
             setQ(e.target.value);

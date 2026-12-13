@@ -26,7 +26,7 @@ export function EntrySheet({ outing: o, sightings }: { outing: Outing; sightings
   return (
     <details>
       <summary style={{ fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' }}>Entry sheet for typing into eBird</summary>
-      <pre style={{ whiteSpace: 'pre-wrap', fontSize: '0.85rem', background: 'var(--surface-2)', padding: 12, borderRadius: 10 }}>{text}</pre>
+      <pre style={{ whiteSpace: 'pre-wrap', fontSize: 'var(--fs-secondary)', background: 'var(--surface-2)', padding: 12, borderRadius: 10 }}>{text}</pre>
       <button className="btn small" onClick={() => navigator.clipboard?.writeText(text)}>Copy</button>
     </details>
   );
