@@ -1,21 +1,29 @@
 /* BirdTally — field-first styles: large targets, high contrast, thumb-reachable controls. */
 :root {
-  --bg: #f7f4ea;
+  --bg: #f5f6f2;
   --surface: #ffffff;
-  --surface-2: #ece7d8;
-  --text: #121410;
-  --muted: #4d5246;
-  --line: #cfc8b4;
-  --accent: #1c5a38;
+  --surface-2: #eaece6;
+  --text: #151815;
+  --muted: #4c534c;
+  --line: #d8dcd3;
+  --heading: #2c5e3f;
+  --accent: #2c5e3f;
   --accent-text: #ffffff;
-  --accent-soft: #d8eadc;
-  --warn: #8a5a00;
-  --warn-bg: #fff1cf;
-  --error: #a3221a;
-  --error-bg: #ffe1dc;
-  --ok: #1c6b3d;
-  --pending: #6b3fa0;
-  --pending-bg: #efe4fb;
+  --accent-soft: #e2ecdd;
+  --warn: #8a5300;
+  --warn-bg: #fdf0d5;
+  --error: #b3261e;
+  --error-bg: #fbe3df;
+  --ok: #2c5e3f;
+  --pending: #2a5d8f;
+  --pending-bg: #e3edf7;
+  --pending-text: #ffffff;
+  --bar: #24503a;
+  --bar-text: #f4f5f0;
+  --bar-pill: #2f6148;
+  --bar-dot: #9fd4a8;
+  --chip: #edf2e8;
+  --chip-line: #d0dcc8;
   --radius: 14px;
   --tap: 56px;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -23,42 +31,58 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0d1611;
-    --surface: #15221a;
-    --surface-2: #1d2e23;
-    --text: #f3efe2;
-    --muted: #b4b9a8;
-    --line: #2f4536;
-    --accent: #e8c547;
-    --accent-text: #15160f;
-    --accent-soft: #3a3620;
-    --warn: #f2c45a;
-    --warn-bg: #3a2f10;
-    --error: #ff8a7a;
-    --error-bg: #3d1a16;
-    --ok: #82d69f;
-    --pending: #cfb0f5;
-    --pending-bg: #2d2140;
+    --bg: #141614;
+    --surface: #1c1f1c;
+    --surface-2: #262a26;
+    --text: #eef1ec;
+    --muted: #a6ada4;
+    --line: #313630;
+    --heading: #b4d69a;
+    --accent: #b4d69a;
+    --accent-text: #16200c;
+    --accent-soft: #2a3524;
+    --warn: #f0c36a;
+    --warn-bg: #3a2e14;
+    --error: #ff8f85;
+    --error-bg: #3d1c1a;
+    --ok: #b4d69a;
+    --pending: #9cc4ec;
+    --pending-bg: #1f2d3b;
+    --pending-text: #0d1a28;
+    --bar: #1c2a20;
+    --bar-text: #eef1ec;
+    --bar-pill: #2a3a2d;
+    --bar-dot: #9fd4a8;
+    --chip: #20271f;
+    --chip-line: #36432f;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --bg: #0d1611;
-  --surface: #15221a;
-  --surface-2: #1d2e23;
-  --text: #f3efe2;
-  --muted: #b4b9a8;
-  --line: #2f4536;
-  --accent: #e8c547;
-  --accent-text: #15160f;
-  --accent-soft: #3a3620;
-  --warn: #f2c45a;
-  --warn-bg: #3a2f10;
-  --error: #ff8a7a;
-  --error-bg: #3d1a16;
-  --ok: #82d69f;
-  --pending: #cfb0f5;
-  --pending-bg: #2d2140;
+  --bg: #141614;
+  --surface: #1c1f1c;
+  --surface-2: #262a26;
+  --text: #eef1ec;
+  --muted: #a6ada4;
+  --line: #313630;
+  --heading: #b4d69a;
+  --accent: #b4d69a;
+  --accent-text: #16200c;
+  --accent-soft: #2a3524;
+  --warn: #f0c36a;
+  --warn-bg: #3a2e14;
+  --error: #ff8f85;
+  --error-bg: #3d1c1a;
+  --ok: #b4d69a;
+  --pending: #9cc4ec;
+  --pending-bg: #1f2d3b;
+  --pending-text: #0d1a28;
+  --bar: #1c2a20;
+  --bar-text: #eef1ec;
+  --bar-pill: #2a3a2d;
+  --bar-dot: #9fd4a8;
+  --chip: #20271f;
+  --chip-line: #36432f;
   color-scheme: dark;
 }
 
@@ -76,6 +100,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 h1, h2, h3 { margin: 0; line-height: 1.2; }
+h1, h2 { color: var(--heading); }
 h1 { font-size: 1.35rem; }
 h2 { font-size: 1.1rem; }
 h3 { font-size: 1rem; }
@@ -101,13 +126,16 @@ a { color: var(--accent); }
   position: sticky;
   top: 0;
   z-index: 5;
-  background: var(--bg);
+  background: var(--bar);
+  color: var(--bar-text);
   padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
   display: flex;
   align-items: center;
   gap: 10px;
-  border-bottom: 1px solid var(--line);
 }
+.topbar .pill { background: var(--bar-pill); color: var(--bar-text); }
+.topbar .pill.online .dot { background: var(--bar-dot); }
+.topbar .pill.offline .dot { background: #f0c36a; }
 .brand { font-weight: 800; letter-spacing: 0.01em; }
 .screen { padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 16px; }
 
@@ -130,10 +158,10 @@ a { color: var(--accent); }
   color: var(--muted);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
 }
-.tabs button[aria-current='page'] { color: var(--text); box-shadow: inset 0 3px 0 var(--accent); }
+.tabs button[aria-current='page'] { color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
 .tabs .ico { font-size: 1.3rem; line-height: 1; }
 .tabs .badge { position: relative; }
-.tabs .badge::after { content: attr(data-n); position: absolute; top: -6px; right: -14px; background: var(--pending); color: #fff; font-size: 0.65rem; border-radius: 999px; padding: 0 5px; }
+.tabs .badge::after { content: attr(data-n); position: absolute; top: -6px; right: -14px; background: var(--pending); color: var(--pending-text); font-size: 0.65rem; border-radius: 999px; padding: 0 5px; }
 
 /* Status pill */
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--surface-2); color: var(--text); white-space: nowrap; }
@@ -179,8 +207,8 @@ a { color: var(--accent); }
 .chip {
   min-height: var(--tap);
   border-radius: var(--radius);
-  border: 2px solid var(--line);
-  background: var(--surface);
+  border: 2px solid var(--chip-line);
+  background: var(--chip);
   padding: 8px 12px;
   text-align: left;
   font-weight: 700;
@@ -283,8 +311,8 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600;
 .field input, .field select, .field textarea, input.text, select.text {
   min-height: 50px;
   border-radius: 12px;
-  border: 2px solid var(--line);
-  background: var(--surface);
+  border: 2px solid var(--chip-line);
+  background: var(--chip);
   padding: 8px 12px;
   font-weight: 500;
   font-size: 1rem;
