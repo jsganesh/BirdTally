@@ -36,8 +36,8 @@ export default defineConfig(({ mode }) => ({
         name: 'BirdTally',
         short_name: 'BirdTally',
         description: 'Offline bird notebook for photographers',
-        theme_color: '#0f1a14',
-        background_color: '#0f1a14',
+        theme_color: '#24503a',
+        background_color: '#141614',
         display: 'standalone',
         orientation: 'portrait',
         icons: [
