@@ -29,6 +29,7 @@ iOS app: Capacitor 9 shell with Swift Package Manager (`capacitor.config.ts`, `i
 src/core/    pure TypeScript rules, no browser APIs: types, taxonomy, outings, checklist, ebirdCsv, merge, records, region, validate, geotime, clearing, hints, history
 src/db.ts    Dexie schema
 src/store/   every user action is one atomic local write (settings, sightings, outings, backup, conflicts, ebirdApi, history)
+src/i18n/    app text: en.ts (English source), one file per language, languages.ts (see docs/TRANSLATION.md)
 src/ui/      React screens: Today, Notebook, Checklists, Setup, and dialogs
 src/native/  iOS app only: Capacitor file system, share sheet and opened files (src/store/autoCopy.ts keeps the automatic copy)
 ios/         Xcode project (Capacitor). Info.plist holds the location, microphone and camera permission texts
@@ -49,6 +50,7 @@ docs/        01-feasibility-and-architecture.md, 02-requirements.md, USER-GUIDE.
 - A species line is never silently summed (`checklist.ts`).
 
 ## Docs
+- `docs/TRANSLATION.md`: how app text is translated; eBird files stay in English.
 - `docs/01-feasibility-and-architecture.md`: what eBird allows, with sources. It calls the app "Field Ledger", a working name.
 - `docs/02-requirements.md`, `docs/USER-GUIDE.md`, `docs/IOS.md` (building the iPhone app).
 - `docs/superpowers/specs/`: design specs for the GPS cross-check and the unusual-bird warning.

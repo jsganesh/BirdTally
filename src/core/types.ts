@@ -199,6 +199,8 @@ export interface Settings {
   /** Present once an eBird history file has been imported. Not part of backups: eBird can send it again. */
   history?: HistoryStatus;
   theme: 'auto' | 'light' | 'dark';
+  /** The app's own language, e.g. 'es'. Absent or 'auto' follows the phone. Bird names use displayLocales. */
+  appLanguage?: string;
   lastBackupAt?: string;
   entriesSinceBackup: number;
 }

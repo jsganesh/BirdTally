@@ -17,6 +17,7 @@ import {
 import { hintsOn } from '../core/hints';
 import { addRegionCode } from '../core/region';
 import { useOnline, useSettings, useTaxonomy } from './hooks';
+import { AppLanguage } from './AppLanguage';
 import { Conflicts } from './Conflicts';
 import { DraftField } from './DraftField';
 import { HistoryCard } from './HistoryCard';
@@ -237,6 +238,7 @@ export function Setup() {
           Device name (shown in backup files)
           <DraftField stored={settings.deviceName} onSave={(v) => updateSettings({ deviceName: v || 'Device' })} />
         </label>
+        <AppLanguage choice={settings.appLanguage} />
         <div className="stack">
           <div style={{ fontWeight: 700 }}>Distance units</div>
           <div className="seg">
