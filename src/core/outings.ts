@@ -1,4 +1,5 @@
 import { haversineKm, localDateKey, minutesBetween } from './geotime';
+import { english, type MessageKey, type Msg } from '../i18n/en';
 import type { Sighting } from './types';
 
 /** Thresholds for proposing a new outing. Proposals only — the user confirms every one. */
@@ -12,10 +13,17 @@ export interface OutingProposal {
   utcOffsetMin: number;
   tz: string;
   dateKey: string;
-  /** Why this group starts where it does (shown to the user). */
+  /** Why this group starts where it does, in English; `why` is the same for the user's language. */
   reason: string;
-  /** Warnings the user should see before confirming. */
+  why: Msg;
+  /** Warnings the user should see before confirming, in English; `noteMsgs` are the same for the user's language. */
   notes: string[];
+  noteMsgs: Msg[];
+}
+
+function addNote(p: OutingProposal, key: MessageKey) {
+  p.notes.push(english(key));
+  p.noteMsgs.push({ key });
 }
 
 /**
@@ -34,15 +42,15 @@ export function proposeOutings(sightings: Sighting[]): OutingProposal[] {
 
   for (const s of pending) {
     const dateKey = localDateKey(s.observedAt, s.utcOffsetMin);
-    let reason = '';
-    if (!cur || !prev) reason = 'First entry';
-    else if (dateKey !== cur.dateKey) reason = `New calendar date (${dateKey})`;
+    let why: Msg | undefined;
+    if (!cur || !prev) why = { key: 'proposal.first' };
+    else if (dateKey !== cur.dateKey) why = { key: 'proposal.newDate', vars: { date: dateKey } };
     else if (minutesBetween(prev.observedAt, s.observedAt) > SPLIT_GAP_MIN)
-      reason = `Gap of ${minutesBetween(prev.observedAt, s.observedAt)} min since the previous entry`;
+      why = { key: 'proposal.gap', vars: { minutes: String(minutesBetween(prev.observedAt, s.observedAt)) } };
     else if (anchor && s.position && haversineKm(anchor, s.position) > SPLIT_DISTANCE_KM)
-      reason = `Moved ${haversineKm(anchor, s.position).toFixed(1)} km from where this checklist started`;
+      why = { key: 'proposal.moved', vars: { km: haversineKm(anchor, s.position).toFixed(1) } };
 
-    if (reason) {
+    if (why) {
       cur = {
         sightingIds: [],
         firstAt: s.observedAt,
@@ -50,8 +58,10 @@ export function proposeOutings(sightings: Sighting[]): OutingProposal[] {
         utcOffsetMin: s.utcOffsetMin,
         tz: s.tz,
         dateKey,
-        reason,
-        notes: []
+        reason: english(why.key, why.vars),
+        why,
+        notes: [],
+        noteMsgs: []
       };
       out.push(cur);
       anchor = s.position ? { lat: s.position.lat, lng: s.position.lng } : undefined;
@@ -59,13 +69,13 @@ export function proposeOutings(sightings: Sighting[]): OutingProposal[] {
     cur!.sightingIds.push(s.id);
     cur!.lastAt = s.observedAt;
     if (!anchor && s.position) anchor = { lat: s.position.lat, lng: s.position.lng };
-    if (s.tz !== cur!.tz && !cur!.notes.includes('Time zone changed during this group')) cur!.notes.push('Time zone changed during this group');
+    if (s.tz !== cur!.tz && !cur!.noteMsgs.some((n) => n.key === 'proposal.timeZone')) addNote(cur!, 'proposal.timeZone');
     prev = s;
   }
 
   for (const p of out) {
     const group = pending.filter((s) => p.sightingIds.includes(s.id));
-    if (group.every((s) => !s.position)) p.notes.push('No GPS for any entry. You will need to name or pick the location');
+    if (group.every((s) => !s.position)) addNote(p, 'proposal.noGps');
   }
   return out;
 }

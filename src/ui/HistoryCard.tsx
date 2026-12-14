@@ -3,10 +3,12 @@ import { importHistory, removeHistory } from '../store';
 import { Hint } from './Hint';
 import { useSettings } from './hooks';
 import { pickFile } from './util';
+import { useI18n } from '../i18n';
 
 /** Setup: bring in eBird's "Download My Data" file, so lifers and your known birds are recognised. */
 export function HistoryCard() {
   const status = useSettings()?.history;
+  const { t, lang } = useI18n();
   const [msg, setMsg] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -22,23 +24,22 @@ export function HistoryCard() {
 
   return (
     <section className="card stack">
-      <h2>4 · eBird history</h2>
+      <h2>{t('history.title')}</h2>
       <p className="muted small" style={{ margin: 0 }}>
-        On eBird open My eBird → Download My Data. eBird emails a zip with MyEBirdData.csv. Unzip it (on iPhone, tap the zip in Files) and
-        do not open the CSV in Excel or Numbers first: they change the dates. The file stays on this device.
+        {t('history.intro')}
       </p>
-      <Hint>Marks new species with ★, ranks your birds first in search, and adds your life list to Notebook. Needs step 1.</Hint>
+      <Hint>{t('history.hint')}</Hint>
       <div className="row wrap">
-        <button className="btn primary" disabled={busy} onClick={pick}>{busy ? 'Reading…' : 'Import MyEBirdData.csv'}</button>
-        {status && <button className="btn" onClick={() => removeHistory()}>Remove</button>}
+        <button className="btn primary" disabled={busy} onClick={pick}>{busy ? t('history.reading') : t('history.import')}</button>
+        {status && <button className="btn" onClick={() => removeHistory()}>{t('common.remove')}</button>}
       </div>
       {msg && <div className="issue warning" role="alert">{msg}</div>}
       {status && (
         <div className="small" role="status">
-          Imported {new Date(status.importedAt).toLocaleDateString()}: {status.observations} observations, {status.species} species.
+          {t('history.imported', { date: new Date(status.importedAt).toLocaleDateString(lang), observations: status.observations, species: status.species })}
           {status.unmatched.length > 0 && (
             <details>
-              <summary>{status.unmatched.length} names not matched (taxonomy changes?)</summary>
+              <summary>{t('history.unmatched', { count: status.unmatched.length })}</summary>
               <p className="muted">{status.unmatched.join(', ')}</p>
             </details>
           )}

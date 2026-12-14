@@ -4,10 +4,12 @@ import { deleteOuting } from '../store';
 import { Dialog } from './Dialog';
 import { useNames } from './hooks';
 import { dayLabel, timeOf } from './util';
+import { useI18n } from '../i18n';
 
 /** Asks what happens to a checklist's birds before deleting it. Birds are kept unless ticked. */
 export function DeleteChecklist({ outing: o, birds, active, onClose, onDeleted }: { outing: Outing; birds: Sighting[]; active: boolean; onClose: () => void; onDeleted: () => void }) {
   const names = useNames();
+  const { t } = useI18n();
   const [alsoBirds, setAlsoBirds] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const chosen = alsoBirds ? [...picked] : [];
@@ -21,33 +23,33 @@ export function DeleteChecklist({ outing: o, birds, active, onClose, onDeleted }
     });
 
   return (
-    <Dialog label="Delete checklist" onClose={onClose}>
-      <h2>Delete this checklist?</h2>
+    <Dialog label={t('deleteChecklist.label')} onClose={onClose}>
+      <h2>{t('deleteChecklist.title')}</h2>
       <div className="muted small">
-        {o.locationName || 'Unnamed location'} · {dayLabel(o.startedAt, o.utcOffsetMin)} · {birds.length} {birds.length === 1 ? 'entry' : 'entries'}
+        {o.locationName || t('common.unnamedLocation')} · {dayLabel(o.startedAt, o.utcOffsetMin)} · {t('common.entries', { count: birds.length })}
       </div>
 
       {birds.length > 0 && (
         <fieldset className="card stack" style={{ margin: 0 }}>
-          <legend className="visually-hidden">What happens to the birds</legend>
+          <legend className="visually-hidden">{t('deleteChecklist.birdsLegend')}</legend>
           <label className="check" style={{ alignItems: 'flex-start' }}>
             <input type="radio" name="birds" checked={!alsoBirds} onChange={() => setAlsoBirds(false)} />
             <span>
-              Keep the birds
-              <span className="sub muted small" style={{ display: 'block', fontWeight: 400 }}>They stay in your Notebook and may reappear under “Suggested checklists”.</span>
+              {t('deleteChecklist.keepBirds')}
+              <span className="sub muted small" style={{ display: 'block', fontWeight: 400 }}>{t('deleteChecklist.keepBirds.help')}</span>
             </span>
           </label>
           <label className="check" style={{ alignItems: 'flex-start' }}>
             <input type="radio" name="birds" checked={alsoBirds} onChange={() => setAlsoBirds(true)} />
             <span>
-              Also delete some or all of the birds
-              <span className="sub muted small" style={{ display: 'block', fontWeight: 400 }}>Deleted birds move to Notebook → Deleted, where you can restore them.</span>
+              {t('deleteChecklist.alsoBirds')}
+              <span className="sub muted small" style={{ display: 'block', fontWeight: 400 }}>{t('deleteChecklist.alsoBirds.help')}</span>
             </span>
           </label>
           {alsoBirds && (
             <>
               <button className="btn small" onClick={() => setPicked(picked.size === birds.length ? new Set() : new Set(birds.map((b) => b.id)))}>
-                {picked.size === birds.length ? 'Select none' : 'Select all'}
+                {picked.size === birds.length ? t('common.selectNone') : t('common.selectAll')}
               </button>
               {birds.map((b) => (
                 <label key={b.id} className="check">
@@ -60,11 +62,11 @@ export function DeleteChecklist({ outing: o, birds, active, onClose, onDeleted }
         </fieldset>
       )}
 
-      {exported && <div className="issue warning">⚠ This checklist was exported for eBird. Deleting it here does not remove it from eBird.</div>}
-      {active && <div className="issue warning">⚠ Birding mode is on for this checklist. It will be turned off.</div>}
+      {exported && <div className="issue warning">⚠ {t('deleteChecklist.exported')}</div>}
+      {active && <div className="issue warning">⚠ {t('deleteChecklist.active')}</div>}
 
       <div className="row wrap">
-        <button className="btn grow" onClick={onClose}>Cancel</button>
+        <button className="btn grow" onClick={onClose}>{t('common.cancel')}</button>
         <button
           className="btn danger grow"
           onClick={async () => {
@@ -72,7 +74,7 @@ export function DeleteChecklist({ outing: o, birds, active, onClose, onDeleted }
             onDeleted();
           }}
         >
-          {chosen.length ? `Delete checklist + ${chosen.length} ${chosen.length === 1 ? 'bird' : 'birds'}` : 'Delete checklist'}
+          {chosen.length ? t('deleteChecklist.deleteWithBirds', { count: chosen.length }) : t('deleteChecklist.label')}
         </button>
       </div>
     </Dialog>

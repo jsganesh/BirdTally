@@ -4,6 +4,7 @@ import { buildIndex, displayNames, type SearchIndexEntry } from '../core/taxonom
 import type { Taxon, TaxonomyInfo } from '../core/types';
 import { db, type SettingsRow } from '../db';
 import { getSettings } from '../store';
+import { t as tr } from '../i18n';
 
 interface TaxonomyCtx {
   info?: TaxonomyInfo;
@@ -68,7 +69,7 @@ export function useNames() {
   return useMemo(
     () => ({
       name(code?: string) {
-        if (!code) return 'Identification pending';
+        if (!code) return tr('names.pending');
         const t = taxa.get(code);
         return t ? t.en : code;
       },

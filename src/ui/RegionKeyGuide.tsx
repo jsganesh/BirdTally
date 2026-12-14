@@ -7,14 +7,15 @@ import { cleanApiKey, downloadRegionList, updateSettings } from '../store';
 import { DraftField } from './DraftField';
 import { useOnline, useSettings } from './hooks';
 import { useCountries } from './useCountries';
+import { rich, useI18n, type T } from '../i18n';
 
-const STEPS = (
+const steps = (t: T) => (
   <ol className="small stack" style={{ margin: 0, paddingLeft: 20 }}>
-    <li>Sign in at ebird.org (or create a free account).</li>
+    <li>{t('key.step1')}</li>
     <li>
-      Open the <a href="https://ebird.org/api/keygen" target="_blank" rel="noreferrer">eBird key page</a>, fill in the short form and accept eBird’s terms. eBird then shows your key.
+      {rich(t, 'key.step2', { link: <a href="https://ebird.org/api/keygen" target="_blank" rel="noreferrer">{t('key.step2.link')}</a> })}
     </li>
-    <li>Copy the key and paste it below. It is personal: don’t share it. It stays on this device, is sent only to eBird and is never put in backup files.</li>
+    <li>{t('key.step3')}</li>
   </ol>
 );
 
@@ -24,6 +25,7 @@ const STEPS = (
  */
 export function RegionKeyGuide({ trips }: { trips: Trip[] }) {
   const settings = useSettings();
+  const { t } = useI18n();
   const online = useOnline();
   const check = useCountries();
   const lists = useLiveQuery(() => db.tripLists.toArray(), []) ?? [];
@@ -32,7 +34,7 @@ export function RegionKeyGuide({ trips }: { trips: Trip[] }) {
   const [changing, setChanging] = useState(false);
   const tried = useRef('');
   const key = settings?.ebirdApiKey;
-  const trip = trips.find((t) => t.id === settings?.activeTripId);
+  const trip = trips.find((tr) => tr.id === settings?.activeTripId);
   const regions = trip?.countryCodes ?? [];
   const missing = missingRegions(regions, lists.map((l) => l.key));
   const toFetch = regionsToFetch(regions, lists); // also lists saved before bounding boxes existed
@@ -41,7 +43,7 @@ export function RegionKeyGuide({ trips }: { trips: Trip[] }) {
     setBusy(true);
     try {
       const counts = await Promise.all(codes.map((c) => downloadRegionList(c, key!)));
-      setMsg(`Saved ${counts.reduce((a, b) => a + b, 0)} species for ${codes.join(', ')}. Unusual-bird warnings are on.`);
+      setMsg(t('key.saved', { count: counts.reduce((a, b) => a + b, 0), regions: codes.join(', ') }));
     } catch (e) {
       setMsg((e as Error).message);
     } finally {
@@ -57,44 +59,44 @@ export function RegionKeyGuide({ trips }: { trips: Trip[] }) {
     void download(toFetch);
   });
 
-  const status = !regions.length ? 'Off: create a trip with a region code above first.' : missing.length ? `Off: no species list yet for ${missing.join(', ')}.` : `On for ${regions.join(', ')}.`;
+  const status = !regions.length ? t('key.status.noRegion') : missing.length ? t('key.status.noList', { regions: missing.join(', ') }) : t('key.status.on', { regions: regions.join(', ') });
   const saved = !!key && !changing;
 
   return (
     <div className="stack">
-      <h3>Warn about unusual birds (optional)</h3>
+      <h3>{t('key.title')}</h3>
       {saved ? (
         <div className="row">
-          <span className="grow">✓ eBird key saved. It works for every trip.</span>
-          <button className="btn small" onClick={() => setChanging(true)}>Change key</button>
+          <span className="grow">✓ {t('key.savedKey')}</span>
+          <button className="btn small" onClick={() => setChanging(true)}>{t('key.change')}</button>
         </div>
       ) : (
         <>
           <p className="muted small" style={{ margin: 0 }}>
-            BirdTally can ask “are you sure?” before recording a bird that has never been reported in your trip’s region, so a slip of the finger is caught and a real rarity is flagged
-            for a description. It needs your own free eBird key, set up once while online. After that, each trip’s species list downloads by itself whenever you are online:
+            {t('key.intro')}
           </p>
-          {STEPS}
-          <DraftField className="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" placeholder="Your eBird key" aria-label="Your eBird key" stored={key ?? ''} onSave={(v) => updateSettings({ ebirdApiKey: cleanApiKey(v) || undefined })} />
-          {key && <button className="btn small" onClick={() => setChanging(false)}>Done</button>}
+          {steps(t)}
+          <DraftField className="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" placeholder={t('key.field')} aria-label={t('key.field')} stored={key ?? ''} onSave={(v) => updateSettings({ ebirdApiKey: cleanApiKey(v) || undefined })} />
+          {key && <button className="btn small" onClick={() => setChanging(false)}>{t('common.done')}</button>}
         </>
       )}
       {key && online && (
         <div className="small" role="status">
-          {check.error ? `✕ ${check.error}` : check.countries ? '✓ eBird accepted your key.' : 'Checking your key with eBird…'}
+          {check.error ? `✕ ${check.error}` : check.countries ? `✓ ${t('key.accepted')}` : t('key.checking')}
         </div>
       )}
       {key && regions.length > 0 && (
         <button className="btn small" disabled={busy || !online} onClick={() => download(toFetch.length ? toFetch : regions)}>
-          {busy ? 'Downloading…' : missing.length ? `Download list for ${missing.join(', ')}` : 'Update lists'}
+          {busy ? t('setup.downloading') : missing.length ? t('key.downloadFor', { regions: missing.join(', ') }) : t('key.updateLists')}
         </button>
       )}
       {msg && <div className="small" role="status">{msg}</div>}
-      <div className="small" role="status">Status: {status}{key && missing.length > 0 && !online ? ' It will download when you are online.' : ''}</div>
+      <div className="small" role="status">{t('key.status', { status })}{key && missing.length > 0 && !online ? ` ${t('key.whenOnline')}` : ''}</div>
       <div className="muted small">
-        Species lists: <a href="https://ebird.org" target="_blank" rel="noreferrer">eBird.org</a>, for personal, non-commercial use under the{' '}
-        <a href="https://www.birds.cornell.edu/home/ebird-api-terms-of-use/" target="_blank" rel="noreferrer">eBird API terms</a>. The lists show where a bird has ever been reported, so a
-        warning means “unusual”, not “impossible”.
+        {rich(t, 'key.credit', {
+          ebird: <a href="https://ebird.org" target="_blank" rel="noreferrer">eBird.org</a>,
+          terms: <a href="https://www.birds.cornell.edu/home/ebird-api-terms-of-use/" target="_blank" rel="noreferrer">{t('key.credit.terms')}</a>
+        })}
       </div>
     </div>
   );

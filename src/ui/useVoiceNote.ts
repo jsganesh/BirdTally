@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { VoiceNotes } from './recorder';
+import { t } from '../i18n';
 
 /** Record/stop for a voice note. Closing the screen mid-recording still saves it. */
 export function useVoiceNote(save: (blob: Blob, seconds: number) => Promise<void>) {
@@ -20,7 +21,7 @@ export function useVoiceNote(save: (blob: Blob, seconds: number) => Promise<void
     try {
       await notes.toggle();
     } catch {
-      alert('Microphone permission is needed to record a voice note.');
+      alert(t('voice.permission'));
     }
     setSecs(0);
     setRecording(notes.recording);

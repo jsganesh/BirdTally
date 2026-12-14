@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from 'react';
 import { buildBackup } from '../store';
 import { saveFile, stamp } from './util';
+import { t } from '../i18n';
 
 /**
  * Last line of defence: if a screen crashes (for example on a damaged record), show what
@@ -18,9 +19,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error?: 
     try {
       const name = `birdtally-rescue-${stamp()}.json`;
       await saveFile(name, JSON.stringify(await buildBackup('backup')), 'application/json');
-      this.setState({ saved: `Saved ${name}.` });
+      this.setState({ saved: t('error.saved', { name }) });
     } catch (e) {
-      this.setState({ saved: `Could not save: ${(e as Error).message}` });
+      this.setState({ saved: t('error.couldNotSave', { error: (e as Error).message }) });
     }
   };
 
@@ -29,12 +30,12 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error?: 
     if (!error) return this.props.children;
     return (
       <div className="screen stack" role="alert">
-        <h1>Something went wrong</h1>
-        <p>BirdTally hit an error and stopped this screen. Your entries are still on this device.</p>
+        <h1>{t('error.title')}</h1>
+        <p>{t('error.body')}</p>
         <p className="muted small">{error.message}</p>
         <div className="row wrap">
-          <button className="btn primary" onClick={this.save}>Save a backup file</button>
-          <button className="btn" onClick={() => location.reload()}>Reload</button>
+          <button className="btn primary" onClick={this.save}>{t('error.saveBackup')}</button>
+          <button className="btn" onClick={() => location.reload()}>{t('error.reload')}</button>
         </div>
         {saved && <div className="small">{saved}</div>}
       </div>

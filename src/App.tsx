@@ -9,7 +9,6 @@ import { Checklists } from './ui/Checklists';
 import { HintsContext } from './ui/Hint';
 import { hintsOn } from './core/hints';
 import { spellingOf } from './core/spelling';
-import { SpellingContext } from './ui/spelling';
 import { FailureBanner } from './ui/FailureBanner';
 import { TaxonomyProvider, useOnline, useSettings } from './ui/hooks';
 import { CopyOfferBanner, IncomingFileBanner } from './ui/NativeBanners';
@@ -28,7 +27,7 @@ const TABS: { id: Tab; label: MessageKey; ico: string }[] = [
 export function App() {
   const settings = useSettings();
   return (
-    <I18nProvider choice={settings?.appLanguage}>
+    <I18nProvider choice={settings?.appLanguage} spelling={spellingOf(settings?.spelling, navigator.language)}>
       <Shell />
     </I18nProvider>
   );
@@ -60,7 +59,6 @@ function Shell() {
 
   return (
     <TaxonomyProvider locales={settings.displayLocales}>
-      <SpellingContext.Provider value={spellingOf(settings?.spelling, navigator.language)}>
       <HintsContext.Provider value={hintsOn(settings)}>
         <div className="app">
           <header className="topbar">
@@ -68,7 +66,7 @@ function Shell() {
             {settings.activeTripId && <TripName id={settings.activeTripId} />}
             <span className={`pill ${online ? 'online' : 'offline'}`} role="status">
               <span className="dot" aria-hidden />
-              {online ? 'Online' : 'Offline, saving on device'}
+              {online ? t('app.online') : t('app.offline')}
             </span>
           </header>
           <FailureBanner />
@@ -80,8 +78,8 @@ function Shell() {
           )}
           {needRefresh && (
             <div className="banner info" style={{ margin: '10px 16px 0' }}>
-              <span className="grow">A new version of BirdTally is ready.</span>
-              <button className="btn small" onClick={() => updateServiceWorker(true)}>Update</button>
+              <span className="grow">{t('app.updateReady')}</span>
+              <button className="btn small" onClick={() => updateServiceWorker(true)}>{t('app.update')}</button>
             </div>
           )}
           <main>
@@ -90,7 +88,7 @@ function Shell() {
             {tab === 'checklists' && <Checklists />}
             {tab === 'setup' && <Setup />}
           </main>
-          <nav className="tabs" aria-label="Main">
+          <nav className="tabs" aria-label={t('app.mainNav')}>
             {TABS.map((item) => {
               const n = item.id === 'notebook' ? pending : item.id === 'checklists' ? toReview : 0;
               return (
@@ -106,7 +104,6 @@ function Shell() {
           </nav>
         </div>
       </HintsContext.Provider>
-      </SpellingContext.Provider>
     </TaxonomyProvider>
   );
 }
