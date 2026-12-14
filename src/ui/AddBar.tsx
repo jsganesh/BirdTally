@@ -40,13 +40,13 @@ export function AddBar({ recent, regional, onPick }: { recent: string[]; regiona
           <div className="results" role="listbox" aria-label="Matching species">
             {hits.length === 0 && (
               <div className="result">
-                <span className="name">{info ? 'No match' : 'Download the species list first (Setup tab)'}</span>
-                <span className="meta">{info ? 'Try another spelling, a 4-letter code, or save as “Unknown bird”.' : 'Names are stored on this device so search works offline.'}</span>
+                <span className="name">{info ? 'No match' : 'Download species names in Setup first.'}</span>
+                {info && <span className="meta">Try another spelling or a 4-letter code.</span>}
               </div>
             )}
             {unsure && (
               <div className="result">
-                <span className="meta">Several birds match “{q.trim()}”. Tap the one you saw.</span>
+                <span className="meta">Several matches. Select the one that resembles what you saw.</span>
               </div>
             )}
             {hits.map((h, i) => {
