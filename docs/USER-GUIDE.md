@@ -32,7 +32,7 @@
 
 A voice note you are still recording when you leave the screen or close the sheet is saved, not dropped.
 
-Deleting a checklist asks what happens to its birds. By default they stay in the Notebook (and may reappear under **Suggested birding sessions**). You can also tick the birds to delete with it; those move to **Notebook → Deleted**, where **Restore** brings them back. Nothing is erased for good until you clear it (see below), and a checklist already exported to eBird is not removed from eBird.
+Deleting a checklist asks what happens to its birds. By default they stay in the Notebook (and may reappear under **Suggested checklists**). You can also tick the birds to delete with it; those move to **Notebook → Deleted**, where **Restore** brings them back. Nothing is erased for good until you clear it (see below), and a checklist already exported to eBird is not removed from eBird.
 
 Deleted birds stay in **Notebook → Deleted** so you can restore them, and so a delete reaches your other phone. They never go to eBird, but their photos and voice notes still take space. **Clear all deleted…** (or **Clear those over 30 days old…**) removes their species, notes, GPS positions, photos and voice notes for good; it tells you how many entries and how much space first, and it cannot be undone. Only a blank "deleted" mark is kept, so an older backup or your other phone cannot bring the bird back. Backup files you saved earlier still hold the original details. After you confirm a checklist as submitted, the checklist reminds you if there are deleted entries to clear. Nothing is ever cleared automatically.
 
@@ -49,19 +49,19 @@ Every entry is saved immediately, with its time and one GPS position. The count 
 ## Back at base
 
 1. Open **Notebook → To identify**. Identify each pending entry (Merlin's photo ID and step-by-step questions are useful here) and type Merlin's suggestion into its field if you like.
-2. Open **Checklists**. Birds you logged with Birding mode off appear under **Suggested birding sessions**. Each suggestion covers one date and one area and says why it begins where it does. Tap **Confirm** for each one.
-3. Open each birding session and work through it:
+2. Open **Checklists**. Birds you logged with Birding mode off appear under **Suggested checklists**. Each suggestion covers one date and one area and says why it begins where it does. Tap **Confirm** for each one.
+3. Open each checklist and work through it:
    - **Location name and country code** (for example `NZ`).
    - **Protocol.** Choose *Incidental* if you can't give real effort. Use *Stationary* or *Traveling* only if Birding mode was on or you know your real times; *Traveling* also needs a distance.
    - **Completeness.** Answer Yes only if you recorded every species you identified.
    - **Counts.** If one species was entered several times, BirdTally uses the largest single count, because the entries may have been the same bird. If they were different birds, type the total.
-   - **Splitting and merging.** Use **Split** if you moved to a different site, or **Merge** for two birding sessions at the same place on the same day.
+   - **Splitting and merging.** Use **Split** if you moved to a different site, or **Merge** for two checklists at the same place on the same day.
    - **Fixing problems.** Fix everything marked ✕ under **Checks**, then tap **Mark ready for eBird**.
 4. Tap **Export for eBird**, check the preview, and save the file. Its status becomes *Exported*, not *Submitted*.
 5. On ebird.org, go to **Submit → Import Data → eBird Record Format**, upload the file, fix any unmatched species or locations, and click **Apply Fixes**.
-6. When eBird shows the checklist, paste its link into the birding session and tap **Confirm submitted**.
+6. When eBird shows the checklist, paste its link into the checklist and tap **Confirm submitted**.
 
-**Prefer typing it in by hand?** Each birding session has an **Entry sheet** to copy from into eBird Mobile or ebird.org/submit.
+**Prefer typing it in by hand?** Each checklist has an **Entry sheet** to copy from into eBird Mobile or ebird.org/submit.
 
 **Photos** are never part of the eBird file. Add them later on each eBird checklist with **Add Media**. They must come from the same date and place as the checklist.
 
@@ -83,7 +83,7 @@ With a history: a new species gets ★ by itself, birds on your life list rank f
 
 - **Setup → Save backup file** saves everything (including voice notes and photos) as one file. On a phone, the share sheet opens: use AirDrop, Files or email.
 - **Setup → Save trip file** (shown when a trip is active) makes a file with only that trip, to share with someone on the same trip without handing over the rest of your notebook. **Save backup file** includes everything, with exact GPS positions, so keep it private.
-- **Setup → Import / merge a file** on another device merges that file in. If the same sighting, birding session or trip was changed on both devices (including deleted on one and edited on the other), both versions are kept; you choose which one to keep under **Edited on two devices**. Choosing **Use other** changes the content only: a checklist you already exported stays marked as exported and warns you that it has changed since.
+- **Setup → Import / merge a file** on another device merges that file in. If the same sighting, checklist or trip was changed on both devices (including deleted on one and edited on the other), both versions are kept; you choose which one to keep under **Edited on two devices**. Choosing **Use other** changes the content only: a checklist you already exported stays marked as exported and warns you that it has changed since.
 - Clashes you haven't settled yet are saved in your backup file too, so they survive moving to a new phone.
 - A damaged or edited file is refused with a message saying what is wrong, and nothing from it is stored.
 - If a change can't be saved (for example, the device is full), a notice at the top of the screen says so. Save a backup and free up space before carrying on.

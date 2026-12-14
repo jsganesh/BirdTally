@@ -193,6 +193,8 @@ export interface Settings {
   defaultObservers: number;
   /** Short hint lines under unclear buttons. Absent counts as on. */
   showHints?: boolean;
+  /** US or UK spelling of the app's own words. Unset: follows the device language. */
+  spelling?: 'us' | 'uk';
   ebirdApiKey?: string;
   /** Copied onto new entries until changed. Kept on this device only. */
   place?: CurrentPlace;

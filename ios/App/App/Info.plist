@@ -41,8 +41,6 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>BirdTally uses the camera only when you tap to take a record photo of a bird. Photos stay on this iPhone.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>BirdTally saves where you saw each bird, so your eBird checklists have the right place. It never tracks you in the background. Your location stays on this iPhone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>BirdTally saves where you saw each bird, so your eBird checklists have the right place. Your location stays on this iPhone.</string>
 	<key>NSMicrophoneUsageDescription</key>

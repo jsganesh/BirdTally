@@ -81,7 +81,7 @@ export function RegionKeyGuide({ trips }: { trips: Trip[] }) {
       )}
       {key && online && (
         <div className="small" role="status">
-          {check.error ? `✕ ${check.error} The saved key has ${key.length} characters.` : check.countries ? '✓ eBird accepted your key.' : 'Checking your key with eBird…'}
+          {check.error ? `✕ ${check.error}` : check.countries ? '✓ eBird accepted your key.' : 'Checking your key with eBird…'}
         </div>
       )}
       {key && regions.length > 0 && (

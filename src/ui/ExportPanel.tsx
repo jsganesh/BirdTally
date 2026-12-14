@@ -76,7 +76,7 @@ export function ExportPanel({ outings, sightings, onBack }: { outings: Outing[];
       </div>
       {done ? (
         <div className="card stack">
-          <h2>Ready for eBird — not submitted yet</h2>
+          <h2>Ready for eBird, not submitted yet</h2>
           <p style={{ margin: 0 }}>
             Saved {done.map((f) => f.name).join(', ')}. To submit: on ebird.org choose <b>Submit → Import Data</b>, pick <b>eBird Record Format</b>, upload the file,
             then fix any unmatched species or locations and click <b>Apply Fixes</b>.

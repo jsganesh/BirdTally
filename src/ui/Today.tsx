@@ -128,7 +128,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
           <>
             <div className="grow">
               <div style={{ fontWeight: 800 }}>Birding mode off</div>
-              <div className="muted small">Turn on when you start birding to record your real start time and duration. Or just add birds; birding sessions are suggested later.</div>
+              <div className="muted small">Turn on when you start birding to record your real start time and duration. Or just add birds; they are grouped into suggested checklists later.</div>
             </div>
             <button className="btn primary" onClick={() => startOuting()}>
               Turn on
