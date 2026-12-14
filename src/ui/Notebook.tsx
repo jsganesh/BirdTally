@@ -80,7 +80,7 @@ export function Notebook() {
       <input
         className="text"
         type="search"
-        placeholder="Search species, place, note, date (2026-11), checklist S…"
+        placeholder="Search birds, places, notes or dates"
         value={q}
         onChange={(e) => setQ(e.target.value)}
         aria-label="Search notebook"

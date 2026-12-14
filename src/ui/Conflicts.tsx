@@ -22,7 +22,7 @@ export function Conflicts() {
 
   return (
     <div className="stack">
-      <h3>Edited on two devices ({conflicts.length})</h3>
+      <h3>Changed on two devices ({conflicts.length})</h3>
       {conflicts.map((c) => (
         <div key={c.id} className="card stack">
           <div className="small">{KIND[c.table]} was changed on two devices.</div>
@@ -32,8 +32,8 @@ export function Conflicts() {
             </div>
           ))}
           <div className="row">
-            <button className="btn small" onClick={() => resolveConflict(c.id, false)}>Keep current</button>
-            <button className="btn small" onClick={() => resolveConflict(c.id, true)}>Use other</button>
+            <button className="btn small" onClick={() => resolveConflict(c.id, false)}>Keep this one</button>
+            <button className="btn small" onClick={() => resolveConflict(c.id, true)}>Use the other</button>
           </div>
         </div>
       ))}

@@ -13,8 +13,8 @@ function Confirm({ days, scope, onClose }: { days: number; scope: Scope; onClose
     <Dialog label="Clear deleted entries" onClose={onClose}>
       <h2>Clear {describe(scope)}?</h2>
       <p style={{ margin: 0 }}>
-        Their species, notes, GPS positions, photos and voice notes are removed for good. They disappear from Deleted and can no longer be restored.
-        Checklists and your other entries are not affected. Backup files you saved earlier still contain them.
+        This permanently removes their names, notes, locations, photos and voice notes. You can’t restore them afterwards.
+        Your checklists and other entries stay as they are. Backups you saved earlier still contain them.
       </p>
       <div className="row wrap">
         <button className="btn grow" onClick={onClose}>Cancel</button>
@@ -27,7 +27,7 @@ function Confirm({ days, scope, onClose }: { days: number; scope: Scope; onClose
             onClose();
           }}
         >
-          Clear for good
+          Delete permanently
         </button>
       </div>
     </Dialog>
@@ -45,10 +45,10 @@ export function DeletedCleaner({ nudge }: { nudge?: boolean }) {
   return (
     <div className={nudge ? 'row wrap' : 'card stack'}>
       <span className={nudge ? 'grow small' : 'small'}>
-        {nudge ? `You have ${describe(all)}. ` : `${describe(all)} can be cleared. Deleted entries stay restorable until you clear them.`}
+        {nudge ? `You have ${describe(all)}. ` : `${describe(all)} can be restored until you clear them.`}
       </span>
       <div className="row wrap">
-        <button className="btn small danger" onClick={() => setDays(0)}>{nudge ? 'Clear…' : 'Clear all deleted…'}</button>
+        <button className="btn small danger" onClick={() => setDays(0)}>{nudge ? 'Clear…' : 'Empty Deleted…'}</button>
         {!nudge && old.entries > 0 && old.entries < all.entries && (
           <button className="btn small danger" onClick={() => setDays(CLEAR_AFTER_DAYS)}>Clear those over {CLEAR_AFTER_DAYS} days old ({old.entries})…</button>
         )}

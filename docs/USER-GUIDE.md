@@ -27,16 +27,16 @@
 | Change a count, mark heard-only, add a note | **Details** on the confirmation bar, or tap the entry |
 | Fix a mistake straight away | **Undo** on the confirmation bar |
 | Delete a wrong bird | tap the entry, then **Delete** at the top of its sheet. The sheet then offers **Restore** |
-| Free space taken by deleted birds | **Notebook → Deleted → Clear all deleted…**, or only those deleted over 30 days ago. This is permanent |
+| Free space taken by deleted birds | **Notebook → Deleted → Empty Deleted…**, or only those deleted over 30 days ago. This is permanent |
 | Delete a checklist | **Checklists** → open it → **Delete checklist…**. An empty draft has a **Delete** button in the list |
 
 A voice note you are still recording when you leave the screen or close the sheet is saved, not dropped.
 
 Deleting a checklist asks what happens to its birds. By default they stay in the Notebook (and may reappear under **Suggested checklists**). You can also tick the birds to delete with it; those move to **Notebook → Deleted**, where **Restore** brings them back. Nothing is erased for good until you clear it (see below), and a checklist already exported to eBird is not removed from eBird.
 
-Deleted birds stay in **Notebook → Deleted** so you can restore them, and so a delete reaches your other phone. They never go to eBird, but their photos and voice notes still take space. **Clear all deleted…** (or **Clear those over 30 days old…**) removes their species, notes, GPS positions, photos and voice notes for good; it tells you how many entries and how much space first, and it cannot be undone. Only a blank "deleted" mark is kept, so an older backup or your other phone cannot bring the bird back. Backup files you saved earlier still hold the original details. After you confirm a checklist as submitted, the checklist reminds you if there are deleted entries to clear. Nothing is ever cleared automatically.
+Deleted birds stay in **Notebook → Deleted** so you can restore them, and so a delete reaches your other phone. They never go to eBird, but their photos and voice notes still take space. **Empty Deleted…** (or **Clear those over 30 days old…**) removes their species, notes, GPS positions, photos and voice notes for good; it tells you how many entries and how much space first, and it cannot be undone. Only a blank "deleted" mark is kept, so an older backup or your other phone cannot bring the bird back. Backup files you saved earlier still hold the original details. After you confirm a checklist as submitted, the checklist reminds you if there are deleted entries to clear. Nothing is ever cleared automatically.
 
-Short grey hint lines sit under buttons whose meaning is not obvious (Voice note, Mark identification pending, Split, Needs correction and so on). Once you know the app, turn them off under **Setup → Preferences → Show hints under buttons that need explaining**.
+Short grey hint lines sit under buttons whose meaning is not obvious (Voice note, Mark as identification pending, Split, Needs correction and so on). Once you know the app, turn them off under **Setup → Preferences → Show hints under buttons that need explaining**.
 
 The top of Today shows the date and the GPS state of your latest entry, so you can see the time and position are being saved without writing them down. The place you type there is a name for you (GPS numbers are hard to read, and the app cannot look names up offline). It shows in the Notebook and on the day sheet, Notebook search finds it, and you can change it on any entry. If your latest entry is more than 2 km from where you first used the place, Today asks **Still at …?**: tap **Change place** or **Yes**.
 
@@ -83,7 +83,7 @@ With a history: a new species gets ★ by itself, birds on your life list rank f
 
 - **Setup → Save backup file** saves everything (including voice notes and photos) as one file. On a phone, the share sheet opens: use AirDrop, Files or email.
 - **Setup → Save trip file** (shown when a trip is active) makes a file with only that trip, to share with someone on the same trip without handing over the rest of your notebook. **Save backup file** includes everything, with exact GPS positions, so keep it private.
-- **Setup → Import / merge a file** on another device merges that file in. If the same sighting, checklist or trip was changed on both devices (including deleted on one and edited on the other), both versions are kept; you choose which one to keep under **Edited on two devices**. Choosing **Use other** changes the content only: a checklist you already exported stays marked as exported and warns you that it has changed since.
+- **Setup → Import / merge a file** on another device merges that file in. If the same sighting, checklist or trip was changed on both devices (including deleted on one and edited on the other), both versions are kept; you choose which one to keep under **Changed on two devices**. Choosing **Use the other** changes the content only: a checklist you already exported stays marked as exported and warns you that it has changed since.
 - Clashes you haven't settled yet are saved in your backup file too, so they survive moving to a new phone.
 - A damaged or edited file is refused with a message saying what is wrong, and nothing from it is stored.
 - If a change can't be saved (for example, the device is full), a notice at the top of the screen says so. Save a backup and free up space before carrying on.
