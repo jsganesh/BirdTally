@@ -15,9 +15,10 @@ import {
   type ImportSummary
 } from '../store';
 import { hintsOn } from '../core/hints';
-import { spell, spellingOf } from '../core/spelling';
+import { spellingOf } from '../core/spelling';
 import { addRegionCode } from '../core/region';
 import { useOnline, useSettings, useTaxonomy } from './hooks';
+import { AppLanguage } from './AppLanguage';
 import { Conflicts } from './Conflicts';
 import { DraftField } from './DraftField';
 import { HistoryCard } from './HistoryCard';
@@ -26,22 +27,23 @@ import { RegionPicker } from './RegionPicker';
 import { Check } from './SetupControls';
 import { useCopyStatus } from './NativeBanners';
 import { importSummaryText, pickFile, saveFile, sha256, stamp } from './util';
+import { useI18n, type T } from '../i18n';
 
 /** eBird locales that are useful here; any other eBird locale code can be typed. */
-const LOCALES: { code: string; label: string }[] = [
-  { code: 'mi', label: 'Te reo Māori' },
-  { code: 'es', label: 'Spanish' },
-  { code: 'fr', label: 'French' },
-  { code: 'de', label: 'German' },
-  { code: 'pt_BR', label: 'Portuguese (Brazil)' },
-  { code: 'ja', label: 'Japanese' },
-  { code: 'zh', label: 'Chinese' },
-  { code: 'id', label: 'Indonesian' },
-  { code: 'th', label: 'Thai' }
-];
+const LOCALES = ['mi', 'es', 'fr', 'de', 'pt_BR', 'ja', 'zh', 'id', 'th'];
+
+/** A language's name in the app's language, e.g. 'pt_BR' in English is 'Portuguese (Brazil)'. */
+function languageName(code: string, lang: string): string {
+  try {
+    return new Intl.DisplayNames([lang], { type: 'language', languageDisplay: 'standard' }).of(code.replace('_', '-')) ?? code;
+  } catch {
+    return code;
+  }
+}
 
 export function Setup() {
   const settings = useSettings();
+  const { t, lang, locale } = useI18n();
   const online = useOnline();
   const { info } = useTaxonomy();
   const trips = useLiveQuery(() => db.trips.toArray(), []) ?? [];
@@ -79,7 +81,7 @@ export function Setup() {
       await downloadTaxonomy(locales, setProgress);
       setPersisted(await requestPersistentStorage());
     } catch (e) {
-      setProgress(`Download failed: ${(e as Error).message}. You need an internet connection for this step.`);
+      setProgress(t('setup.downloadFailed', { error: (e as Error).message }));
     } finally {
       setBusy(false);
     }
@@ -92,7 +94,7 @@ export function Setup() {
     try {
       await saveFile(name, text, 'application/json');
       if (kind === 'backup') await markBackedUp();
-      setImportMsg(`Saved ${name} (${(text.length / 1024 / 1024).toFixed(2)} MB, sha256 ${(await sha256(text)).slice(0, 10)}…).`);
+      setImportMsg(t('setup.saved', { name, size: (text.length / 1024 / 1024).toFixed(2), sha: (await sha256(text)).slice(0, 10) }));
     } catch {
       /* share cancelled */
     }
@@ -101,12 +103,12 @@ export function Setup() {
   const doImport = async () => {
     const f = await pickFile('application/json,.json');
     if (!f) return;
-    if (f.size > MAX_IMPORT_BYTES) return setImportMsg(`Cannot import: the file is ${(f.size / 1e6).toFixed(0)} MB, and the limit is ${MAX_IMPORT_BYTES / 1e6} MB.`);
+    if (f.size > MAX_IMPORT_BYTES) return setImportMsg(t('setup.importTooBig', { size: Math.round(f.size / 1e6), limit: MAX_IMPORT_BYTES / 1e6 }));
     try {
       const r: ImportSummary = await importFile(await f.text());
       setImportMsg(importSummaryText(r));
     } catch (e) {
-      setImportMsg(`Could not import: ${(e as Error).message}`);
+      setImportMsg(t('setup.importFailed', { error: (e as Error).message }));
     }
   };
 
@@ -116,64 +118,64 @@ export function Setup() {
 
   return (
     <div className="screen">
-      <h1>Setup</h1>
+      <h1>{t('tabs.setup')}</h1>
 
       <section className="card stack">
-        <h2>1 · Prepare for offline birding</h2>
+        <h2>{t('setup.offline.title')}</h2>
         <p className="muted small" style={{ margin: 0 }}>
-          Downloads eBird’s official bird names (no account or key needed) and keeps them on this device. Do this on Wi-Fi before you travel.
+          {t('setup.offline.intro')}
         </p>
         <div className="stack">
-          <div style={{ fontWeight: 700 }}>Name languages (English is always included)</div>
+          <div style={{ fontWeight: 700 }}>{t('setup.nameLanguages')}</div>
           <div className="row wrap">
-            {LOCALES.map((l) => (
-              <label key={l.code} className="check" style={{ minWidth: 150 }}>
-                <input type="checkbox" checked={locales.includes(l.code)} onChange={(e) => setLocales(e.target.checked ? [...locales, l.code] : locales.filter((x) => x !== l.code))} />
-                {l.label}
+            {LOCALES.map((code) => (
+              <label key={code} className="check" style={{ minWidth: 150 }}>
+                <input type="checkbox" checked={locales.includes(code)} onChange={(e) => setLocales(e.target.checked ? [...locales, code] : locales.filter((x) => x !== code))} />
+                {code === 'mi' ? 'Te reo Māori' : languageName(code, lang)}
               </label>
             ))}
           </div>
           <div className="row">
-            <input className="text grow" aria-label="Other eBird locale code" placeholder="Other eBird locale code, e.g. ko" value={extra} onChange={(e) => setExtra(e.target.value.trim())} />
+            <input className="text grow" aria-label={t('setup.otherLocale')} placeholder={t('setup.otherLocale.placeholder')} value={extra} onChange={(e) => setExtra(e.target.value.trim())} />
             <button className="btn small" disabled={!extra} onClick={() => (setLocales([...new Set([...locales, extra])]), setExtra(''))}>
-              Add
+              {t('common.add')}
             </button>
           </div>
         </div>
         <button className="btn primary big" disabled={busy || !online} onClick={download}>
-          {busy ? 'Downloading…' : online ? (info ? 'Update species names' : 'Download species names') : 'Connect to the internet to download'}
+          {busy ? t('setup.downloading') : online ? (info ? t('setup.updateNames') : t('setup.downloadNames')) : t('setup.connectToDownload')}
         </button>
         {progress && <div className="small" role="status">{progress}</div>}
 
-        <div className="stack" aria-label="Offline readiness">
-          <div style={{ fontWeight: 800 }}>Offline check</div>
-          <Check ok={!!info} label={info ? `Species names downloaded: eBird ${info.version}, ${info.count.toLocaleString()} birds, languages ${info.locales.join(', ')}` : 'Species names not downloaded'} />
-          <Check ok={swReady} label={swReady ? (native ? 'The app works offline' : 'App saved for offline use') : 'App not yet saved for offline use (open it once while online, then reload)'} />
+        <div className="stack" aria-label={t('setup.offlineCheck')}>
+          <div style={{ fontWeight: 800 }}>{t('setup.offlineCheck')}</div>
+          <Check ok={!!info} label={info ? t('setup.check.names', { version: info.version, count: info.count, languages: info.locales.join(', ') }) : t('setup.check.noNames')} />
+          <Check ok={swReady} label={swReady ? (native ? t('setup.check.nativeOffline') : t('setup.check.swReady')) : t('setup.check.swNotReady')} />
           {native ? (
-            <Check ok={protectedNow} label={copyLabel(copy)} />
+            <Check ok={protectedNow} label={copyLabel(copy, t, locale)} />
           ) : (
-            <Check ok={!!persisted} label={persisted ? 'Storage protected from automatic clearing' : 'Storage may be cleared by the system. Add BirdTally to your Home Screen and keep backups'} />
+            <Check ok={!!persisted} label={persisted ? t('setup.check.persisted') : t('setup.check.notPersisted')} />
           )}
-          <Check ok={geo === 'granted'} warnOnly label={geo === 'granted' ? 'Location allowed' : 'Location permission not yet granted. BirdTally asks for your location when you add your first bird.'} />
-          {ready && <div className="banner info">✓ Ready to record without a connection.</div>}
+          <Check ok={geo === 'granted'} warnOnly label={geo === 'granted' ? t('setup.check.location') : t('setup.check.noLocation')} />
+          {ready && <div className="banner info">✓ {t('setup.ready')}</div>}
         </div>
       </section>
 
       <section className="card stack">
-        <h2>2 · Trip</h2>
+        <h2>{t('setup.trip.title')}</h2>
         <p className="muted small" style={{ margin: 0 }}>
-          New entries are tagged with the active trip. A region code is a country (NZ) or an area in it (NZ-AUK for Auckland). You’ll find it in the web address of any eBird region page, such as ebird.org/region/NZ-AUK. It is used for checklists and the optional unusual-bird warning.
+          {t('setup.trip.intro')}
         </p>
         {trips.length > 0 && (
           <label className="field">
-            Active trip
+            {t('setup.trip.active')}
             <select value={settings.activeTripId ?? ''} onChange={(e) => updateSettings({ activeTripId: e.target.value || undefined })}>
-              <option value="">No trip (home birding)</option>
+              <option value="">{t('setup.trip.none')}</option>
               {trips
-                .filter((t) => !t.deleted)
-                .map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name} ({t.countryCodes.join(', ')})
+                .filter((trip) => !trip.deleted)
+                .map((trip) => (
+                  <option key={trip.id} value={trip.id}>
+                    {trip.name} ({trip.countryCodes.join(', ')})
                   </option>
                 ))}
             </select>
@@ -181,8 +183,8 @@ export function Setup() {
         )}
         <RegionPicker onAdd={(code) => setTripCountries(addRegionCode(tripCountries, code))} />
         <div className="row wrap">
-          <input className="text" style={{ flex: '1 1 100%' }} aria-label="New trip name" placeholder="New trip name, e.g. Borneo 2027" value={tripName} onChange={(e) => setTripName(e.target.value)} />
-          <input className="text grow" aria-label="Trip region codes" placeholder="Regions: NZ-AUK,NZ-WKO" value={tripCountries} onChange={(e) => setTripCountries(e.target.value)} />
+          <input className="text" style={{ flex: '1 1 100%' }} aria-label={t('setup.trip.name')} placeholder={t('setup.trip.name.placeholder')} value={tripName} onChange={(e) => setTripName(e.target.value)} />
+          <input className="text grow" aria-label={t('setup.trip.regions')} placeholder={t('setup.trip.regions.placeholder')} value={tripCountries} onChange={(e) => setTripCountries(e.target.value)} />
           <button
             className="btn small"
             disabled={!tripName.trim()}
@@ -198,34 +200,32 @@ export function Setup() {
               setTripCountries('');
             }}
           >
-            Create trip
+            {t('setup.trip.create')}
           </button>
         </div>
         <RegionKeyGuide trips={trips} />
       </section>
 
       <section className="card stack">
-        <h2>3 · Backup and moving data</h2>
+        <h2>{t('setup.backup.title')}</h2>
         <p className="muted small" style={{ margin: 0 }}>
-          Everything is stored only on this device. A backup is one file with your entries, checklists, voice notes and photos. To move it to another device, such as your Mac or a second phone, use “Import / merge a file” there.
-          Nothing is overwritten silently.
+          {t('setup.backup.intro')}
         </p>
         <p className="muted small" style={{ margin: 0 }}>
-          A backup holds every entry with its exact location, notes, voice notes and photos, so keep it private. A trip file holds only the active trip, for sharing with someone on the same trip.
+          {t('setup.backup.private')}
         </p>
         <div className="muted small">
-          Last backup: {settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleString() : 'never'} · {settings.entriesSinceBackup} entries since
+          {t('setup.backup.last', { when: settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleString(locale) : t('setup.backup.never'), count: settings.entriesSinceBackup })}
         </div>
         {native && (
           <div className="muted small">
-            {copyLabel(copy)}. It lives in Files › On My iPhone › BirdTally › Automatic copy and in your iPhone’s own backup. It restores your notebook if iOS clears the app’s storage, but not if you
-            lose the phone or delete the app, so also save a backup file somewhere else.
+            {copyLabel(copy, t, locale)}. {t('setup.backup.autoCopy')}
           </div>
         )}
         <div className="row wrap">
-          <button className="btn primary" onClick={() => backup('backup')}>Save backup file</button>
-          {settings.activeTripId && <button className="btn" onClick={() => backup('trip')}>Save trip file</button>}
-          <button className="btn" onClick={doImport}>Import / merge a file</button>
+          <button className="btn primary" onClick={() => backup('backup')}>{t('setup.backup.save')}</button>
+          {settings.activeTripId && <button className="btn" onClick={() => backup('trip')}>{t('setup.backup.saveTrip')}</button>}
+          <button className="btn" onClick={doImport}>{t('setup.backup.import')}</button>
         </div>
         {importMsg && <div className="small" role="status">{importMsg}</div>}
         <Conflicts />
@@ -234,64 +234,64 @@ export function Setup() {
       <HistoryCard />
 
       <section className="card stack">
-        <h2>5 · Preferences</h2>
+        <h2>{t('setup.prefs.title')}</h2>
         <label className="field">
-          Device name (shown in backup files)
+          {t('setup.prefs.deviceName')}
           <DraftField stored={settings.deviceName} onSave={(v) => updateSettings({ deviceName: v || 'Device' })} />
         </label>
+        <AppLanguage choice={settings.appLanguage} />
         <div className="stack">
-          <div style={{ fontWeight: 700 }}>Distance units</div>
+          <div style={{ fontWeight: 700 }}>{t('setup.prefs.units')}</div>
           <div className="seg">
-            <button aria-pressed={settings.units === 'km'} onClick={() => updateSettings({ units: 'km' })}>{spell('Kilometers', spelling)}</button>
-            <button aria-pressed={settings.units === 'mi'} onClick={() => updateSettings({ units: 'mi' })}>Miles</button>
+            <button aria-pressed={settings.units === 'km'} onClick={() => updateSettings({ units: 'km' })}>{t('setup.prefs.km')}</button>
+            <button aria-pressed={settings.units === 'mi'} onClick={() => updateSettings({ units: 'mi' })}>{t('setup.prefs.mi')}</button>
           </div>
-          <div className="muted small">eBird import files always use miles; BirdTally converts.</div>
+          <div className="muted small">{t('setup.prefs.unitsHelp')}</div>
         </div>
         <div className="stack">
-          <div style={{ fontWeight: 700 }}>Appearance</div>
+          <div style={{ fontWeight: 700 }}>{t('setup.prefs.appearance')}</div>
           <div className="seg">
-            {(['auto', 'light', 'dark'] as const).map((t) => (
-              <button key={t} aria-pressed={settings.theme === t} onClick={() => updateSettings({ theme: t })}>
-                {t === 'auto' ? 'Automatic' : t === 'light' ? 'Bright sun' : 'Dark / dawn'}
+            {(['auto', 'light', 'dark'] as const).map((theme) => (
+              <button key={theme} aria-pressed={settings.theme === theme} onClick={() => updateSettings({ theme })}>
+                {theme === 'auto' ? t('setup.prefs.themeAuto') : theme === 'light' ? t('setup.prefs.themeLight') : t('setup.prefs.themeDark')}
               </button>
             ))}
           </div>
         </div>
-        <div className="stack">
+        {lang === 'en' && <div className="stack">
           <div style={{ fontWeight: 700 }}>Spelling</div>
           <div className="seg">
             <button aria-pressed={spelling === 'us'} onClick={() => updateSettings({ spelling: 'us' })}>US (color)</button>
             <button aria-pressed={spelling === 'uk'} onClick={() => updateSettings({ spelling: 'uk' })}>UK (colour)</button>
           </div>
-        </div>
+        </div>}
         <label className="check">
           <input type="checkbox" checked={hintsOn(settings)} onChange={(e) => updateSettings({ showHints: e.target.checked })} />
-          Show hints under buttons that need explaining
+          {t('setup.prefs.hints')}
         </label>
         <label className="field">
-          Default number of observers
+          {t('setup.prefs.observers')}
           <DraftField inputMode="numeric" stored={String(settings.defaultObservers)} onSave={(v) => updateSettings({ defaultObservers: Math.max(1, parseInt(v, 10) || 1) })} />
         </label>
       </section>
 
       <section className="stack small muted">
         <div>
-          BirdTally is not affiliated with the Cornell Lab of Ornithology. It never signs in to eBird or Merlin and never uploads anything for you; you upload the
-          files the app creates. Species names come from the eBird taxonomy via the eBird API.
+          {t('setup.about')}
         </div>
         <div className="row wrap">
-          <a href="https://clicksbyg.com/birdtally/privacy/" target="_blank" rel="noreferrer">Privacy</a>
-          <a href="https://clicksbyg.com/birdtally/support/" target="_blank" rel="noreferrer">Support</a>
-          <a href="https://github.com/jsganesh/BirdTally/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT {spell('license', spelling)}</a>
+          <a href="https://clicksbyg.com/birdtally/privacy/" target="_blank" rel="noreferrer">{t('setup.privacy')}</a>
+          <a href="https://clicksbyg.com/birdtally/support/" target="_blank" rel="noreferrer">{t('setup.support')}</a>
+          <a href="https://github.com/jsganesh/BirdTally/blob/main/LICENSE" target="_blank" rel="noreferrer">{t('setup.license')}</a>
         </div>
       </section>
     </div>
   );
 }
 
-function copyLabel(c: ReturnType<typeof useCopyStatus>): string {
-  if (c.error) return `Automatic copy could not be saved: ${c.error}`;
-  if (c.offer) return 'Automatic copy waiting: restore it or set it aside (top of the screen)';
-  if (c.savedAt) return `Automatic copy saved ${new Date(c.savedAt).toLocaleString()}`;
-  return 'Automatic copy starts with your first entry';
+function copyLabel(c: ReturnType<typeof useCopyStatus>, t: T, locale: string): string {
+  if (c.error) return t('setup.copy.error', { error: c.error });
+  if (c.offer) return t('setup.copy.waiting');
+  if (c.savedAt) return t('setup.copy.saved', { when: new Date(c.savedAt).toLocaleString(locale) });
+  return t('setup.copy.none');
 }

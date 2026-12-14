@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { localDateKey, localTimeLabel } from '../core/geotime';
 import { shareFile } from '../native/files';
 import type { ImportSummary } from '../store';
+import { language, t } from '../i18n';
 
 export function timeOf(iso: string, offset: number) {
   return localTimeLabel(iso, offset);
@@ -11,7 +12,7 @@ export function dayLabel(iso: string, offset: number) {
   const key = localDateKey(iso, offset);
   const [y, m, d] = key.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
-  return dt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return dt.toLocaleDateString(language(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
 /** Save a file: share sheet on phones (AirDrop, Files, email), download elsewhere. */
@@ -85,5 +86,7 @@ export function formatBytes(bytes: number): string {
 
 /** One line about a merged BirdTally file. */
 export function importSummaryText(r: ImportSummary): string {
-  return `Merged file from ${r.from}: ${r.added} new, ${r.updated} updated${r.conflicts ? `, ${r.conflicts} changed on both devices (review in Setup)` : ''}.`;
+  return r.conflicts
+    ? t('import.summaryConflicts', { from: r.from, added: r.added, updated: r.updated, conflicts: r.conflicts })
+    : t('import.summary', { from: r.from, added: r.added, updated: r.updated });
 }

@@ -3,6 +3,7 @@ import type { BirdTallyFile } from '../core/merge';
 import { validateFile } from '../core/validate';
 import { db } from '../db';
 import { buildBackup, importFile, type ImportSummary } from './backup';
+import { t } from '../i18n';
 
 // ---------- automatic copy (iOS app) ----------
 //
@@ -178,7 +179,7 @@ export class CopyKeeper {
   /** The user chose: restore the copy, or keep it aside and start with an empty notebook. Writing resumes either way. */
   async resolveOffer(choice: 'restore' | 'set-aside'): Promise<ImportSummary | string> {
     const copy = await findCopy(this.files);
-    if (!copy) throw new Error('The automatic copy is no longer there.');
+    if (!copy) throw new Error(t('copy.gone'));
     const result = choice === 'restore' ? await restoreCopy(copy) : await setCopyAside(this.files, copy);
     this.set({ savedAt: copy.savedAt, bytes: copy.text.length });
     this.paused = false;

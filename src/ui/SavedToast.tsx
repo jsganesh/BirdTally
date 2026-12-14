@@ -4,6 +4,7 @@ import type { Tag } from '../core/tags';
 import { db } from '../db';
 import { stepCount } from '../store';
 import { TagRow } from './TagRow';
+import { useI18n } from '../i18n';
 
 export interface ToastState {
   id: string;
@@ -21,18 +22,19 @@ const QUICK: readonly Tag[] = ['photo', 'video', 'phoneVideo', 'audio', 'lifer',
 export function SavedToast({ toast, onUndo, onDetails, onKeep, onHold }: { toast: ToastState; onUndo: () => void; onDetails: () => void; onKeep: () => void; onHold: (on: boolean) => void }) {
   const s = useLiveQuery(() => db.sightings.get(toast.id), [toast.id]);
   const tags = s?.tags;
+  const { t } = useI18n();
 
   return (
     <div className="toast" role="status" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
       <div className="row" style={{ gap: 8 }}>
         <span className="grow">{toast.text}</span>
-        {!toast.removed && <button onClick={onUndo}>Undo</button>}
+        {!toast.removed && <button onClick={onUndo}>{t('common.undo')}</button>}
       </div>
       {!toast.removed && s?.speciesCode && <CountRow key={toast.id} id={toast.id} mode={s.countMode} count={s.count} onKeep={onKeep} onHold={onHold} />}
       {!toast.removed && (
         <div className="row wrap" style={{ gap: 6 }}>
           <TagRow id={toast.id} tags={tags} only={QUICK} onTap={onKeep} />
-          <button onClick={onDetails}>More…</button>
+          <button onClick={onDetails}>{t('toast.more')}</button>
         </div>
       )}
     </div>
@@ -43,6 +45,7 @@ export function SavedToast({ toast, onUndo, onDetails, onKeep, onHold }: { toast
 function CountRow({ id, mode, count, onKeep, onHold }: { id: string; mode: string; count?: number; onKeep: () => void; onHold: (on: boolean) => void }) {
   const [typing, setTyping] = useState<string>();
   const cancel = useRef(false);
+  const { t } = useI18n();
   const shown = mode === 'present' ? 'X' : `${mode === 'estimate' ? '~' : ''}${count ?? 1}`;
   const step = (d: number) => {
     void stepCount(id, d);
@@ -56,11 +59,11 @@ function CountRow({ id, mode, count, onKeep, onHold }: { id: string; mode: strin
   };
 
   return (
-    <div className="row count-row" role="group" aria-label="How many">
-      <span className="muted small">How many</span>
-      <button aria-label="One fewer" disabled={mode === 'present' || (count ?? 1) <= 1} onClick={() => step(-1)}>−</button>
+    <div className="row count-row" role="group" aria-label={t('count.howMany')}>
+      <span className="muted small">{t('count.howMany')}</span>
+      <button aria-label={t('count.fewer')} disabled={mode === 'present' || (count ?? 1) <= 1} onClick={() => step(-1)}>−</button>
       <input
-        aria-label="Count"
+        aria-label={t('count.count')}
         inputMode="numeric"
         enterKeyHint="done"
         value={typing ?? shown}
@@ -79,8 +82,8 @@ function CountRow({ id, mode, count, onKeep, onHold }: { id: string; mode: strin
           }
         }}
       />
-      <button aria-label="One more" onClick={() => step(1)}>+</button>
-      <button aria-label="Ten more" onClick={() => step(10)}>+10</button>
+      <button aria-label={t('count.more')} onClick={() => step(1)}>+</button>
+      <button aria-label={t('count.tenMore')} onClick={() => step(10)}>+10</button>
     </div>
   );
 }

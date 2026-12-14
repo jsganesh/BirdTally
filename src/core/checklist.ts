@@ -1,6 +1,8 @@
 import { KM_PER_MILE, localDateKey, spanKm } from './geotime';
 import { EVIDENCE_TAGS, tagComments } from './tags';
 import type { GeoPoint, Outing, Sighting, Taxon } from './types';
+import type { Vars } from './i18n';
+import { english, type MessageKey } from '../i18n/en';
 
 export interface ChecklistLine {
   speciesCode: string;
@@ -16,7 +18,10 @@ export interface ChecklistLine {
 export type Severity = 'error' | 'warning';
 export interface Issue {
   severity: Severity;
+  /** English text; screens show `key` in the user's language. */
   message: string;
+  key: MessageKey;
+  vars?: Vars;
   field?: string;
 }
 
@@ -93,67 +98,68 @@ export function validateChecklist(outing: Outing, sightings: Sighting[], taxa: M
   const issues: Issue[] = [];
   const mine = sightings.filter((s) => s.outingId === outing.id && !s.deleted);
   const lines = buildLines(outing, sightings, taxa);
-  const err = (message: string, field?: string) => issues.push({ severity: 'error', message, field });
-  const warn = (message: string, field?: string) => issues.push({ severity: 'warning', message, field });
+  const add = (severity: Severity, key: MessageKey, vars?: Vars, field?: string) => issues.push({ severity, message: english(key, vars), key, vars, field });
+  const err = (key: MessageKey, vars?: Vars, field?: string) => add('error', key, vars, field);
+  const warn = (key: MessageKey, vars?: Vars, field?: string) => add('warning', key, vars, field);
 
-  if (lines.length === 0) err('No identified species in this checklist yet.');
-  for (const l of lines) if (!l.taxon) err(`Species code "${l.speciesCode}" isn’t in your downloaded species names. Check the identification.`);
+  if (lines.length === 0) err('check.noSpecies');
+  for (const l of lines) if (!l.taxon) err('check.unknownCode', { code: l.speciesCode });
 
   const dates = new Set(mine.map((s) => localDateKey(s.observedAt, s.utcOffsetMin)));
   dates.add(localDateKey(outing.startedAt, outing.utcOffsetMin));
-  if (dates.size > 1) err(`Birds on ${dates.size} different dates (${[...dates].sort().join(', ')}). An eBird checklist covers one day, so split this one.`);
+  if (dates.size > 1) err('check.severalDates', { count: dates.size, dates: [...dates].sort().join(', ') });
 
   const loc = outingLocation(outing, sightings);
-  if (!loc && !outing.locationName?.trim()) err('No location and no place name. Add a place name; you’ll pin it on the map when you import to eBird.', 'locationName');
-  else if (!loc) warn('No location saved. eBird will ask you to pin this place on the map.');
+  if (!loc && !outing.locationName?.trim()) err('check.noLocation', undefined, 'locationName');
+  else if (!loc) warn('check.noCoordinates');
   const pts = outingPoints(outing, sightings);
   const span = spanKm(pts);
-  if (span > 2) warn(`Entries are spread over ${span.toFixed(1)} km. If you stopped at separate sites, split this into one checklist per site.`);
+  if (span > 2) warn('check.spread', { km: span.toFixed(1) });
 
   const pending = mine.filter((s) => !s.speciesCode).length;
-  if (pending) warn(`${pending} entr${pending === 1 ? 'y is' : 'ies are'} still "identification pending" and will be left out.`);
+  if (pending) warn('check.pending', { count: pending });
 
   for (const l of lines) {
     if (l.countBasis === 'largest of several entries')
-      warn(`${l.taxon?.en ?? l.speciesCode}: ${l.sightingIds.length} entries. Count set to the largest single count (${l.count}). If they were different birds, set the total.`, `count:${l.speciesCode}`);
-    if (typeof l.count === 'number' && (l.count < 1 || l.count > 999999 || !Number.isInteger(l.count))) err(`${l.taxon?.en ?? l.speciesCode}: count must be a whole number from 1 to 999999, or X.`);
+      warn('check.largest', { name: l.taxon?.en ?? l.speciesCode, entries: l.sightingIds.length, largest: String(l.count) }, `count:${l.speciesCode}`);
+    if (typeof l.count === 'number' && (l.count < 1 || l.count > 999999 || !Number.isInteger(l.count))) err('check.badCount', { name: l.taxon?.en ?? l.speciesCode });
   }
   for (const name of unusualWithoutEvidence(lines, mine))
-    warn(`${name} was recorded as unusual here. eBird reviewers usually ask for a description or photo: add a description to the entry's note (it goes to eBird as the species comment).`);
+    warn('check.unusual', { name });
   const toCheck = mine.filter((s) => s.tags?.includes('checkId')).length;
-  if (toCheck) warn(`${toCheck} entr${toCheck === 1 ? 'y is' : 'ies are'} marked Check ID. Confirm ${toCheck === 1 ? 'it' : 'them'} from your photos before you export.`);
-  if (mine.some((s) => s.possibleCaptive)) warn('Some entries are marked as possibly captive or escaped. eBird asks you not to report captive birds.');
-  if (mine.some((s) => s.tz !== outing.tz)) warn('Time zone changed during this checklist. Check the date and start time.');
+  if (toCheck) warn('check.checkId', { count: toCheck });
+  if (mine.some((s) => s.possibleCaptive)) warn('check.captive');
+  if (mine.some((s) => s.tz !== outing.tz)) warn('check.timeZone');
 
   const p = outing.protocol;
-  if (!p) err('Choose a protocol.', 'protocol');
+  if (!p) err('check.protocol', undefined, 'protocol');
   if (p === 'Stationary' || p === 'Traveling') {
-    if (!outing.durationMin || outing.durationMin < 1) err(`${p} needs a duration in minutes.`, 'durationMin');
-    else if (outing.durationMin >= 1440) err('Duration must be under 24 hours (1440 minutes).', 'durationMin');
-    if (outing.origin !== 'tapped') warn('Start time and duration were not recorded with Birding mode. Use Traveling or Stationary only if you know your real effort; otherwise choose Incidental.');
+    if (!outing.durationMin || outing.durationMin < 1) err(`check.duration.${p}`, undefined, 'durationMin');
+    else if (outing.durationMin >= 1440) err('check.durationMax', undefined, 'durationMin');
+    if (outing.origin !== 'tapped') warn('check.notTapped');
   }
-  if (p === 'Stationary' && span > 0.03) warn(`Entries are up to ${Math.round(span * 1000)} m apart; Stationary means staying within about 30 m. Consider Traveling.`);
+  if (p === 'Stationary' && span > 0.03) warn('check.stationarySpread', { metres: String(Math.round(span * 1000)) });
   if (p === 'Traveling') {
-    if (outing.distanceKm === undefined || outing.distanceKm <= 0) err('Traveling needs the distance you covered.', 'distanceKm');
-    else if (outing.distanceKm / KM_PER_MILE > 5) warn('eBird recommends keeping Traveling checklists under 5 miles (8 km).');
-    if (outing.distanceKm !== undefined && outing.distanceKm + 0.05 < span) warn(`Distance (${outing.distanceKm} km) is less than the ${span.toFixed(2)} km between your furthest entries.`);
+    if (outing.distanceKm === undefined || outing.distanceKm <= 0) err('check.distance', undefined, 'distanceKm');
+    else if (outing.distanceKm / KM_PER_MILE > 5) warn('check.travelingLong');
+    if (outing.distanceKm !== undefined && outing.distanceKm + 0.05 < span) warn('check.distanceShort', { km: String(outing.distanceKm), span: span.toFixed(2) });
   }
-  if (p === 'Stationary' && (outing.durationMin ?? 0) > 180) warn('eBird recommends keeping Stationary checklists under 3 hours.');
+  if (p === 'Stationary' && (outing.durationMin ?? 0) > 180) warn('check.stationaryLong');
 
   if (p && p !== 'Incidental' && outing.allReported === null)
-    err('Answer: did you report every species you identified by sight or sound?', 'allReported');
-  if (p === 'Incidental' && outing.allReported === 'yes') warn('Incidental checklists are never complete, so this will be saved as not complete.');
+    err('check.allReported', undefined, 'allReported');
+  if (p === 'Incidental' && outing.allReported === 'yes') warn('check.incidentalComplete');
   if (outing.origin === 'confirmed-proposal' && outing.allReported === 'yes')
-    warn('This checklist was put together after the fact. Mark it complete only if you are sure you recorded every species you identified.');
+    warn('check.afterFactComplete');
 
-  if ((outing.locationName?.length ?? 0) > 254) err('Location name is longer than 254 characters.');
-  if ((outing.comments?.length ?? 0) > 4000) err('Checklist comments are longer than 4000 characters.');
-  if (outing.countryCode && !/^[A-Z]{2}$/.test(outing.countryCode)) err('Country code must be 2 letters, e.g. NZ.');
-  if (outing.stateCode && !/^[A-Z0-9]{1,3}$/.test(outing.stateCode)) err('State/region code must be 1–3 characters.');
+  if ((outing.locationName?.length ?? 0) > 254) err('check.locationLong');
+  if ((outing.comments?.length ?? 0) > 4000) err('check.commentsLong');
+  if (outing.countryCode && !/^[A-Z]{2}$/.test(outing.countryCode)) err('check.country');
+  if (outing.stateCode && !/^[A-Z0-9]{1,3}$/.test(outing.stateCode)) err('check.state');
 
   if (outing.submission === 'exported' && outing.exportedVersion !== undefined && outing.version > outing.exportedVersion)
-    warn('You have edited this checklist since you exported it. The file you uploaded to eBird may differ from what you see here.');
-  if (outing.submission === 'submitted') warn('Already marked as submitted to eBird. Exporting again could create a duplicate checklist.');
+    warn('check.editedAfterExport');
+  if (outing.submission === 'submitted') warn('check.alreadySubmitted');
 
   return issues;
 }

@@ -3,11 +3,12 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { db } from './db';
+import { I18nProvider, useI18n } from './i18n';
+import type { MessageKey } from './i18n/en';
 import { Checklists } from './ui/Checklists';
 import { HintsContext } from './ui/Hint';
 import { hintsOn } from './core/hints';
 import { spellingOf } from './core/spelling';
-import { SpellingContext } from './ui/spelling';
 import { FailureBanner } from './ui/FailureBanner';
 import { TaxonomyProvider, useOnline, useSettings } from './ui/hooks';
 import { CopyOfferBanner, IncomingFileBanner } from './ui/NativeBanners';
@@ -16,15 +17,25 @@ import { Setup } from './ui/Setup';
 import { Today } from './ui/Today';
 
 type Tab = 'today' | 'notebook' | 'checklists' | 'setup';
-const TABS: { id: Tab; label: string; ico: string }[] = [
-  { id: 'today', label: 'Today', ico: '＋' },
-  { id: 'notebook', label: 'Notebook', ico: '☰' },
-  { id: 'checklists', label: 'Checklists', ico: '✓' },
-  { id: 'setup', label: 'Setup', ico: '⚙' }
+const TABS: { id: Tab; label: MessageKey; ico: string }[] = [
+  { id: 'today', label: 'tabs.today', ico: '＋' },
+  { id: 'notebook', label: 'tabs.notebook', ico: '☰' },
+  { id: 'checklists', label: 'tabs.checklists', ico: '✓' },
+  { id: 'setup', label: 'tabs.setup', ico: '⚙' }
 ];
 
 export function App() {
   const settings = useSettings();
+  return (
+    <I18nProvider choice={settings?.appLanguage} spelling={spellingOf(settings?.spelling, navigator.language)}>
+      <Shell />
+    </I18nProvider>
+  );
+}
+
+function Shell() {
+  const settings = useSettings();
+  const { t } = useI18n();
   const online = useOnline();
   const [tab, setTab] = useState<Tab>(() => (location.hash.slice(1) as Tab) || 'today');
   const pending = useLiveQuery(() => db.sightings.filter((s) => !s.deleted && !s.speciesCode).count(), []) ?? 0;
@@ -48,7 +59,6 @@ export function App() {
 
   return (
     <TaxonomyProvider locales={settings.displayLocales}>
-      <SpellingContext.Provider value={spellingOf(settings?.spelling, navigator.language)}>
       <HintsContext.Provider value={hintsOn(settings)}>
         <div className="app">
           <header className="topbar">
@@ -56,7 +66,7 @@ export function App() {
             {settings.activeTripId && <TripName id={settings.activeTripId} />}
             <span className={`pill ${online ? 'online' : 'offline'}`} role="status">
               <span className="dot" aria-hidden />
-              {online ? 'Online' : 'Offline, saving on device'}
+              {online ? t('app.online') : t('app.offline')}
             </span>
           </header>
           <FailureBanner />
@@ -68,8 +78,8 @@ export function App() {
           )}
           {needRefresh && (
             <div className="banner info" style={{ margin: '10px 16px 0' }}>
-              <span className="grow">A new version of BirdTally is ready.</span>
-              <button className="btn small" onClick={() => updateServiceWorker(true)}>Update</button>
+              <span className="grow">{t('app.updateReady')}</span>
+              <button className="btn small" onClick={() => updateServiceWorker(true)}>{t('app.update')}</button>
             </div>
           )}
           <main>
@@ -78,15 +88,15 @@ export function App() {
             {tab === 'checklists' && <Checklists />}
             {tab === 'setup' && <Setup />}
           </main>
-          <nav className="tabs" aria-label="Main">
-            {TABS.map((t) => {
-              const n = t.id === 'notebook' ? pending : t.id === 'checklists' ? toReview : 0;
+          <nav className="tabs" aria-label={t('app.mainNav')}>
+            {TABS.map((item) => {
+              const n = item.id === 'notebook' ? pending : item.id === 'checklists' ? toReview : 0;
               return (
-                <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
+                <button key={item.id} aria-current={tab === item.id ? 'page' : undefined} onClick={() => setTab(item.id)}>
                   <span className={`ico ${n ? 'badge' : ''}`} data-n={n || undefined} aria-hidden>
-                    {t.ico}
+                    {item.ico}
                   </span>
-                  {t.label}
+                  {t(item.label)}
                   {n ? <span className="visually-hidden"> ({n})</span> : null}
                 </button>
               );
@@ -94,7 +104,6 @@ export function App() {
           </nav>
         </div>
       </HintsContext.Provider>
-      </SpellingContext.Provider>
     </TaxonomyProvider>
   );
 }

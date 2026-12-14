@@ -2,6 +2,7 @@ import { mergeLocaleNames, parseEbirdTaxonomyCsv } from '../core/taxonomy';
 import type { GeoBounds } from '../core/types';
 import { db } from '../db';
 import { updateSettings } from './settings';
+import { t } from '../i18n';
 
 
 // ---------- taxonomy (offline, downloaded before a trip) ----------
@@ -9,20 +10,20 @@ import { updateSettings } from './settings';
 const API = 'https://api.ebird.org/v2';
 
 export async function downloadTaxonomy(locales: string[], onProgress: (msg: string) => void) {
-  onProgress('Checking latest taxonomy version…');
+  onProgress(t('download.checking'));
   const versions: { authorityVer: number; latest: boolean }[] = await fetch(`${API}/ref/taxonomy/versions`).then((r) => {
     if (!r.ok) throw new Error(`eBird returned ${r.status}`);
     return r.json();
   });
   const version = versions.find((v) => v.latest)?.authorityVer ?? 0;
-  onProgress(`Downloading eBird taxonomy ${version} (English)…`);
+  onProgress(t('download.taxonomy', { version: String(version) }));
   const en = await fetch(`${API}/ref/taxonomy/ebird?fmt=csv&locale=en&version=${version}`).then((r) => {
     if (!r.ok) throw new Error(`eBird returned ${r.status}`);
     return r.text();
   });
   const taxa = parseEbirdTaxonomyCsv(en);
   for (const l of locales.filter((x) => x !== 'en')) {
-    onProgress(`Downloading names: ${l}…`);
+    onProgress(t('download.names', { locale: l }));
     const csv = await fetch(`${API}/ref/taxonomy/ebird?fmt=csv&locale=${encodeURIComponent(l)}&version=${version}`).then((r) => {
       if (!r.ok) throw new Error(`eBird returned ${r.status} for locale ${l}`);
       return r.text();
@@ -31,10 +32,10 @@ export async function downloadTaxonomy(locales: string[], onProgress: (msg: stri
   }
   await db.taxonomy.put({ key: 'current', version, locales: ['en', ...locales.filter((x) => x !== 'en')], downloadedAt: new Date().toISOString(), count: taxa.length, taxa });
   await updateSettings({ displayLocales: ['en', ...locales.filter((x) => x !== 'en')] });
-  onProgress(`Saved ${taxa.length.toLocaleString()} taxa (version ${version}).`);
+  onProgress(t('download.saved', { count: taxa.length, version: String(version) }));
 }
 
-const KEY_REFUSED = 'eBird refused the key. Check that you copied all of it and nothing extra, and that it is the key from ebird.org/api/keygen (the Status and Trends key does not work here).';
+const KEY_REFUSED = () => t('ebird.keyRefused');
 const TIMEOUT_MS = 20_000;
 
 /** A pasted or typed key without the spaces, line breaks and invisible characters phones add around it. */
@@ -46,8 +47,8 @@ async function ebirdGet(path: string, apiKey: string): Promise<Response> {
     return await fetch(`${API}${path}`, { headers: { 'x-ebirdapitoken': apiKey }, signal: AbortSignal.timeout(TIMEOUT_MS) });
   } catch (e) {
     const name = (e as Error).name;
-    if (name === 'TimeoutError') throw new Error('eBird did not answer in time. Check your connection and try again.');
-    if (name === 'TypeError') throw new Error('Couldn’t reach eBird. Check your connection and try again.');
+    if (name === 'TimeoutError') throw new Error(t('ebird.timeout'));
+    if (name === 'TypeError') throw new Error(t('ebird.unreachable'));
     throw e;
   }
 }
@@ -60,7 +61,7 @@ export interface RegionOption {
 /** Sub-regions of `parent` ('world' lists the countries), for choosing a trip region. Needs the user's own eBird key. */
 export async function listRegions(type: 'country' | 'subnational1', parent: string, apiKey: string): Promise<RegionOption[]> {
   const r = await ebirdGet(`/ref/region/list/${type}/${encodeURIComponent(parent)}`, apiKey);
-  if (r.status === 403) throw new Error(KEY_REFUSED);
+  if (r.status === 403) throw new Error(KEY_REFUSED());
   if (!r.ok) throw new Error(`eBird returned ${r.status}`);
   const rows: unknown = await r.json();
   const ok = (x: unknown): x is RegionOption => typeof (x as RegionOption)?.code === 'string' && typeof (x as RegionOption)?.name === 'string';
@@ -86,8 +87,8 @@ export function listCountries(apiKey: string): Promise<RegionOption[]> {
 /** Optional: likely species for a region. Needs the user's own eBird API key. */
 export async function downloadRegionList(region: string, apiKey: string) {
   const r = await ebirdGet(`/product/spplist/${encodeURIComponent(region)}`, apiKey);
-  if (r.status === 403) throw new Error(KEY_REFUSED);
-  if (r.status === 400 || r.status === 404) throw new Error(`eBird does not recognise the region code ${region}. Use a code like NZ or NZ-AUK.`);
+  if (r.status === 403) throw new Error(KEY_REFUSED());
+  if (r.status === 400 || r.status === 404) throw new Error(t('ebird.badRegion', { region }));
   if (!r.ok) throw new Error(`eBird returned ${r.status}`);
   const codes: string[] = await r.json();
   const bounds = await fetchBounds(region, apiKey);

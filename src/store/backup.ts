@@ -3,6 +3,7 @@ import { validateFile } from '../core/validate';
 import type { Conflict, ID, MediaMeta, Outing, Sighting, Trip } from '../core/types';
 import { db } from '../db';
 import { getSettings, updateSettings } from './settings';
+import { t } from '../i18n';
 
 
 // ---------- backup / trip files ----------
@@ -50,7 +51,7 @@ async function withData(metas: MediaMeta[]): Promise<MediaWithData[]> {
 export async function buildBackup(kind: 'backup' | 'trip' = 'backup', tripId?: ID): Promise<BirdTallyFile> {
   const st = await getSettings();
   const trip = kind === 'trip' ? (tripId ?? st.activeTripId) : undefined;
-  if (kind === 'trip' && !trip) throw new Error('Choose a trip first.');
+  if (kind === 'trip' && !trip) throw new Error(t('backup.chooseTrip'));
   const data = trip ? await tripScope(trip) : await everything();
   const recordIds = new Set([...data.trips, ...data.outings, ...data.sightings].map((r) => r.id));
   const tax = await db.taxonomy.get('current');
@@ -91,7 +92,7 @@ export async function importFile(text: string): Promise<ImportSummary> {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error('This isn’t a BirdTally file (it is not valid JSON).');
+    throw new Error(t('backup.notJson'));
   }
   const f = validateFile(parsed);
   const sum: ImportSummary = { added: 0, updated: 0, conflicts: 0, from: f.deviceName };
