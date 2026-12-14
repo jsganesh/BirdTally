@@ -14,11 +14,10 @@ The app's screens are web code, so their text is translated in `src/i18n/`, not 
 - eBird import files stay in English: that is eBird's format.
 - Bird names follow Setup › Name languages, from the eBird taxonomy, not the app language.
 
-## Plan
-1. Move each screen's text into `en.ts` once the English wording review is merged, so nothing is translated twice.
-2. First languages: Spanish (`es`), French (`fr`), German (`de`) and Portuguese (Brazil) (`pt-BR`). Machine translated, with a note in Setup inviting fixes by email.
-3. The iPhone's own texts (app name, location, camera and microphone permission messages) go in an `InfoPlist.xcstrings` string catalog in Xcode, which Xcode 27 can translate with a coding agent.
-4. Localise the App Store listing and screenshots per language.
+## Status
+- Done: Spanish, French, German and Portuguese (Brazil). Machine translated, not reviewed by native speakers. Setup has a link to email fixes. `tests/i18n.test.ts` checks every English message is translated.
+- Done: `ios/App/App/InfoPlist.xcstrings` holds the four permission texts in the same languages (marked "needs review"). The Xcode project was edited by hand to include it and the regions. Open it in Xcode and check Info › Localizations, then run on a device in each language.
+- Not done: App Store listing and screenshots per language. Hindi, Tamil and te reo Māori can be added later with one file each.
 
 ## Adding a language
 Write `src/i18n/<code>.ts` (`export const messages = { ... }`), add `{ code, name, load: () => import('./<code>') }` to `languages.ts` with the language's own name for itself, then run `npm test`.

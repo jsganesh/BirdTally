@@ -70,3 +70,23 @@ describe('English text', () => {
     expect(spell(en['tag.breeding'], 'uk')).toBe('Breeding behaviour or nest');
   });
 });
+
+describe('translation coverage', () => {
+  // Keys a language may leave to English: the raw detail text from a file check.
+  const optional = new Set(['history.notHistory']);
+  for (const lang of LANGUAGES.filter((l) => l.load)) {
+    it(`${lang.code} translates every English message`, async () => {
+      const { messages } = await lang.load!();
+      const missing = Object.keys(en).filter((k) => !(k in messages) && !optional.has(k));
+      expect(missing).toEqual([]);
+    });
+    it(`${lang.code} gives plural messages the forms its language needs`, async () => {
+      const { messages } = await lang.load!();
+      const needed = new Intl.PluralRules(lang.code).resolvedOptions().pluralCategories;
+      for (const [key, msg] of Object.entries(messages)) {
+        if (typeof msg === 'string') continue;
+        for (const form of ['other', ...needed.filter((n) => n === 'one')]) expect(form in msg, `${lang.code}: ${key} lacks ${form}`).toBe(true);
+      }
+    });
+  }
+});
