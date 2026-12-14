@@ -35,7 +35,7 @@ export function TodayHeader({ place, newest }: { place?: CurrentPlace; newest?: 
           <button className="btn small" onClick={() => confirmPlace(newest.position!)}>Yes</button>
         </div>
       )}
-      <Hint>Date, time and GPS are saved automatically. The place is added to each new entry.</Hint>
+      <Hint>Date, time and location (GPS) are saved automatically. You can edit a typed location.</Hint>
     </div>
   );
 }

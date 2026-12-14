@@ -174,7 +174,7 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
           <div className="muted small">Type a number or X (present). Several entries of one species are not added up automatically, because they may be the same bird.</div>
 
           <h2>Entries ({mine.length})</h2>
-          <Hint>Split starts a new checklist from that bird. Remove keeps the bird in your Notebook.</Hint>
+          <Hint>Split starts a new checklist from that bird onwards. Remove keeps the bird in your Notebook.</Hint>
           <div className="list">
             {mine.map((s, i) => (
               <div key={s.id} className="row" style={{ borderBottom: '1px solid var(--line)' }}>

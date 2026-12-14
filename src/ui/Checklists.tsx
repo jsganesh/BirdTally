@@ -45,7 +45,7 @@ export function Checklists() {
           Export for eBird
         </button>
       </div>
-      <Hint>Saves a file to upload on ebird.org. Nothing is sent to eBird.</Hint>
+      <Hint>Saves a file to upload on ebird.org. Nothing is uploaded to eBird automatically.</Hint>
 
       {proposals.length > 0 && (
         <section className="stack">

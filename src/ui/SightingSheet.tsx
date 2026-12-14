@@ -123,13 +123,13 @@ export function SightingSheet({ id, onClose }: { id: string; onClose: () => void
             <button className="btn small" onClick={() => setChanging(true)}>Change species</button>
             <button className="btn small" onClick={() => set({ speciesCode: undefined, unusualHere: undefined })}>Mark identification pending</button>
           </div>
-          <Hint>Takes the species off until you decide. Left out of checklists meanwhile.</Hint>
+          <Hint>Removes the species name. The entry is left out of the checklist.</Hint>
         </div>
       )}
 
       <div className="stack">
         <TagRow id={s.id} tags={s.tags} />
-        <Hint>P camera photo, V camera video, PV phone video, A sound, B breeding go to eBird in the comment. ★ lifer and ? check ID stay private.</Hint>
+        <Hint>Photo, Video, Sound and Breeding are added to the species comment in the eBird file. ★ lifer and ? check ID stay private on your phone.</Hint>
       </div>
 
       <div className="stack">
