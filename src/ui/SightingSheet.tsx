@@ -59,7 +59,7 @@ export function SightingSheet({ id, onClose }: { id: string; onClose: () => void
           <h2 className="grow">{names.name(s.speciesCode)}</h2>
           <button className="btn small" onClick={onClose}>Close</button>
         </div>
-        <div className="issue warning">This entry is deleted. It is out of your lists and eBird exports.</div>
+        <div className="issue warning">You deleted this entry. It will not be added to your lists or be sent to eBird.</div>
         <button className="btn primary" onClick={() => restoreSighting(s.id)}>Restore</button>
       </Dialog>
     );
@@ -82,17 +82,17 @@ export function SightingSheet({ id, onClose }: { id: string; onClose: () => void
         {s.position
           ? `GPS ${s.position.lat.toFixed(5)}, ${s.position.lng.toFixed(5)}${s.position.accuracyM ? ` ±${s.position.accuracyM} m` : ''}`
           : s.positionStatus === 'pending'
-            ? 'Getting GPS…'
+            ? 'Finding your location…'
             : s.positionStatus === 'denied'
-              ? 'No GPS: location permission is off'
-              : 'No GPS fix'}
+              ? 'No location saved. Location is switched off for BirdTally.'
+              : 'Unable to find your location.'}
       </div>
 
       {changing || pending ? (
         <div className="stack">
           <label className="field">
-            {pending ? 'Identify' : 'Change species'}
-            <input autoFocus={changing} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or code" autoComplete="off" autoCapitalize="none" />
+            {pending ? 'Which bird?' : 'Change bird'}
+            <input autoFocus={changing} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Bird name or code" autoComplete="off" autoCapitalize="none" />
           </label>
           {hits.length > 0 && (
             <div className="list">
@@ -120,8 +120,8 @@ export function SightingSheet({ id, onClose }: { id: string; onClose: () => void
       ) : (
         <div className="stack">
           <div className="row wrap">
-            <button className="btn small" onClick={() => setChanging(true)}>Change species</button>
-            <button className="btn small" onClick={() => set({ speciesCode: undefined, unusualHere: undefined })}>Mark identification pending</button>
+            <button className="btn small" onClick={() => setChanging(true)}>Change bird</button>
+            <button className="btn small" onClick={() => set({ speciesCode: undefined, unusualHere: undefined })}>Mark as identification pending</button>
           </div>
           <Hint>Removes the species name. The entry is left out of the checklist.</Hint>
         </div>
@@ -179,12 +179,12 @@ export function SightingSheet({ id, onClose }: { id: string; onClose: () => void
         <DraftField stored={s.place ?? ''} placeholder="e.g. Kumarakom, lake trail" onSave={(v) => set({ place: cleanPlace(v) })} />
       </label>
       <label className="field">
-        Merlin suggested (typed by you; nothing is synced from Merlin)
+        Merlin’s suggestion (you type it in; BirdTally doesn’t connect to Merlin)
         <DraftField stored={s.merlinSuggestion ?? ''} onSave={(v) => set({ merlinSuggestion: v || undefined })} />
       </label>
       <label className="check">
         <input type="checkbox" checked={!!s.possibleCaptive} onChange={(e) => set({ possibleCaptive: e.target.checked })} />
-        Possibly captive or escaped
+        Might be a captive or escaped bird
       </label>
 
       {s.mediaIds.length > 0 && (

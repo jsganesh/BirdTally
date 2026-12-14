@@ -55,9 +55,9 @@ export function NotOnEbird({ q, onOpen }: { q: string; onOpen: (id: string) => v
   }, [entries, outings, history, taxa, q, names]);
   return (
     <>
-      <Hint>Listed until its checklist has an eBird S-number or your history shows that bird that day.</Hint>
+      <Hint>Not on eBird yet. A bird leaves this list once its checklist has an eBird number, or your history shows it.</Hint>
       <div className="muted small">{rows.length} {rows.length === 1 ? 'entry' : 'entries'}</div>
-      {rows.length === 0 && <div className="empty card">Everything here is on eBird.</div>}
+      {rows.length === 0 && <div className="empty card">All your birds are on eBird.</div>}
       <div className="list">
         {rows.map((s) => (
           <button key={s.id} className="item" onClick={() => onOpen(s.id)}>
