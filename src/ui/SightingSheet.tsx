@@ -84,10 +84,10 @@ export function SightingSheet({ id, onClose }: { id: string; onClose: () => void
         {s.position
           ? `GPS ${s.position.lat.toFixed(5)}, ${s.position.lng.toFixed(5)}${s.position.accuracyM ? ` ±${s.position.accuracyM} m` : ''}`
           : s.positionStatus === 'pending'
-            ? t('gps.pending')
+            ? t('sighting.gpsPending')
             : s.positionStatus === 'denied'
               ? t('sighting.gpsDenied')
-              : t('gps.noFix')}
+              : t('sighting.gpsNoFix')}
       </div>
 
       {changing || pending ? (
