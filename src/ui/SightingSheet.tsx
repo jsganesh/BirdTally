@@ -123,13 +123,13 @@ export function SightingSheet({ id, onClose }: { id: string; onClose: () => void
             <button className="btn small" onClick={() => setChanging(true)}>Change species</button>
             <button className="btn small" onClick={() => set({ speciesCode: undefined, unusualHere: undefined })}>Mark identification pending</button>
           </div>
-          <Hint>Mark identification pending takes the species off this entry until you decide. It will be left out of checklists until then.</Hint>
+          <Hint>Takes the species off until you decide. Left out of checklists meanwhile.</Hint>
         </div>
       )}
 
       <div className="stack">
         <TagRow id={s.id} tags={s.tags} />
-        <Hint>Marks as in a paper notebook. P camera photo, V camera video, PV phone video, A sound, B breeding. They go to eBird as the species comment; ★ lifer and ? check ID stay private.</Hint>
+        <Hint>P camera photo, V camera video, PV phone video, A sound, B breeding go to eBird in the comment. ★ lifer and ? check ID stay private.</Hint>
       </div>
 
       <div className="stack">
@@ -144,7 +144,7 @@ export function SightingSheet({ id, onClose }: { id: string; onClose: () => void
             </button>
           ))}
         </div>
-        <Hint>Present (X) means seen but not counted. About is an estimate. Exactly is a number you counted.</Hint>
+        <Hint>Present (X) means seen, not counted.</Hint>
         {s.countMode !== 'present' && (
           <div className="stepper">
             <button aria-label="One fewer" onClick={() => set({ count: Math.max(1, (s.count ?? 1) - 1) })}>−</button>
@@ -186,7 +186,6 @@ export function SightingSheet({ id, onClose }: { id: string; onClose: () => void
         <input type="checkbox" checked={!!s.possibleCaptive} onChange={(e) => set({ possibleCaptive: e.target.checked })} />
         Possibly captive or escaped
       </label>
-      <Hint>Adds a warning when you review the checklist, because eBird asks you not to report captive birds.</Hint>
 
       {s.mediaIds.length > 0 && (
         <div className="stack thumbs">

@@ -27,7 +27,7 @@ export function HistoryCard() {
         On eBird open My eBird → Download My Data. eBird emails a zip with MyEBirdData.csv. Unzip it (on iPhone, tap the zip in Files) and
         do not open the CSV in Excel or Numbers first: they change the dates. The file stays on this device.
       </p>
-      <Hint>With it, a new species gets ★ by itself, birds you know rank first in search, and Notebook shows your life list and what never reached eBird. Needs the species list from step 1.</Hint>
+      <Hint>Marks new species with ★, ranks your birds first in search, and adds your life list to Notebook. Needs step 1.</Hint>
       <div className="row wrap">
         <button className="btn primary" disabled={busy} onClick={pick}>{busy ? 'Reading…' : 'Import MyEBirdData.csv'}</button>
         {status && <button className="btn" onClick={() => removeHistory()}>Remove</button>}

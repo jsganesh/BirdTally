@@ -150,7 +150,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
         </button>
       </div>
 
-      <Hint>Voice note and Photo save now so you can name the bird later. Unknown bird saves an entry and opens it for a note.</Hint>
+      <Hint>Voice note and Photo save now; name the bird later. Unknown bird opens a note.</Hint>
 
       {chips.length > 0 && (
         <section className="stack">
