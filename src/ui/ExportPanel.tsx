@@ -78,12 +78,12 @@ export function ExportPanel({ outings, sightings, onBack }: { outings: Outing[];
         <div className="card stack">
           <h2>Ready for eBird, not submitted yet</h2>
           <p style={{ margin: 0 }}>
-            Saved {done.map((f) => f.name).join(', ')}. To submit: on ebird.org choose <b>Submit → Import Data</b>, pick <b>eBird Record Format</b>, upload the file,
-            then fix any unmatched species or locations and click <b>Apply Fixes</b>.
+            Saved {done.map((f) => f.name).join(', ')}. To upload: on ebird.org choose <b>Submit → Import Data</b>, pick <b>eBird Record Format</b>, upload the file,
+            fix any unmatched species or locations, then click <b>Apply Fixes</b>.
           </p>
           <p className="muted small" style={{ margin: 0 }}>
-            Photos are never part of the file. Add them afterwards on each eBird checklist with “Add Media”. When eBird shows the checklist, paste its link into the
-            checklist here and tap “Confirm submitted”.
+            Photos aren’t included in the file. Add them on eBird afterwards with “Add Media”. Once eBird shows the checklist, paste its link into this
+            checklist and tap “Confirm submitted”.
           </p>
           <div className="row wrap">
             <a className="btn small" href="https://support.ebird.org/support/solutions/articles/48000907878" target="_blank" rel="noreferrer">eBird import help</a>
@@ -94,7 +94,7 @@ export function ExportPanel({ outings, sightings, onBack }: { outings: Outing[];
       ) : (
         <>
           <p className="muted small" style={{ margin: 0 }}>
-            eBird Record Format: no header row, one row per species, at most 1 MB per file. Check the preview before saving.
+            Check the preview before saving. The file has no header row, one row per species, and is at most 1 MB.
           </p>
           <div className="list">
             {ready.map((o) => (

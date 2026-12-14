@@ -97,15 +97,15 @@ export function validateChecklist(outing: Outing, sightings: Sighting[], taxa: M
   const warn = (message: string, field?: string) => issues.push({ severity: 'warning', message, field });
 
   if (lines.length === 0) err('No identified species in this checklist yet.');
-  for (const l of lines) if (!l.taxon) err(`Species code "${l.speciesCode}" is not in the downloaded taxonomy. Review the identification.`);
+  for (const l of lines) if (!l.taxon) err(`Species code "${l.speciesCode}" isn’t in your downloaded species names. Check the identification.`);
 
   const dates = new Set(mine.map((s) => localDateKey(s.observedAt, s.utcOffsetMin)));
   dates.add(localDateKey(outing.startedAt, outing.utcOffsetMin));
-  if (dates.size > 1) err(`Entries fall on ${dates.size} different dates (${[...dates].sort().join(', ')}). eBird checklists cover one calendar date, so split this checklist.`);
+  if (dates.size > 1) err(`Birds on ${dates.size} different dates (${[...dates].sort().join(', ')}). An eBird checklist covers one day, so split this one.`);
 
   const loc = outingLocation(outing, sightings);
-  if (!loc && !outing.locationName?.trim()) err('No GPS position and no location name. Add a location name; you will place it on the map during eBird import.', 'locationName');
-  else if (!loc) warn('No coordinates. eBird import will ask you to place this location on the map.');
+  if (!loc && !outing.locationName?.trim()) err('No location and no place name. Add a place name; you’ll pin it on the map when you import to eBird.', 'locationName');
+  else if (!loc) warn('No location saved. eBird will ask you to pin this place on the map.');
   const pts = outingPoints(outing, sightings);
   const span = spanKm(pts);
   if (span > 2) warn(`Entries are spread over ${span.toFixed(1)} km. If you stopped at separate sites, split this into one checklist per site.`);
@@ -142,7 +142,7 @@ export function validateChecklist(outing: Outing, sightings: Sighting[], taxa: M
 
   if (p && p !== 'Incidental' && outing.allReported === null)
     err('Answer: did you report every species you identified by sight or sound?', 'allReported');
-  if (p === 'Incidental' && outing.allReported === 'yes') warn('Incidental checklists are never complete; this will be exported as "N".');
+  if (p === 'Incidental' && outing.allReported === 'yes') warn('Incidental checklists are never complete, so this will be saved as not complete.');
   if (outing.origin === 'confirmed-proposal' && outing.allReported === 'yes')
     warn('This checklist was put together after the fact. Mark it complete only if you are sure you recorded every species you identified.');
 

@@ -79,7 +79,7 @@ export function Setup() {
       await downloadTaxonomy(locales, setProgress);
       setPersisted(await requestPersistentStorage());
     } catch (e) {
-      setProgress(`Download failed: ${(e as Error).message}. You need a connection for this step.`);
+      setProgress(`Download failed: ${(e as Error).message}. You need an internet connection for this step.`);
     } finally {
       setBusy(false);
     }
@@ -101,7 +101,7 @@ export function Setup() {
   const doImport = async () => {
     const f = await pickFile('application/json,.json');
     if (!f) return;
-    if (f.size > MAX_IMPORT_BYTES) return setImportMsg(`Could not import: the file is ${(f.size / 1e6).toFixed(0)} MB; the limit is ${MAX_IMPORT_BYTES / 1e6} MB.`);
+    if (f.size > MAX_IMPORT_BYTES) return setImportMsg(`Cannot import: the file is ${(f.size / 1e6).toFixed(0)} MB, and the limit is ${MAX_IMPORT_BYTES / 1e6} MB.`);
     try {
       const r: ImportSummary = await importFile(await f.text());
       setImportMsg(importSummaryText(r));
@@ -121,7 +121,7 @@ export function Setup() {
       <section className="card stack">
         <h2>1 · Prepare for offline birding</h2>
         <p className="muted small" style={{ margin: 0 }}>
-          Downloads the official eBird taxonomy (no account or key needed) and keeps it on this device. Do this on Wi-Fi before you travel.
+          Downloads eBird’s official bird names (no account or key needed) and keeps them on this device. Do this on Wi-Fi before you travel.
         </p>
         <div className="stack">
           <div style={{ fontWeight: 700 }}>Name languages (English is always included)</div>
@@ -147,14 +147,14 @@ export function Setup() {
 
         <div className="stack" aria-label="Offline readiness">
           <div style={{ fontWeight: 800 }}>Offline check</div>
-          <Check ok={!!info} label={info ? `Species names: eBird taxonomy ${info.version}, ${info.count.toLocaleString()} taxa, languages ${info.locales.join(', ')}` : 'Species names not downloaded'} />
+          <Check ok={!!info} label={info ? `Species names downloaded: eBird ${info.version}, ${info.count.toLocaleString()} birds, languages ${info.locales.join(', ')}` : 'Species names not downloaded'} />
           <Check ok={swReady} label={swReady ? (native ? 'The app works offline' : 'App saved for offline use') : 'App not yet saved for offline use (open it once while online, then reload)'} />
           {native ? (
             <Check ok={protectedNow} label={copyLabel(copy)} />
           ) : (
             <Check ok={!!persisted} label={persisted ? 'Storage protected from automatic clearing' : 'Storage may be cleared by the system. Add BirdTally to your Home Screen and keep backups'} />
           )}
-          <Check ok={geo === 'granted'} warnOnly label={geo === 'granted' ? 'Location allowed' : 'Location permission not yet granted (asked on your first bird)'} />
+          <Check ok={geo === 'granted'} warnOnly label={geo === 'granted' ? 'Location allowed' : 'Location permission not yet granted. BirdTally asks for your location when you add your first bird.'} />
           {ready && <div className="banner info">✓ Ready to record without a connection.</div>}
         </div>
       </section>
@@ -162,7 +162,7 @@ export function Setup() {
       <section className="card stack">
         <h2>2 · Trip</h2>
         <p className="muted small" style={{ margin: 0 }}>
-          New entries are tagged with the active trip. A region code is a country (NZ) or an area in it (NZ-AUK for Auckland); you will find it in the address of any eBird region page, such as ebird.org/region/NZ-AUK. It is used for checklists and the optional unusual-bird warning.
+          New entries are tagged with the active trip. A region code is a country (NZ) or an area in it (NZ-AUK for Auckland). You’ll find it in the web address of any eBird region page, such as ebird.org/region/NZ-AUK. It is used for checklists and the optional unusual-bird warning.
         </p>
         {trips.length > 0 && (
           <label className="field">
@@ -207,19 +207,19 @@ export function Setup() {
       <section className="card stack">
         <h2>3 · Backup and moving data</h2>
         <p className="muted small" style={{ margin: 0 }}>
-          Everything is stored only on this device. A backup is one open JSON file (entries, checklists, voice notes and photos). Use “Import / merge a file” on another device,
-          for example your Mac or second phone, to merge it; nothing is overwritten silently.
+          Everything is stored only on this device. A backup is one file with your entries, checklists, voice notes and photos. To move it to another device, such as your Mac or a second phone, use “Import / merge a file” there.
+          Nothing is overwritten silently.
         </p>
         <p className="muted small" style={{ margin: 0 }}>
-          A backup holds every entry with its exact GPS position, notes, voice notes and photos: keep it private. A trip file holds only the active trip, for sharing with someone on the same trip.
+          A backup holds every entry with its exact location, notes, voice notes and photos, so keep it private. A trip file holds only the active trip, for sharing with someone on the same trip.
         </p>
         <div className="muted small">
           Last backup: {settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleString() : 'never'} · {settings.entriesSinceBackup} entries since
         </div>
         {native && (
           <div className="muted small">
-            {copyLabel(copy)}. It is in Files › On My iPhone › BirdTally › Automatic copy, and in your iPhone’s own backup. It brings your notebook back if iOS clears the app’s storage, but not if you
-            lose the phone or delete the app: save a backup file somewhere else as well.
+            {copyLabel(copy)}. It lives in Files › On My iPhone › BirdTally › Automatic copy and in your iPhone’s own backup. It restores your notebook if iOS clears the app’s storage, but not if you
+            lose the phone or delete the app, so also save a backup file somewhere else.
           </div>
         )}
         <div className="row wrap">
@@ -276,8 +276,8 @@ export function Setup() {
 
       <section className="stack small muted">
         <div>
-          BirdTally is not affiliated with the Cornell Lab of Ornithology. It never signs in to eBird or Merlin and never submits anything for you: you upload the
-          files it makes. Species names: eBird taxonomy via the eBird API.
+          BirdTally is not affiliated with the Cornell Lab of Ornithology. It never signs in to eBird or Merlin and never uploads anything for you; you upload the
+          files the app creates. Species names come from the eBird taxonomy via the eBird API.
         </div>
         <div className="row wrap">
           <a href="https://clicksbyg.com/birdtally/privacy/" target="_blank" rel="noreferrer">Privacy</a>

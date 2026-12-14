@@ -47,7 +47,7 @@ async function ebirdGet(path: string, apiKey: string): Promise<Response> {
   } catch (e) {
     const name = (e as Error).name;
     if (name === 'TimeoutError') throw new Error('eBird did not answer in time. Check your connection and try again.');
-    if (name === 'TypeError') throw new Error('Could not reach eBird. Check your connection and try again.');
+    if (name === 'TypeError') throw new Error('Couldn’t reach eBird. Check your connection and try again.');
     throw e;
   }
 }

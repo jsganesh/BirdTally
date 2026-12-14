@@ -14,7 +14,7 @@ const STEPS = (
     <li>
       Open the <a href="https://ebird.org/api/keygen" target="_blank" rel="noreferrer">eBird key page</a>, fill in the short form and accept eBird’s terms. eBird then shows your key.
     </li>
-    <li>Copy the key and paste it below. It is personal: don’t share it. It stays on this device, is sent only to eBird and is never put in backup files.</li>
+    <li>Copy the key and paste it below. Keep it private. It stays on this device, goes only to eBird, and is never put in backup files.</li>
   </ol>
 );
 
@@ -71,7 +71,7 @@ export function RegionKeyGuide({ trips }: { trips: Trip[] }) {
       ) : (
         <>
           <p className="muted small" style={{ margin: 0 }}>
-            BirdTally can ask “are you sure?” before recording a bird that has never been reported in your trip’s region, so a slip of the finger is caught and a real rarity is flagged
+            BirdTally can ask “are you sure?” before recording a bird never reported in your trip’s region. That catches a slip of the finger and flags a real rarity
             for a description. It needs your own free eBird key, set up once while online. After that, each trip’s species list downloads by itself whenever you are online:
           </p>
           {STEPS}

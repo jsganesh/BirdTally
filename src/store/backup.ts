@@ -91,7 +91,7 @@ export async function importFile(text: string): Promise<ImportSummary> {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error('This file is not a BirdTally file (it is not valid JSON).');
+    throw new Error('This isn’t a BirdTally file (it is not valid JSON).');
   }
   const f = validateFile(parsed);
   const sum: ImportSummary = { added: 0, updated: 0, conflicts: 0, from: f.deviceName };

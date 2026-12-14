@@ -118,7 +118,7 @@ describe('a request that fails is reported, never left loading', () => {
 
   it('turns an unreachable network into a message', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Load failed')));
-    await expect(listRegions('country', 'world', 'k')).rejects.toThrow(/Could not reach eBird/);
+    await expect(listRegions('country', 'world', 'k')).rejects.toThrow(/reach eBird/);
   });
 
   it('gives every request a time limit', async () => {

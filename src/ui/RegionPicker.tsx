@@ -31,7 +31,7 @@ export function RegionPicker({ onAdd }: { onAdd: (code: string) => void }) {
   if (error)
     return (
       <div className="stack">
-        <div className="issue error" role="alert">Could not load the country list: {error} You can still type the region codes.</div>
+        <div className="issue error" role="alert">Couldn’t load the country list: {error}. You can still type region codes yourself.</div>
         <div><button className="btn small" onClick={retry}>Try again</button></div>
       </div>
     );

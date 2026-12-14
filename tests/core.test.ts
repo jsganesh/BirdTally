@@ -154,7 +154,7 @@ describe('checklist validation', () => {
   it('blocks a checklist that spans two dates', () => {
     const s = [...one, sighting({ at: '2026-11-21T11:30:00.000Z', outingId: 'o1', speciesCode: 'kea1' })];
     const issues = validateChecklist(outing({ protocol: 'Incidental' }), s, taxaMap);
-    expect(issues.some((i) => i.severity === 'error' && i.message.includes('one calendar date'))).toBe(true);
+    expect(issues.some((i) => i.severity === 'error' && i.message.includes('covers one day'))).toBe(true);
   });
   it('warns when effort protocols are used on a birding session rebuilt after the fact', () => {
     const issues = validateChecklist(outing({ origin: 'confirmed-proposal', protocol: 'Stationary', durationMin: 20, allReported: 'yes' }), one, taxaMap);

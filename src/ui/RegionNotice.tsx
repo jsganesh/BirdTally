@@ -13,8 +13,8 @@ export function RegionNotice({ position, what, tripId, onSetup }: { position?: G
   return (
     <div className="banner" role="status">
       <span className="grow">
-        {what} is outside {region.label}, this trip’s region, so the unusual-bird warnings may not fit where you are. Check the trip’s region codes
-        {onSetup ? ' in Setup' : ''} and the checklist’s country and state codes.
+        {what} is outside {region.label}, this trip’s region, so unusual-bird warnings may not suit where you are. Check the trip’s region codes
+        {onSetup ? ' in Setup' : ''} and this checklist’s country and state codes.
       </span>
       {onSetup && <button className="btn small" onClick={onSetup}>Open Setup</button>}
       <button className="btn small" onClick={() => setHidden(true)}>Dismiss</button>

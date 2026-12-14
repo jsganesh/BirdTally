@@ -41,10 +41,10 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
   const distDisplay = o.distanceKm === undefined ? '' : units === 'mi' ? +(o.distanceKm / KM_PER_MILE).toFixed(2) : o.distanceKm;
 
   const protocols: { p: Protocol; help: string }[] = [
-    { p: 'Incidental', help: 'Birding was not your main focus, or you can’t give real effort. Never complete.' },
-    { p: 'Stationary', help: 'You stayed within about 30 m. Needs real duration.' },
-    { p: 'Traveling', help: 'You moved more than 30 m. Needs real duration and distance.' },
-    { p: 'Historical', help: 'You know the date but not exact start, duration or distance.' }
+    { p: 'Incidental', help: 'Birding wasn’t your main focus, or you can’t give real effort. Never a complete list.' },
+    { p: 'Stationary', help: 'You stayed in one spot (within about 30 m). Needs a real duration.' },
+    { p: 'Traveling', help: 'You moved around (more than 30 m). Needs a real duration and distance.' },
+    { p: 'Historical', help: 'You know the date but not the exact start time, duration or distance.' }
   ];
 
   return (
@@ -125,7 +125,7 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
             <div className="card stack">
               <div style={{ fontWeight: 800 }}>Did you report every species you identified by sight or sound on this checklist?</div>
               <div className="muted small">
-                Answer “Yes” only if nothing identified is missing. On a complete list, a missing species means you did not detect it. Lists rebuilt from memory or photos are usually “No”.
+                Say Yes only if every bird you identified is listed, because eBird reads a missing bird as one you didn’t detect. Lists rebuilt from memory or photos are usually No.
               </div>
               <div className="seg">
                 <button aria-pressed={o.allReported === 'yes'} onClick={() => set({ allReported: 'yes' })}>Yes, complete</button>
@@ -171,7 +171,7 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
               </div>
             ))}
           </div>
-          <div className="muted small">Type a number or X (present). Several entries of one species are not added up automatically, because they may be the same bird.</div>
+          <div className="muted small">Type a number, or X for present. Entries of the same species aren’t added together, since they may be the same bird.</div>
 
           <h2>Entries ({mine.length})</h2>
           <Hint>Split starts a new checklist from that bird onwards. Remove keeps the bird in your Notebook.</Hint>
@@ -232,12 +232,12 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
             <Hint>Editing later sends it back to Draft.</Hint>
           </>
         ) : o.submission === 'ready' ? (
-          <div className="muted small">Ready. Use “Export for eBird” on the Checklists screen, or enter it by hand in eBird Mobile or ebird.org/submit.</div>
+          <div className="muted small">Ready. Tap “Export for eBird” on the Checklists screen, or type it into eBird Mobile or ebird.org/submit.</div>
         ) : null}
         {(o.submission === 'exported' || o.submission === 'ready' || o.submission === 'submitted') && (
           <>
             <label className="field">
-              eBird checklist link or ID (after eBird has accepted it)
+              eBird checklist link or number (once eBird accepts it)
               <input placeholder="https://ebird.org/checklist/S123456789" value={subInput || o.ebirdChecklistId || ''} onChange={(e) => setSubInput(e.target.value)} />
             </label>
             <div className="row wrap">

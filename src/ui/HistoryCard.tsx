@@ -24,8 +24,8 @@ export function HistoryCard() {
     <section className="card stack">
       <h2>4 · eBird history</h2>
       <p className="muted small" style={{ margin: 0 }}>
-        On eBird open My eBird → Download My Data. eBird emails a zip with MyEBirdData.csv. Unzip it (on iPhone, tap the zip in Files) and
-        do not open the CSV in Excel or Numbers first: they change the dates. The file stays on this device.
+        On eBird, open My eBird → Download My Data. eBird emails you a zip containing MyEBirdData.csv. Unzip it (on iPhone, tap the zip in Files).
+        Don’t open the CSV in Excel or Numbers first, because they change the dates. The file stays on this device.
       </p>
       <Hint>Marks new species with ★, ranks your birds first in search, and adds your life list to Notebook. Needs step 1.</Hint>
       <div className="row wrap">
