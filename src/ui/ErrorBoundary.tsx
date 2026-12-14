@@ -30,7 +30,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error?: 
     return (
       <div className="screen stack" role="alert">
         <h1>Something went wrong</h1>
-        <p>BirdTally hit an error and stopped this screen. Your entries are still on this device.</p>
+        <p>Something went wrong on this screen. Your entries are still safe on this device.</p>
         <p className="muted small">{error.message}</p>
         <div className="row wrap">
           <button className="btn primary" onClick={this.save}>Save a backup file</button>

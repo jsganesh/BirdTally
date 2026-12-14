@@ -85,5 +85,5 @@ export function formatBytes(bytes: number): string {
 
 /** One line about a merged BirdTally file. */
 export function importSummaryText(r: ImportSummary): string {
-  return `Merged file from ${r.from}: ${r.added} new, ${r.updated} updated${r.conflicts ? `, ${r.conflicts} conflicts to review in Setup` : ''}.`;
+  return `Merged file from ${r.from}: ${r.added} new, ${r.updated} updated${r.conflicts ? `, ${r.conflicts} changed on both devices (review in Setup)` : ''}.`;
 }

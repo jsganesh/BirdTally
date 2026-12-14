@@ -44,8 +44,8 @@ export function CopyOfferBanner() {
   return (
     <div className="banner" role="alert" style={{ margin: '10px 16px 0', flexWrap: 'wrap' }}>
       <span className="grow">
-        Your notebook on this iPhone is empty, but BirdTally has an automatic copy from {new Date(offer.savedAt).toLocaleString()} with {offer.entries}{' '}
-        {offer.entries === 1 ? 'entry' : 'entries'}. iOS may have cleared the app’s storage to free space.
+        Your notebook is empty, but BirdTally has an automatic copy from {new Date(offer.savedAt).toLocaleString()} with {offer.entries}{' '}
+        {offer.entries === 1 ? 'entry' : 'entries'}. iOS may have cleared the app’s storage to free up space.
       </span>
       <button className="btn small primary" disabled={busy} onClick={() => choose('restore')}>Restore it</button>
       <button className="btn small" disabled={busy} onClick={() => choose('set-aside')}>Start empty, keep the copy</button>

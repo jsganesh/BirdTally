@@ -40,11 +40,11 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>BirdTally uses the camera only when you tap to take a record photo of a bird. Photos stay on this iPhone.</string>
+	<string>BirdTally uses the camera only when you tap Photo to take a picture of a bird. Photos stay on this iPhone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>BirdTally saves where you saw each bird, so your eBird checklists have the right place. Your location stays on this iPhone.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>BirdTally records short voice notes about a sighting when you ask it to. Recordings stay on this iPhone.</string>
+	<string>BirdTally records a voice note about a bird only when you tap to record one. Recordings stay on this iPhone.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

@@ -51,8 +51,8 @@ export function Checklists() {
         <section className="stack">
           <h2>Suggested checklists</h2>
           <p className="muted small" style={{ margin: 0 }}>
-            These entries are not in a checklist yet. Each suggestion covers one date and one area. Confirm one to review it as a checklist.
-            Times come from your entries. They are evidence, not your real start time or effort.
+            These birds aren’t on a checklist yet. Each suggestion covers one day and one place. Confirm one to review it.
+            Times come from your entries, not your real start time or effort.
           </p>
           {proposals.map((p) => {
             const list = live.filter((s) => p.sightingIds.includes(s.id));
@@ -82,7 +82,7 @@ export function Checklists() {
       )}
 
       {outings.length === 0 && proposals.length === 0 && (
-        <div className="empty card">No checklists yet. Turn on Birding mode on the Today screen, or just add birds and come back here for suggestions.</div>
+        <div className="empty card">No checklists yet. Turn on Birding mode on Today, or add birds and come back for suggestions.</div>
       )}
 
       {groups.map(([title, list]) =>
