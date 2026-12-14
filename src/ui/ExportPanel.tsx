@@ -44,7 +44,7 @@ export function EntrySheet({ outing: o, sightings }: { outing: Outing; sightings
 export function ExportPanel({ outings, sightings, onBack }: { outings: Outing[]; sightings: Sighting[]; onBack: () => void }) {
   const { taxa } = useTaxonomy();
   const settings = useSettings();
-  const { t, lang } = useI18n();
+  const { t, locale } = useI18n();
   const ready = outings.filter((o) => o.submission === 'ready');
   const [selected, setSelected] = useState<string[]>(ready.map((o) => o.id));
   const [done, setDone] = useState<CsvFile[]>();
@@ -59,7 +59,7 @@ export function ExportPanel({ outings, sightings, onBack }: { outings: Outing[];
     for (const f of files) {
       const hash = await sha256(f.text);
       const dup = await db.exports.filter((e) => e.sha256 === hash).first();
-      if (dup && !confirm(t('export.duplicate', { when: new Date(dup.createdAt).toLocaleString(lang) }))) return;
+      if (dup && !confirm(t('export.duplicate', { when: new Date(dup.createdAt).toLocaleString(locale) }))) return;
       await saveFile(f.name, f.text, 'text/csv');
       const versions = chosen.filter((o) => f.outingIds.includes(o.id)).map((o) => ({ outingId: o.id, version: o.version }));
       await db.exports.put({ id: newId(), createdAt: new Date().toISOString(), fileName: f.name, sha256: hash, bytes: f.bytes, rows: f.rows, outings: versions });
@@ -152,7 +152,7 @@ export function ExportPanel({ outings, sightings, onBack }: { outings: Outing[];
                 <span className="grow">
                   <span className="title">{e.fileName}</span>
                   <span className="sub" style={{ display: 'block' }}>
-                    {new Date(e.createdAt).toLocaleString(lang)} · {t('common.checklists', { count: e.outings.length })} · {t('export.rows', { count: e.rows })} · {(e.bytes / 1024).toFixed(1)} KB · sha256 {e.sha256.slice(0, 10)}…
+                    {new Date(e.createdAt).toLocaleString(locale)} · {t('common.checklists', { count: e.outings.length })} · {t('export.rows', { count: e.rows })} · {(e.bytes / 1024).toFixed(1)} KB · sha256 {e.sha256.slice(0, 10)}…
                   </span>
                 </span>
               </div>

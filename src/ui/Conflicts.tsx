@@ -9,7 +9,7 @@ import { useI18n } from '../i18n';
 /** Records that were changed on two devices; the user picks which version stays. */
 export function Conflicts() {
   const names = useNames();
-  const { t, lang } = useI18n();
+  const { t, locale } = useI18n();
   const conflicts = useLiveQuery(() => db.conflicts.filter((c) => !c.resolved).toArray(), []) ?? [];
   if (conflicts.length === 0) return null;
 
@@ -29,7 +29,7 @@ export function Conflicts() {
           <div className="small">{t(`conflicts.changed.${c.table}`)}</div>
           {(['kept', 'other'] as const).map((side) => (
             <div key={side} className="small">
-              {side === 'kept' ? t('conflicts.now') : t('conflicts.other')}: <b>{summary(c.table, c[side])}</b> ({new Date((c[side] as { updatedAt: string }).updatedAt).toLocaleString(lang)})
+              {side === 'kept' ? t('conflicts.now') : t('conflicts.other')}: <b>{summary(c.table, c[side])}</b> ({new Date((c[side] as { updatedAt: string }).updatedAt).toLocaleString(locale)})
             </div>
           ))}
           <div className="row">

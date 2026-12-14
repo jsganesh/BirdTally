@@ -33,7 +33,7 @@ function MediaView({ id, alt }: { id: string; alt: string }) {
 export function SightingSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const s = useLiveQuery(() => db.sightings.get(id), [id]);
   const names = useNames();
-  const { t, lang } = useI18n();
+  const { t, locale } = useI18n();
   const [changing, setChanging] = useState(false);
   const [q, setQ] = useState('');
   const [asking, setAsking] = useState<string>();
@@ -219,7 +219,7 @@ export function SightingSheet({ id, onClose }: { id: string; onClose: () => void
           <ul className="small">
             {s.idHistory.map((h, i) => (
               <li key={i}>
-                {new Date(h.at).toLocaleString(lang)}: {names.name(h.speciesCode)}
+                {new Date(h.at).toLocaleString(locale)}: {names.name(h.speciesCode)}
               </li>
             ))}
           </ul>

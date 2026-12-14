@@ -32,10 +32,10 @@ import { useI18n, type T } from '../i18n';
 /** eBird locales that are useful here; any other eBird locale code can be typed. */
 const LOCALES = ['mi', 'es', 'fr', 'de', 'pt_BR', 'ja', 'zh', 'id', 'th'];
 
-/** A language's name in the app's language, e.g. 'pt_BR' in English is 'Brazilian Portuguese'. */
+/** A language's name in the app's language, e.g. 'pt_BR' in English is 'Portuguese (Brazil)'. */
 function languageName(code: string, lang: string): string {
   try {
-    return new Intl.DisplayNames([lang], { type: 'language' }).of(code.replace('_', '-')) ?? code;
+    return new Intl.DisplayNames([lang], { type: 'language', languageDisplay: 'standard' }).of(code.replace('_', '-')) ?? code;
   } catch {
     return code;
   }
@@ -43,7 +43,7 @@ function languageName(code: string, lang: string): string {
 
 export function Setup() {
   const settings = useSettings();
-  const { t, lang } = useI18n();
+  const { t, lang, locale } = useI18n();
   const online = useOnline();
   const { info } = useTaxonomy();
   const trips = useLiveQuery(() => db.trips.toArray(), []) ?? [];
@@ -152,7 +152,7 @@ export function Setup() {
           <Check ok={!!info} label={info ? t('setup.check.names', { version: info.version, count: info.count, languages: info.locales.join(', ') }) : t('setup.check.noNames')} />
           <Check ok={swReady} label={swReady ? (native ? t('setup.check.nativeOffline') : t('setup.check.swReady')) : t('setup.check.swNotReady')} />
           {native ? (
-            <Check ok={protectedNow} label={copyLabel(copy, t, lang)} />
+            <Check ok={protectedNow} label={copyLabel(copy, t, locale)} />
           ) : (
             <Check ok={!!persisted} label={persisted ? t('setup.check.persisted') : t('setup.check.notPersisted')} />
           )}
@@ -215,11 +215,11 @@ export function Setup() {
           {t('setup.backup.private')}
         </p>
         <div className="muted small">
-          {t('setup.backup.last', { when: settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleString(lang) : t('setup.backup.never'), count: settings.entriesSinceBackup })}
+          {t('setup.backup.last', { when: settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleString(locale) : t('setup.backup.never'), count: settings.entriesSinceBackup })}
         </div>
         {native && (
           <div className="muted small">
-            {copyLabel(copy, t, lang)}. {t('setup.backup.autoCopy')}
+            {copyLabel(copy, t, locale)}. {t('setup.backup.autoCopy')}
           </div>
         )}
         <div className="row wrap">
@@ -289,9 +289,9 @@ export function Setup() {
   );
 }
 
-function copyLabel(c: ReturnType<typeof useCopyStatus>, t: T, lang: string): string {
+function copyLabel(c: ReturnType<typeof useCopyStatus>, t: T, locale: string): string {
   if (c.error) return t('setup.copy.error', { error: c.error });
   if (c.offer) return t('setup.copy.waiting');
-  if (c.savedAt) return t('setup.copy.saved', { when: new Date(c.savedAt).toLocaleString(lang) });
+  if (c.savedAt) return t('setup.copy.saved', { when: new Date(c.savedAt).toLocaleString(locale) });
   return t('setup.copy.none');
 }

@@ -8,7 +8,7 @@ import { useI18n } from '../i18n';
 /** Setup: bring in eBird's "Download My Data" file, so lifers and your known birds are recognised. */
 export function HistoryCard() {
   const status = useSettings()?.history;
-  const { t, lang } = useI18n();
+  const { t, locale } = useI18n();
   const [msg, setMsg] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -36,7 +36,7 @@ export function HistoryCard() {
       {msg && <div className="issue warning" role="alert">{msg}</div>}
       {status && (
         <div className="small" role="status">
-          {t('history.imported', { date: new Date(status.importedAt).toLocaleDateString(lang), observations: status.observations, species: status.species })}
+          {t('history.imported', { date: new Date(status.importedAt).toLocaleDateString(locale), observations: status.observations, species: status.species })}
           {status.unmatched.length > 0 && (
             <details>
               <summary>{t('history.unmatched', { count: status.unmatched.length })}</summary>

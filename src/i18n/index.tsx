@@ -8,7 +8,15 @@ export type { MessageKey };
 export type T = (key: MessageKey, vars?: Vars) => string;
 interface I18n {
   lang: string;
+  /** For dates and numbers: the phone's own locale when it speaks the app language (en-GB keeps day-month order), else the app language. */
+  locale: string;
   t: T;
+}
+
+/** The phone's locale if it is a variant of `lang`, else `lang` itself. */
+export function formatLocale(lang: string): string {
+  const phone = typeof navigator === 'undefined' ? undefined : navigator.language;
+  return phone && phone.split('-')[0].toLowerCase() === lang.split('-')[0].toLowerCase() ? phone : lang;
 }
 
 /** The language the phone or browser asks for, among the app's languages. */
@@ -23,18 +31,19 @@ export function resolveLanguage(choice: string | undefined): string {
 }
 
 function makeT(lang: string, messages: Catalog<MessageKey> | undefined, spelling: Spelling): T {
+  const locale = formatLocale(lang);
   return (key, vars) => {
-    const text = translate(key, vars, lang, messages, en);
+    const text = translate(key, vars, locale, messages, en);
     // English text is written in US spelling; UK spelling changes only the display.
     return messages?.[key] === undefined ? spell(text, spelling) : text;
   };
 }
 
-let current: I18n = { lang: 'en', t: makeT('en', undefined, 'us') };
+let current: I18n = { lang: 'en', locale: formatLocale('en'), t: makeT('en', undefined, 'us') };
 const I18nContext = createContext<I18n>(current);
 
 /** The current app language, for dates and numbers formatted outside components. */
-export const language = () => current.lang;
+export const language = () => current.locale;
 
 /** Text for code outside React components (confirm dialogs, helpers). Screens use useI18n(). */
 export const t: T = (key, vars) => current.t(key, vars);
@@ -58,7 +67,7 @@ export function I18nProvider({ choice, spelling, children }: { choice: string | 
   useEffect(() => {
     document.documentElement.lang = catalog.lang;
   }, [catalog.lang]);
-  const value = useMemo<I18n>(() => ({ lang: catalog.lang, t: makeT(catalog.lang, catalog.messages, spelling) }), [catalog, spelling]);
+  const value = useMemo<I18n>(() => ({ lang: catalog.lang, locale: formatLocale(catalog.lang), t: makeT(catalog.lang, catalog.messages, spelling) }), [catalog, spelling]);
   current = value;
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

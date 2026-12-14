@@ -17,7 +17,7 @@ export function useCopyStatus(): CopyStatus {
 /** Shown when the notebook is empty but the automatic copy is not: iOS has most likely cleared the app's storage. */
 export function CopyOfferBanner() {
   const { offer } = useCopyStatus();
-  const { t, lang } = useI18n();
+  const { t, locale } = useI18n();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string>();
   if (msg)
@@ -46,7 +46,7 @@ export function CopyOfferBanner() {
   return (
     <div className="banner" role="alert" style={{ margin: '10px 16px 0', flexWrap: 'wrap' }}>
       <span className="grow">
-        {t('copy.offer', { when: new Date(offer.savedAt).toLocaleString(lang), count: offer.entries })}
+        {t('copy.offer', { when: new Date(offer.savedAt).toLocaleString(locale), count: offer.entries })}
       </span>
       <button className="btn small primary" disabled={busy} onClick={() => choose('restore')}>{t('copy.restore')}</button>
       <button className="btn small" disabled={busy} onClick={() => choose('set-aside')}>{t('copy.startEmpty')}</button>
