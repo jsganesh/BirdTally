@@ -56,3 +56,17 @@ describe('translation files', () => {
     });
   }
 });
+
+describe('English text', () => {
+  it('keeps every checklist check readable in English', async () => {
+    const { english } = await import('../src/i18n/en');
+    expect(english('check.pending', { count: 1 })).toBe('1 entry is still "identification pending" and will be left out.');
+    expect(english('check.pending', { count: 3 })).toBe('3 entries are still "identification pending" and will be left out.');
+  });
+  it('uses UK spelling only when chosen', async () => {
+    const { spell } = await import('../src/core/spelling');
+    expect(spell(en['setup.prefs.km'], 'uk')).toBe('Kilometres');
+    expect(spell(en['setup.license'], 'uk')).toBe('MIT licence');
+    expect(spell(en['tag.breeding'], 'uk')).toBe('Breeding behaviour or nest');
+  });
+});
