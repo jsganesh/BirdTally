@@ -7,7 +7,6 @@ import { addMedia, addSighting, deleteSighting, startOuting, stopOuting } from '
 import { AddBar } from './AddBar';
 import { DaySheet } from './DaySheet';
 import { useNames, useSettings, useTaxonomy } from './hooks';
-import { Hint } from './Hint';
 import { RegionNotice } from './RegionNotice';
 import { UnusualSheet } from './UnusualSheet';
 import { useRegion } from './useRegion';
@@ -85,7 +84,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
 
   const unknown = async () => {
     const s = await addSighting({});
-    setToast({ id: s.id, text: 'Unknown bird saved · add a note now or later' });
+    setToast({ id: s.id, text: 'Unknown bird saved · add a note' });
     setOpen(s.id);
   };
 
@@ -95,12 +94,12 @@ export function Today({ go }: { go: (tab: string) => void }) {
     <div className="screen has-addbar">
       {!info && (
         <button className="banner" onClick={() => go('setup')}>
-          ⚠ Species names are not on this device yet. Open Setup to download them before you go offline.
+          ⚠ Species names not downloaded. Tap to open Setup.
         </button>
       )}
       {backupDue && (
         <button className="banner" onClick={() => go('setup')}>
-          💾 {settings?.entriesSinceBackup} entries since your last backup. Tap to save a backup file.
+          💾 {settings?.entriesSinceBackup} entries not backed up. Tap to back up.
         </button>
       )}
 
@@ -128,7 +127,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
           <>
             <div className="grow">
               <div style={{ fontWeight: 800 }}>Birding mode off</div>
-              <div className="muted small">Turn on when you start birding to record your real start time and duration. Or just add birds; they are grouped into suggested checklists later.</div>
+              <div className="muted small">Automatically records your start time and duration. You can also add birds and review the suggested checklist later.</div>
             </div>
             <button className="btn primary" onClick={() => startOuting()}>
               Turn on
@@ -150,13 +149,12 @@ export function Today({ go }: { go: (tab: string) => void }) {
         </button>
       </div>
 
-      <Hint>Save a voice note or photo to name the bird later. Unknown bird saves an entry for a note to add later.</Hint>
 
       {chips.length > 0 && (
         <section className="stack">
           <div className="section-title">
             <h2>Recent birds</h2>
-            <span className="muted small">One tap adds</span>
+            <span className="muted small">Tap to add</span>
           </div>
           <div className="chips">
             {chips.map((c) => (
@@ -184,7 +182,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
           )}
         </div>
         {todays.length === 0 ? (
-          <div className="empty card">Nothing recorded today. Type a name below to add your first bird.</div>
+          <div className="empty card">No birds yet today. Type a name below.</div>
         ) : (
           <div className="list">
             {todays.slice(0, 30).map((s) => (
@@ -241,7 +239,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
           onRecord={async () => {
             const s = await addSighting({ speciesCode: asking, unusualHere: true });
             setAsking(undefined);
-            setToast({ id: s.id, text: `${names.name(asking)} saved as unusual · add a note now or later` });
+            setToast({ id: s.id, text: `${names.name(asking)} saved as unusual · add a note` });
             setOpen(s.id);
           }}
         />
