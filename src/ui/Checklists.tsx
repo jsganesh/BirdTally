@@ -45,7 +45,7 @@ export function Checklists() {
           Export for eBird
         </button>
       </div>
-      <Hint>Export saves a file for you to upload on ebird.org. BirdTally never sends anything to eBird itself.</Hint>
+      <Hint>Saves a file to upload on ebird.org. Nothing is uploaded to eBird automatically.</Hint>
 
       {proposals.length > 0 && (
         <section className="stack">
