@@ -16,7 +16,7 @@ import { dayLabel, parseChecklistId, timeOf } from './util';
 export const STATE_LABEL: Record<SubmissionState, string> = {
   draft: 'Draft',
   ready: 'Ready for eBird',
-  exported: 'Exported — not yet confirmed in eBird',
+  exported: 'Exported, waiting for your confirmation',
   submitted: 'Submitted',
   needs_correction: 'Needs correction'
 };
@@ -57,7 +57,7 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
         {dayLabel(o.startedAt, o.utcOffsetMin)} · {timeOf(o.startedAt, o.utcOffsetMin)}
       </h1>
       <div className="muted small">
-        {o.origin === 'tapped' ? 'Birding mode was on: start time and duration were recorded in the field.' : 'Put together from entries after the fact — times are evidence only.'}{' '}
+        {o.origin === 'tapped' ? 'Birding mode was on: start time and duration were recorded in the field.' : 'Put together from entries after the fact. Times are evidence only.'}{' '}
         {loc ? `Location ${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}.` : 'No GPS.'} {span > 0 ? `Entries span ${formatDistance(span, units)}.` : ''}
       </div>
 
@@ -67,7 +67,7 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
         <div className="stack">
           <label className="field">
             Location name (as you want it in eBird)
-            <DraftField stored={o.locationName ?? ''} placeholder="e.g. Tāwharanui Regional Park — North Track" onSave={(v) => set({ locationName: v || undefined })} />
+            <DraftField stored={o.locationName ?? ''} placeholder="e.g. Tāwharanui Regional Park, North Track" onSave={(v) => set({ locationName: v || undefined })} />
           </label>
           <div className="row">
             <label className="field grow">
@@ -123,9 +123,9 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
 
           {o.protocol && o.protocol !== 'Incidental' && (
             <div className="card stack">
-              <div style={{ fontWeight: 800 }}>Did you report every species you identified by sight or sound during this birding session?</div>
+              <div style={{ fontWeight: 800 }}>Did you report every species you identified by sight or sound on this checklist?</div>
               <div className="muted small">
-                Answer “Yes” only if nothing identified is missing — on a complete list, a missing species means you did not detect it. Lists rebuilt from memory or photos are usually “No”.
+                Answer “Yes” only if nothing identified is missing. On a complete list, a missing species means you did not detect it. Lists rebuilt from memory or photos are usually “No”.
               </div>
               <div className="seg">
                 <button aria-pressed={o.allReported === 'yes'} onClick={() => set({ allReported: 'yes' })}>Yes, complete</button>
@@ -171,10 +171,10 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
               </div>
             ))}
           </div>
-          <div className="muted small">Type a number or X (present). Several entries of one species are not added up automatically — they may be the same bird.</div>
+          <div className="muted small">Type a number or X (present). Several entries of one species are not added up automatically, because they may be the same bird.</div>
 
           <h2>Entries ({mine.length})</h2>
-          <Hint>Split starts a new checklist from that bird onward. Remove takes a bird out of this checklist; it stays in your Notebook.</Hint>
+          <Hint>Split starts a new checklist from that bird onwards. Remove keeps the bird in your Notebook.</Hint>
           <div className="list">
             {mine.map((s, i) => (
               <div key={s.id} className="row" style={{ borderBottom: '1px solid var(--line)' }}>
@@ -189,11 +189,11 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
                   </span>
                 </button>
                 {i > 0 && (
-                  <button className="btn small" style={{ marginRight: 6, padding: '0 10px' }} aria-label="Split: start a new birding session from this entry" title="Start a new birding session from this entry" onClick={() => confirm('Move this entry and all later ones into a new birding session?') && splitOutingAt(o.id, s.id)}>
+                  <button className="btn small" style={{ marginRight: 6, padding: '0 10px' }} aria-label="Split: start a new checklist from this entry" title="Start a new checklist from this entry" onClick={() => confirm('Move this and later entries to a new checklist?') && splitOutingAt(o.id, s.id)}>
                     Split
                   </button>
                 )}
-                <button className="btn small" style={{ marginRight: 10, padding: '0 10px' }} aria-label="Remove this entry from the birding session" title="Take this entry out of the birding session (it stays in your notebook)" onClick={() => updateSighting(s.id, { outingId: null })}>
+                <button className="btn small" style={{ marginRight: 10, padding: '0 10px' }} aria-label="Remove this entry from the checklist" title="Take this entry out of the checklist (it stays in your notebook)" onClick={() => updateSighting(s.id, { outingId: null })}>
                   Remove
                 </button>
               </div>
@@ -201,9 +201,9 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
           </div>
           {sameDay.length > 0 && (
             <div className="card stack">
-              <div className="small muted">Merge another birding session from the same date into this one (only if it was the same place):</div>
+              <div className="small muted">Merge another checklist from the same date into this one (only if it was the same place):</div>
               {sameDay.map((x) => (
-                <button key={x.id} className="btn small" onClick={() => confirm('Merge that birding session into this one?') && mergeOutings(o.id, x.id)}>
+                <button key={x.id} className="btn small" onClick={() => confirm('Merge that checklist into this one?') && mergeOutings(o.id, x.id)}>
                   Merge {timeOf(x.startedAt, x.utcOffsetMin)} {x.locationName ?? ''}
                 </button>
               ))}
@@ -229,7 +229,7 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
             <button className="btn primary" disabled={blocked} onClick={() => set({ submission: 'ready' }, false)}>
               {blocked ? 'Fix the errors above first' : 'Mark ready for eBird'}
             </button>
-            <Hint>Editing the checklist later sends it back to Draft. Nothing is sent to eBird from here.</Hint>
+            <Hint>Editing later sends it back to Draft.</Hint>
           </>
         ) : o.submission === 'ready' ? (
           <div className="muted small">Ready. Use “Export for eBird” on the Checklists screen, or enter it by hand in eBird Mobile or ebird.org/submit.</div>
@@ -262,7 +262,7 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
                 </button>
               )}
             </div>
-            <Hint>Needs correction is for when eBird rejected the file: the checklist goes back for editing.</Hint>
+            <Hint>Use this if eBird rejected the file.</Hint>
           </>
         )}
         {o.submission === 'submitted' && <DeletedCleaner nudge />}

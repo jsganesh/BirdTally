@@ -15,6 +15,7 @@ import {
   type ImportSummary
 } from '../store';
 import { hintsOn } from '../core/hints';
+import { spell, spellingOf } from '../core/spelling';
 import { addRegionCode } from '../core/region';
 import { useOnline, useSettings, useTaxonomy } from './hooks';
 import { AppLanguage } from './AppLanguage';
@@ -71,6 +72,7 @@ export function Setup() {
   }, [progress]);
 
   if (!settings) return null;
+  const spelling = spellingOf(settings.spelling, navigator.language);
 
   const download = async () => {
     setBusy(true);
@@ -147,11 +149,11 @@ export function Setup() {
         <div className="stack" aria-label="Offline readiness">
           <div style={{ fontWeight: 800 }}>Offline check</div>
           <Check ok={!!info} label={info ? `Species names: eBird taxonomy ${info.version}, ${info.count.toLocaleString()} taxa, languages ${info.locales.join(', ')}` : 'Species names not downloaded'} />
-          <Check ok={swReady} label={swReady ? (native ? 'App installed, works offline' : 'App saved for offline use') : 'App not yet saved for offline use (open it once while online, then reload)'} />
+          <Check ok={swReady} label={swReady ? (native ? 'The app works offline' : 'App saved for offline use') : 'App not yet saved for offline use (open it once while online, then reload)'} />
           {native ? (
             <Check ok={protectedNow} label={copyLabel(copy)} />
           ) : (
-            <Check ok={!!persisted} label={persisted ? 'Storage protected from automatic clearing' : 'Storage may be cleared by the system — add BirdTally to your Home Screen and keep backups'} />
+            <Check ok={!!persisted} label={persisted ? 'Storage protected from automatic clearing' : 'Storage may be cleared by the system. Add BirdTally to your Home Screen and keep backups'} />
           )}
           <Check ok={geo === 'granted'} warnOnly label={geo === 'granted' ? 'Location allowed' : 'Location permission not yet granted (asked on your first bird)'} />
           {ready && <div className="banner info">✓ Ready to record without a connection.</div>}
@@ -206,8 +208,8 @@ export function Setup() {
       <section className="card stack">
         <h2>3 · Backup and moving data</h2>
         <p className="muted small" style={{ margin: 0 }}>
-          Everything is stored only on this device. A backup is one open JSON file (entries, outings, voice notes and photos). Use “Import” on another device —
-          for example your Mac or second phone — to merge it; nothing is overwritten silently.
+          Everything is stored only on this device. A backup is one open JSON file (entries, checklists, voice notes and photos). Use “Import / merge a file” on another device,
+          for example your Mac or second phone, to merge it; nothing is overwritten silently.
         </p>
         <p className="muted small" style={{ margin: 0 }}>
           A backup holds every entry with its exact GPS position, notes, voice notes and photos: keep it private. A trip file holds only the active trip, for sharing with someone on the same trip.
@@ -242,7 +244,7 @@ export function Setup() {
         <div className="stack">
           <div style={{ fontWeight: 700 }}>Distance units</div>
           <div className="seg">
-            <button aria-pressed={settings.units === 'km'} onClick={() => updateSettings({ units: 'km' })}>Kilometres</button>
+            <button aria-pressed={settings.units === 'km'} onClick={() => updateSettings({ units: 'km' })}>{spell('Kilometers', spelling)}</button>
             <button aria-pressed={settings.units === 'mi'} onClick={() => updateSettings({ units: 'mi' })}>Miles</button>
           </div>
           <div className="muted small">eBird import files always use miles; BirdTally converts.</div>
@@ -255,6 +257,13 @@ export function Setup() {
                 {t === 'auto' ? 'Automatic' : t === 'light' ? 'Bright sun' : 'Dark / dawn'}
               </button>
             ))}
+          </div>
+        </div>
+        <div className="stack">
+          <div style={{ fontWeight: 700 }}>Spelling</div>
+          <div className="seg">
+            <button aria-pressed={spelling === 'us'} onClick={() => updateSettings({ spelling: 'us' })}>US (color)</button>
+            <button aria-pressed={spelling === 'uk'} onClick={() => updateSettings({ spelling: 'uk' })}>UK (colour)</button>
           </div>
         </div>
         <label className="check">
@@ -275,7 +284,7 @@ export function Setup() {
         <div className="row wrap">
           <a href="https://clicksbyg.com/birdtally/privacy/" target="_blank" rel="noreferrer">Privacy</a>
           <a href="https://clicksbyg.com/birdtally/support/" target="_blank" rel="noreferrer">Support</a>
-          <a href="https://github.com/jsganesh/BirdTally/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT licence</a>
+          <a href="https://github.com/jsganesh/BirdTally/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT {spell('license', spelling)}</a>
         </div>
       </section>
     </div>

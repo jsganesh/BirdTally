@@ -55,7 +55,7 @@ export function NotOnEbird({ q, onOpen }: { q: string; onOpen: (id: string) => v
   }, [entries, outings, history, taxa, q, names]);
   return (
     <>
-      <Hint>An entry is listed when its checklist has no eBird S-number and your eBird history has no row for that bird on that day. Record the S-number after you submit, and it leaves this list.</Hint>
+      <Hint>Listed until its checklist has an eBird S-number or your history shows that bird that day.</Hint>
       <div className="muted small">{rows.length} {rows.length === 1 ? 'entry' : 'entries'}</div>
       {rows.length === 0 && <div className="empty card">Everything here is on eBird.</div>}
       <div className="list">

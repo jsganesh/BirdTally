@@ -8,6 +8,8 @@ import type { MessageKey } from './i18n/en';
 import { Checklists } from './ui/Checklists';
 import { HintsContext } from './ui/Hint';
 import { hintsOn } from './core/hints';
+import { spellingOf } from './core/spelling';
+import { SpellingContext } from './ui/spelling';
 import { FailureBanner } from './ui/FailureBanner';
 import { TaxonomyProvider, useOnline, useSettings } from './ui/hooks';
 import { CopyOfferBanner, IncomingFileBanner } from './ui/NativeBanners';
@@ -58,6 +60,7 @@ function Shell() {
 
   return (
     <TaxonomyProvider locales={settings.displayLocales}>
+      <SpellingContext.Provider value={spellingOf(settings?.spelling, navigator.language)}>
       <HintsContext.Provider value={hintsOn(settings)}>
         <div className="app">
           <header className="topbar">
@@ -65,7 +68,7 @@ function Shell() {
             {settings.activeTripId && <TripName id={settings.activeTripId} />}
             <span className={`pill ${online ? 'online' : 'offline'}`} role="status">
               <span className="dot" aria-hidden />
-              {online ? 'Online' : 'Offline — saving on device'}
+              {online ? 'Online' : 'Offline, saving on device'}
             </span>
           </header>
           <FailureBanner />
@@ -103,6 +106,7 @@ function Shell() {
           </nav>
         </div>
       </HintsContext.Provider>
+      </SpellingContext.Provider>
     </TaxonomyProvider>
   );
 }

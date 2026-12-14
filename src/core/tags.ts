@@ -9,7 +9,7 @@ export const TAGS = [
   { tag: 'male', mark: '♂', label: 'Male', comment: 'Male.' },
   { tag: 'female', mark: '♀', label: 'Female', comment: 'Female.' },
   { tag: 'juvenile', mark: 'juv', label: 'Juvenile', comment: 'Juvenile.' },
-  { tag: 'breeding', mark: 'B', label: 'Breeding behaviour or nest', comment: 'Breeding behaviour.' },
+  { tag: 'breeding', mark: 'B', label: 'Breeding behavior or nest', comment: 'Breeding behavior.' },
   // Private: never written to eBird.
   { tag: 'lifer', mark: '★', label: 'Lifer', comment: undefined },
   { tag: 'checkId', mark: '?', label: 'Check ID from photos', comment: undefined }

@@ -128,7 +128,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
           <>
             <div className="grow">
               <div style={{ fontWeight: 800 }}>Birding mode off</div>
-              <div className="muted small">Turn on when you start birding to record your real start time and duration. Or just add birds; birding sessions are suggested later.</div>
+              <div className="muted small">Turn on when you start birding to record your real start time and duration. Or just add birds; they are grouped into suggested checklists later.</div>
             </div>
             <button className="btn primary" onClick={() => startOuting()}>
               Turn on
@@ -150,7 +150,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
         </button>
       </div>
 
-      <Hint>Voice note and Photo save now so you can name the bird later. Unknown bird saves an entry and opens it for a note.</Hint>
+      <Hint>Save a voice note or photo to name the bird later. Unknown bird saves an entry for a note to add later.</Hint>
 
       {chips.length > 0 && (
         <section className="stack">

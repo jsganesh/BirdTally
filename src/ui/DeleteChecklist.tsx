@@ -34,7 +34,7 @@ export function DeleteChecklist({ outing: o, birds, active, onClose, onDeleted }
             <input type="radio" name="birds" checked={!alsoBirds} onChange={() => setAlsoBirds(false)} />
             <span>
               Keep the birds
-              <span className="sub muted small" style={{ display: 'block', fontWeight: 400 }}>They stay in your Notebook and may reappear under “Suggested birding sessions”.</span>
+              <span className="sub muted small" style={{ display: 'block', fontWeight: 400 }}>They stay in your Notebook and may reappear under “Suggested checklists”.</span>
             </span>
           </label>
           <label className="check" style={{ alignItems: 'flex-start' }}>
