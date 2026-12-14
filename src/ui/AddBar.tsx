@@ -83,7 +83,7 @@ export function AddBar({ recent, regional, onPick }: { recent: string[]; regiona
           autoCapitalize="none"
           spellCheck={false}
           aria-label="Add a bird: type a name or code"
-          placeholder={large ? 'Add bird' : 'Add bird — name or code'}
+          placeholder={large ? 'Add bird' : 'Add bird: name or code'}
           value={q}
           onChange={(e) => {
             setQ(e.target.value);

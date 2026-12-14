@@ -40,7 +40,7 @@ export function proposeOutings(sightings: Sighting[]): OutingProposal[] {
     else if (minutesBetween(prev.observedAt, s.observedAt) > SPLIT_GAP_MIN)
       reason = `Gap of ${minutesBetween(prev.observedAt, s.observedAt)} min since the previous entry`;
     else if (anchor && s.position && haversineKm(anchor, s.position) > SPLIT_DISTANCE_KM)
-      reason = `Moved ${haversineKm(anchor, s.position).toFixed(1)} km from where this birding session started`;
+      reason = `Moved ${haversineKm(anchor, s.position).toFixed(1)} km from where this checklist started`;
 
     if (reason) {
       cur = {
@@ -65,7 +65,7 @@ export function proposeOutings(sightings: Sighting[]): OutingProposal[] {
 
   for (const p of out) {
     const group = pending.filter((s) => p.sightingIds.includes(s.id));
-    if (group.every((s) => !s.position)) p.notes.push('No GPS for any entry — you will need to name or pick the location');
+    if (group.every((s) => !s.position)) p.notes.push('No GPS for any entry. You will need to name or pick the location');
   }
   return out;
 }

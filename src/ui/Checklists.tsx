@@ -49,10 +49,10 @@ export function Checklists() {
 
       {proposals.length > 0 && (
         <section className="stack">
-          <h2>Suggested birding sessions</h2>
+          <h2>Suggested checklists</h2>
           <p className="muted small" style={{ margin: 0 }}>
-            These entries are not in a birding session yet. Each suggestion covers one date and one area. Confirm it, then review it as a checklist.
-            Times come from your entries — they are evidence, not your real start time or effort.
+            These entries are not in a checklist yet. Each suggestion covers one date and one area. Confirm one to review it as a checklist.
+            Times come from your entries. They are evidence, not your real start time or effort.
           </p>
           {proposals.map((p) => {
             const list = live.filter((s) => p.sightingIds.includes(s.id));
@@ -82,7 +82,7 @@ export function Checklists() {
       )}
 
       {outings.length === 0 && proposals.length === 0 && (
-        <div className="empty card">No birding sessions yet. Turn on Birding mode on the Today screen, or just add birds and come back here for suggestions.</div>
+        <div className="empty card">No checklists yet. Turn on Birding mode on the Today screen, or just add birds and come back here for suggestions.</div>
       )}
 
       {groups.map(([title, list]) =>
@@ -109,7 +109,7 @@ export function Checklists() {
                           {errors ? ` · ${errors} to fix` : ''}
                         </span>
                       </span>
-                      <span className={`pill state-${o.submission}`}>{STATE_LABEL[o.submission].split(' —')[0]}</span>
+                      <span className={`pill state-${o.submission}`}>{STATE_LABEL[o.submission].split(',')[0]}</span>
                     </button>
                     {mine.length === 0 && (
                       <button className="btn small danger" style={{ marginRight: 10 }} onClick={() => setDeletingId(o.id)}>

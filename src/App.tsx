@@ -6,6 +6,8 @@ import { db } from './db';
 import { Checklists } from './ui/Checklists';
 import { HintsContext } from './ui/Hint';
 import { hintsOn } from './core/hints';
+import { spellingOf } from './core/spelling';
+import { SpellingContext } from './ui/spelling';
 import { FailureBanner } from './ui/FailureBanner';
 import { TaxonomyProvider, useOnline, useSettings } from './ui/hooks';
 import { CopyOfferBanner, IncomingFileBanner } from './ui/NativeBanners';
@@ -46,6 +48,7 @@ export function App() {
 
   return (
     <TaxonomyProvider locales={settings.displayLocales}>
+      <SpellingContext.Provider value={spellingOf(settings?.spelling, navigator.language)}>
       <HintsContext.Provider value={hintsOn(settings)}>
         <div className="app">
           <header className="topbar">
@@ -53,7 +56,7 @@ export function App() {
             {settings.activeTripId && <TripName id={settings.activeTripId} />}
             <span className={`pill ${online ? 'online' : 'offline'}`} role="status">
               <span className="dot" aria-hidden />
-              {online ? 'Online' : 'Offline — saving on device'}
+              {online ? 'Online' : 'Offline, saving on device'}
             </span>
           </header>
           <FailureBanner />
@@ -91,6 +94,7 @@ export function App() {
           </nav>
         </div>
       </HintsContext.Provider>
+      </SpellingContext.Provider>
     </TaxonomyProvider>
   );
 }

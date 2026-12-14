@@ -4,7 +4,7 @@ import { db } from '../db';
 import { resolveConflict } from '../store';
 import { useNames } from './hooks';
 
-const KIND: Record<Conflict['table'], string> = { sightings: 'Sighting', outings: 'Birding session', trips: 'Trip' };
+const KIND: Record<Conflict['table'], string> = { sightings: 'Sighting', outings: 'Checklist', trips: 'Trip' };
 
 /** Records that were changed on two devices; the user picks which version stays. */
 export function Conflicts() {

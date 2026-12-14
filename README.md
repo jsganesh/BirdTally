@@ -1,6 +1,6 @@
 # BirdTally
 
-An offline field notebook for bird photographers. You log birds in a few taps with no signal, and BirdTally turns your birding sessions into **eBird import files** that you upload yourself.
+An offline field notebook for bird photographers. You log birds in a few taps with no signal, and BirdTally turns your checklists into **eBird import files** that you upload yourself.
 
 > BirdTally is not affiliated with the Cornell Lab of Ornithology. It never signs in to eBird or Merlin and never submits anything on your behalf. eBird has no public submission API (checked 23 Nov 2026; see [docs/01-feasibility-and-architecture.md](docs/01-feasibility-and-architecture.md)).
 
@@ -14,7 +14,7 @@ An offline field notebook for bird photographers. You log birds in a few taps wi
 | Notebook marks on each entry (P, V, PV, A, ♂, ♀, juv, B, ★ lifer, ? check ID), sent to eBird as species-comment words except ★ and ?; a plain-text day sheet to copy or share | | iPhone app on TestFlight (next step) |
 | Voice notes, phone photos, "Unknown bird" entries waiting for an ID | App lock: none for now. Add a Face ID / fingerprint lock later only if users ask for it (no PIN) |
 | Importing eBird's "Download My Data" file (Setup): automatic ★ lifers, known birds first in search, a life list and a "Not on eBird" list in the Notebook | |
-| Turning Birding mode on and off to record real effort, or having birding sessions suggested afterwards (split on a new date, a gap over 90 min, or a move over 2 km) | |
+| Turning Birding mode on and off to record real effort, or having checklists suggested afterwards (split on a new date, a gap over 90 min, or a move over 2 km) | |
 | Checklist review: protocol, the completeness question, count overrides, split and merge, validation | |
 | eBird Record Format CSV export with a preview, ≤ 1 MB files, an export history and a duplicate-file warning | |
 | Submission tracking: Ready → Exported → Submitted (with the S-number), plus an edited-after-export warning | |

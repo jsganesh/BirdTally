@@ -124,7 +124,7 @@ export function Notebook() {
                           names.alt(s.speciesCode),
                           s.countMode === 'present' ? 'X' : `${s.countMode === 'estimate' ? '~' : ''}${s.count}`,
                           s.place,
-                          o ? (o.locationName && o.locationName !== s.place ? o.locationName : 'in a birding session') : 'not in a birding session',
+                          o ? (o.locationName && o.locationName !== s.place ? o.locationName : 'in a checklist') : 'not in a checklist',
                           o?.ebirdChecklistId,
                           s.note
                         ]
