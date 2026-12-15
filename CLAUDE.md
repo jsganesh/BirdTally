@@ -17,8 +17,19 @@ npm run ios:open  # opens the Xcode project (macOS, Xcode 27+)
 `.claude/launch.json` defines `birdtally` (preview, 4173) and `birdtally-dev` (dev, 5173).
 
 ## Deploy
-Every pull request runs `.github/workflows/test.yml` (`npm ci`, `npm test`, `npm run build`, then `npm run ios:sync` and a check that `ios/` matches what is committed).
+Every pull request except `*.md` or `docs/`-only ones runs `.github/workflows/test.yml` (`npm ci`, `npm test`, `npm run build`, then `npm run ios:sync` and a check that `ios/` matches what is committed).
 Pushing to `main` runs `.github/workflows/pages.yml` (pushes that change only `*.md` or `docs/` skip it): `npm ci`, `npm test`, `npm run build`, then publishes `dist/` to GitHub Pages. Failing tests block the deploy.
+
+## Git
+- Branch from up-to-date `main` (`claude/<topic>`). Never commit to `main`.
+- Run the tests, commit, push and open a pull request without asking. Give the owner the link.
+- Wait for every check to finish (they can take a minute to appear). All green: merge with a merge commit, delete the branch, update local `main` if there is one. Tell the owner.
+- Never merge on red, pending or no checks. Say which and stop.
+- Never use auto-merge: GitHub requires no checks here, so it merges at once.
+- Merging to `main` publishes the web app.
+- The iOS app ships separately: ask before tags, releases, TestFlight or App Store uploads. Never touch Keychain secrets.
+- CI checks that `ios/` is in sync but does not build the iOS app. If a change touches `ios/`, `src/native/` or Capacitor, build the app before merging. Where Xcode is not available, ask the owner and do not merge.
+- These rules replace any "ask before every push" in project instructions or memory.
 
 ## Stack
 React 19, TypeScript 7, Vite 8, Dexie (IndexedDB), vite-plugin-pwa, Vitest 5 with fake-indexeddb. No backend.
