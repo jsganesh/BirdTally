@@ -6,7 +6,7 @@ import { pickFile } from './util';
 import { rich, useI18n } from '../i18n';
 import { TabLink } from './TabLink';
 
-/** Setup: bring in eBird's "Download My Data" file, so lifers and your known birds are recognised. */
+/** Settings: bring in eBird's "Download My Data" file, so lifers and your known birds are recognised. */
 export function HistoryCard() {
   const status = useSettings()?.history;
   const { t, locale } = useI18n();

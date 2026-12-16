@@ -33,7 +33,7 @@ Run `npm run ios:sync` again, then Run in Xcode. Xcode does not rebuild the web 
 
 ## How the iOS build differs from the website
 
-- `vite build --mode native` leaves out the service worker. The app's files are inside the app, so it works offline from the first launch, and iOS web views do not run service workers for app pages anyway. Setup's offline check shows "App installed, works offline".
+- `vite build --mode native` leaves out the service worker. The app's files are inside the app, so it works offline from the first launch, and iOS web views do not run service workers for app pages anyway. the Trip page's offline check shows "App installed, works offline".
 - The Content Security Policy is the same. Inside the app the page's origin is `capacitor://localhost`, which `'self'` covers, and the only outside host is still `https://api.ebird.org`.
 - iPhone only, portrait only (`TARGETED_DEVICE_FAMILY = 1`).
 - Location comes from Capacitor's geolocation plugin (`@capacitor/geolocation`), not the web view's `navigator.geolocation`, which gave no fix in the app. It takes one fix per entry, as on the web.
@@ -49,7 +49,7 @@ iOS can clear a web view's storage (IndexedDB) when the phone runs short of spac
 - **At launch**, an empty notebook next to a copy with entries means storage was cleared. A banner offers the copy back, and nothing is written until the user restores it or sets it aside (renamed `birdtally-set-aside-<time>.json`).
 - `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace` show the Documents folder in the Files app as On My iPhone › BirdTally.
 - **Saving files**: exports and backups go through Capacitor's Share plugin (the iOS share sheet: Save to Files, AirDrop, Mail), from a copy in the app's cache that is cleared at the next launch.
-- **Opening files**: BirdTally is listed for JSON files (`CFBundleDocumentTypes`, as an alternate handler). `App.swift` copies an opened file out of its security scope into the temporary folder, and the web app merges it with the same checks as **Import / merge a file**, then deletes the copy. Picking a file in Setup still uses the web view's file input, which opens the iOS document picker.
+- **Opening files**: BirdTally is listed for JSON files (`CFBundleDocumentTypes`, as an alternate handler). `App.swift` copies an opened file out of its security scope into the temporary folder, and the web app merges it with the same checks as **Import / merge a file**, then deletes the copy. Picking a file in Settings still uses the web view's file input, which opens the iOS document picker.
 
 ## Check on a real iPhone
 
@@ -62,4 +62,4 @@ These work in Safari or the simulator but need a check on the phone:
 - **Automatic copy:** add a bird, wait 20 seconds or leave the app, then look in Files › On My iPhone › BirdTally › Automatic copy. Trip should show the time it was saved.
 - **Restore:** in the simulator, add a few birds, leave the app, then delete the web view's data (Device › Erase is too much; instead delete `Library/WebKit` in the app's data container, found with `xcrun simctl get_app_container booted com.clicksbyg.birdtally data`). Relaunch: the restore banner should appear and **Restore it** should bring the birds back.
 - The location prompt on the first bird, the camera prompt on the first photo, and recording a voice note.
-- **Larger Text:** in Settings › Accessibility › Display & Text Size › Larger Text, turn on Larger Accessibility Sizes and drag to the largest size, then switch back to BirdTally. Text should grow without a restart; the Voice note, Photo and Unknown bird buttons should stack in one column; nothing should be cut off on Today, Notebook, Checklists, Setup or a bird's sheet. Then set it back to the default and check nothing changed from before. The app reads the size from the `-apple-system-body` font (`src/ui/textScale.ts`).
+- **Larger Text:** in Settings › Accessibility › Display & Text Size › Larger Text, turn on Larger Accessibility Sizes and drag to the largest size, then switch back to BirdTally. Text should grow without a restart; the Voice note, Photo and Unknown bird buttons should stack in one column; nothing should be cut off on Today, Notebook, Checklists, Settings or a bird's sheet. Then set it back to the default and check nothing changed from before. The app reads the size from the `-apple-system-body` font (`src/ui/textScale.ts`).
