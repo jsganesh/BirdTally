@@ -211,9 +211,6 @@ export function Setup() {
         <p className="muted small" style={{ margin: 0 }}>
           {t('setup.backup.intro')}
         </p>
-        <p className="muted small" style={{ margin: 0 }}>
-          {t('setup.backup.private')}
-        </p>
         <div className="muted small">
           {t('setup.backup.last', { when: settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleString(locale) : t('setup.backup.never'), count: settings.entriesSinceBackup })}
         </div>
