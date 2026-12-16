@@ -72,7 +72,7 @@ const countriesByKey = new Map<string, Promise<RegionOption[]>>();
 
 /**
  * The country list, fetched once per key and shared by everything that needs it (the picker, and the key check in
- * Setup). A failure is forgotten so that Retry asks again.
+ * Settings). A failure is forgotten so that Retry asks again.
  */
 export function listCountries(apiKey: string): Promise<RegionOption[]> {
   let p = countriesByKey.get(apiKey);
