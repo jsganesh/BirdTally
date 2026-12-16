@@ -13,13 +13,15 @@ export interface ToastState {
   removed?: boolean;
   /** The count field is being typed in: the toast stays until it is done. */
   hold?: boolean;
+  /** First bird of the day with Birding mode off: offer to turn it on. */
+  offerBirding?: boolean;
 }
 
 /** The quick marks; the rest are one tap away under More. */
 const QUICK: readonly Tag[] = ['photo', 'video', 'phoneVideo', 'audio', 'lifer', 'checkId'];
 
 /** "Saved" toast with Undo, Details, the count and the quick notebook marks. `onKeep` restarts its timer. */
-export function SavedToast({ toast, onUndo, onDetails, onKeep, onHold }: { toast: ToastState; onUndo: () => void; onDetails: () => void; onKeep: () => void; onHold: (on: boolean) => void }) {
+export function SavedToast({ toast, onUndo, onDetails, onKeep, onHold, onBirding }: { toast: ToastState; onUndo: () => void; onDetails: () => void; onKeep: () => void; onHold: (on: boolean) => void; onBirding: () => void }) {
   const s = useLiveQuery(() => db.sightings.get(toast.id), [toast.id]);
   const tags = s?.tags;
   const { t } = useI18n();
@@ -30,6 +32,12 @@ export function SavedToast({ toast, onUndo, onDetails, onKeep, onHold }: { toast
         <span className="grow">{toast.text}</span>
         {!toast.removed && <button onClick={onUndo}>{t('common.undo')}</button>}
       </div>
+      {!toast.removed && toast.offerBirding && (
+        <div className="row" style={{ gap: 8 }}>
+          <span className="grow">{t('toast.birdingOffer')}</span>
+          <button onClick={onBirding}>{t('today.turnOn')}</button>
+        </div>
+      )}
       {!toast.removed && s?.speciesCode && <CountRow key={toast.id} id={toast.id} mode={s.countMode} count={s.count} onKeep={onKeep} onHold={onHold} />}
       {!toast.removed && (
         <div className="row wrap" style={{ gap: 6 }}>
