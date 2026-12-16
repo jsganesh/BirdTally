@@ -38,7 +38,8 @@ export function useDraft(stored: string, save: (v: string) => unknown) {
       draft.edit(e.target.value);
       rerender((n) => n + 1);
     },
-    onBlur: flush
+    onBlur: flush,
+    flush
   };
 }
 
@@ -48,10 +49,21 @@ type AreaProps = Own & { multiline: true } & Omit<TextareaHTMLAttributes<HTMLTex
 
 export function DraftField(props: InputProps | AreaProps) {
   const { stored, onSave, multiline, ...rest } = props;
-  const bind = useDraft(stored, onSave);
+  const { flush, ...bind } = useDraft(stored, onSave);
   return multiline ? (
     <textarea {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)} {...bind} />
   ) : (
-    <input {...(rest as InputHTMLAttributes<HTMLInputElement>)} {...bind} />
+    // Enter (the keyboard's Go or Done) saves at once; without it only leaving the field saved.
+    <input
+      {...(rest as InputHTMLAttributes<HTMLInputElement>)}
+      {...bind}
+      onKeyDown={(e) => {
+        (rest as InputHTMLAttributes<HTMLInputElement>).onKeyDown?.(e);
+        if (e.key === 'Enter' && !e.defaultPrevented) {
+          flush();
+          e.currentTarget.blur();
+        }
+      }}
+    />
   );
 }
