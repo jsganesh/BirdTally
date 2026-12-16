@@ -8,6 +8,7 @@ import { restoreSighting } from '../store';
 import { DeletedCleaner } from './DeletedCleaner';
 import { useNames, useSettings, useTaxonomy } from './hooks';
 import { DaySheet } from './DaySheet';
+import { Hint } from './Hint';
 import { LifeList, NotOnEbird } from './LifeViews';
 import { SightingSheet } from './SightingSheet';
 import { tagMarks } from '../core/tags';
@@ -78,6 +79,7 @@ export function Notebook() {
   return (
     <div className="screen">
       <h1>{t('tabs.notebook')}</h1>
+      <Hint>{t('notebook.intro')}</Hint>
       <input
         className="text"
         type="search"

@@ -19,7 +19,7 @@
 | Add any bird | the bottom field, type 2–3 letters (`tui`, `kea`, `nz fan`), then tap the match. Press Enter only when one bird clearly matches; if several birds match equally (a short code like `BASW` or `NZFA` is shared by several species), Enter does nothing and you tap the one you saw. Hybrids, "X/Y", "sp." and domestic types sit behind **Show N hybrids…** at the end of the list; type `x`, `/`, `sp`, `hybrid` or `domestic` to see them straight away |
 | Name the place, as at the top of a paper list | the place field at the top of Today. Each new entry gets it until you change it; the first entry with a place also names its checklist |
 | Mark photos, video, sound, sex, age, breeding, a lifer or an ID to check | the marks on the confirmation bar (**P V PV A ★ ?**), or all ten in the entry's sheet |
-| Get the day as a notebook page | **Day sheet** on Today, or next to any day in the Notebook, then **Copy** or **Share** |
+| Get the day as a notebook page | **Day sheet** on Today, or next to any day in My birds, then **Copy** or **Share** |
 | Record a call to identify later | **Voice note**, then tap it again to stop |
 | Record a phone photo to identify later | **Photo** |
 | Note a bird you couldn't identify | **Unknown bird**, then add a note |
@@ -27,18 +27,18 @@
 | Change a count, mark heard-only, add a note | **Details** on the confirmation bar, or tap the entry |
 | Fix a mistake straight away | **Undo** on the confirmation bar |
 | Delete a wrong bird | tap the entry, then **Delete** at the top of its sheet. The sheet then offers **Restore** |
-| Free space taken by deleted birds | **Notebook → Deleted → Empty Deleted…**, or only those deleted over 30 days ago. This is permanent |
+| Free space taken by deleted birds | **My birds → Deleted → Empty Deleted…**, or only those deleted over 30 days ago. This is permanent |
 | Delete a checklist | **Checklists** → open it → **Delete checklist…**. An empty draft has a **Delete** button in the list |
 
 A voice note you are still recording when you leave the screen or close the sheet is saved, not dropped.
 
-Deleting a checklist asks what happens to its birds. By default they stay in the Notebook (and may reappear under **Suggested checklists**). You can also tick the birds to delete with it; those move to **Notebook → Deleted**, where **Restore** brings them back. Nothing is erased for good until you clear it (see below), and a checklist already exported to eBird is not removed from eBird.
+Deleting a checklist asks what happens to its birds. By default they stay in My birds (and may reappear under **Suggested checklists**). You can also tick the birds to delete with it; those move to **My birds → Deleted**, where **Restore** brings them back. Nothing is erased for good until you clear it (see below), and a checklist already exported to eBird is not removed from eBird.
 
-Deleted birds stay in **Notebook → Deleted** so you can restore them, and so a delete reaches your other phone. They never go to eBird, but their photos and voice notes still take space. **Empty Deleted…** (or **Clear those over 30 days old…**) removes their species, notes, GPS positions, photos and voice notes for good; it tells you how many entries and how much space first, and it cannot be undone. Only a blank "deleted" mark is kept, so an older backup or your other phone cannot bring the bird back. Backup files you saved earlier still hold the original details. After you confirm a checklist as submitted, the checklist reminds you if there are deleted entries to clear. Nothing is ever cleared automatically.
+Deleted birds stay in **My birds → Deleted** so you can restore them, and so a delete reaches your other phone. They never go to eBird, but their photos and voice notes still take space. **Empty Deleted…** (or **Clear those over 30 days old…**) removes their species, notes, GPS positions, photos and voice notes for good; it tells you how many entries and how much space first, and it cannot be undone. Only a blank "deleted" mark is kept, so an older backup or your other phone cannot bring the bird back. Backup files you saved earlier still hold the original details. After you confirm a checklist as submitted, the checklist reminds you if there are deleted entries to clear. Nothing is ever cleared automatically.
 
 Short grey hint lines sit under buttons whose meaning is not obvious (Voice note, Mark as identification pending, Split, Needs correction and so on). Once you know the app, turn them off under **Setup → Preferences → Show hints under buttons that need explaining**.
 
-The top of Today shows the date and the GPS state of your latest entry, so you can see the time and position are being saved without writing them down. The place you type there is a name for you (GPS numbers are hard to read, and the app cannot look names up offline). It shows in the Notebook and on the day sheet, Notebook search finds it, and you can change it on any entry. If your latest entry is more than 2 km from where you first used the place, Today asks **Still at …?**: tap **Change place** or **Yes**.
+Date, time and GPS are saved with every entry automatically. The place you type at the top of Today is a name for you (GPS numbers are hard to read, and the app cannot look names up offline). It shows in My birds and on the day sheet, My birds search finds it, and you can change it on any entry. If your latest entry is more than 2 km from where you first used the place, Today asks **Still at …?**: tap **Change place** or **Yes**.
 
 Marks work like a paper notebook: **P** camera photos, **V** camera video, **PV** phone video, **A** sound recorded, **♂ ♀ juv** sex and age, **B** breeding behaviour or nest, **★** lifer, **?** check the ID from your photos later. They show after the name in your lists and on the day sheet. P, V, PV, A, ♂, ♀, juv and B go to eBird as words in the species comment ("Photographed. Male."); you still upload the media on eBird yourself. ★ and ? never leave the phone, and review reminds you about entries still marked ?. With your eBird history imported (see **eBird history** below), a species new to you gets ★ by itself; untap it if it is wrong and it stays off. Without a history nothing is automatic.
 
@@ -48,7 +48,7 @@ Every entry is saved immediately, with its time and one GPS position. The count 
 
 ## Back at base
 
-1. Open **Notebook → To identify**. Identify each pending entry (Merlin's photo ID and step-by-step questions are useful here) and type Merlin's suggestion into its field if you like.
+1. Open **My birds → To identify**. Identify each pending entry (Merlin's photo ID and step-by-step questions are useful here) and type Merlin's suggestion into its field if you like.
 2. Open **Checklists**. Birds you logged with Birding mode off appear under **Suggested checklists**. Each suggestion covers one date and one area and says why it begins where it does. Tap **Confirm** for each one.
 3. Open each checklist and work through it:
    - **Location name and country code** (for example `NZ`).
@@ -77,7 +77,7 @@ Every entry is saved immediately, with its time and one GPS position. The count 
 
 The file stays on this device and is not part of backups; import a fresh download whenever you like, it replaces the old one. **Remove** deletes it.
 
-With a history: a new species gets ★ by itself, birds on your life list rank first in search, **Notebook → Life list** shows every species with the first date and place, and **Notebook → Not on eBird** lists entries whose checklist has no S-number and whose bird eBird has no row for that day. Hybrids, slashes, spuhs and domestic types do not count as species, and a subspecies counts as its species.
+With a history: a new species gets ★ by itself, birds on your life list rank first in search, **My birds → Life list** shows every species with the first date and place, and **My birds → Not on eBird** lists entries whose checklist has no S-number and whose bird eBird has no row for that day. Hybrids, slashes, spuhs and domestic types do not count as species, and a subspecies counts as its species.
 
 ## Moving data and backups
 
