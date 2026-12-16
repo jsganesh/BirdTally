@@ -8,17 +8,19 @@ import { restoreSighting } from '../store';
 import { DeletedCleaner } from './DeletedCleaner';
 import { useNames, useSettings, useTaxonomy } from './hooks';
 import { DaySheet } from './DaySheet';
+import { Hint } from './Hint';
 import { LifeList, NotOnEbird } from './LifeViews';
 import { SightingSheet } from './SightingSheet';
 import { tagMarks } from '../core/tags';
 import { dayLabel, timeOf } from './util';
+import { useI18n } from '../i18n';
 
 type Filter = 'all' | 'pending' | 'deleted' | 'life' | 'noebird';
-const LABEL: Record<Filter, string> = { all: 'All', pending: 'To identify', deleted: 'Deleted', life: 'Life list', noebird: 'Not on eBird' };
 
 /** Personal archive: every sighting, whether or not it ever reaches eBird. */
 export function Notebook() {
   const names = useNames();
+  const { t } = useI18n();
   const { taxa } = useTaxonomy();
   const hasHistory = !!useSettings()?.history;
   const [chosen, setFilter] = useState<Filter>('all');
@@ -30,7 +32,7 @@ export function Notebook() {
   const outings = useLiveQuery(() => db.outings.toArray(), []);
   const trips = useLiveQuery(() => db.trips.toArray(), []);
   const outingById = useMemo(() => new Map((outings ?? []).map((o) => [o.id, o])), [outings]);
-  const tripById = useMemo(() => new Map((trips ?? []).map((t) => [t.id, t])), [trips]);
+  const tripById = useMemo(() => new Map((trips ?? []).map((tr) => [tr.id, tr])), [trips]);
 
   const isList = filter === 'life' || filter === 'noebird'; // species lists, not entries
   const rows = useMemo(() => {
@@ -41,14 +43,14 @@ export function Notebook() {
       if (s.cleared) return false; // nothing left to show or restore
       if (filter === 'pending' && s.speciesCode) return false;
       if (!nq) return true;
-      const t = s.speciesCode ? taxa.get(s.speciesCode) : undefined;
+      const tx = s.speciesCode ? taxa.get(s.speciesCode) : undefined;
       const o = s.outingId ? outingById.get(s.outingId) : undefined;
       const hay = normalize(
         [
-          t?.en,
-          t?.sci,
-          ...(t ? Object.values(t.names).flat() : []),
-          ...(t?.codes ?? []),
+          tx?.en,
+          tx?.sci,
+          ...(tx ? Object.values(tx.names).flat() : []),
+          ...(tx?.codes ?? []),
           s.note,
           s.merlinSuggestion,
           s.place,
@@ -76,19 +78,20 @@ export function Notebook() {
 
   return (
     <div className="screen">
-      <h1>Notebook</h1>
+      <h1>{t('tabs.notebook')}</h1>
+      <Hint>{t('notebook.intro')}</Hint>
       <input
         className="text"
         type="search"
-        placeholder="Search birds, places, notes or dates"
+        placeholder={t('notebook.search.placeholder')}
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        aria-label="Search notebook"
+        aria-label={t('notebook.search')}
       />
-      <div className="seg" role="group" aria-label="Filter">
+      <div className="seg" role="group" aria-label={t('notebook.filter')}>
         {(['all', 'pending', 'deleted', 'life', ...(hasHistory ? ['noebird'] : [])] as Filter[]).map((f) => (
           <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-            {LABEL[f]}
+            {t(`notebook.filter.${f}`)}
           </button>
         ))}
       </div>
@@ -97,15 +100,15 @@ export function Notebook() {
       {filter === 'noebird' && <NotOnEbird q={q} onOpen={setOpen} />}
       {!isList && (
         <div className="muted small">
-          {rows.length} entries · {speciesCount} species
+          {t('common.entries', { count: rows.length })} · {t('common.species', { count: speciesCount })}
         </div>
       )}
-      {!isList && byDay.length === 0 && <div className="empty card">No entries match.</div>}
+      {!isList && byDay.length === 0 && <div className="empty card">{t('notebook.noMatch')}</div>}
       {byDay.map(([day, list]) => (
         <section key={day} className="stack">
           <div className="section-title">
             <h3>{dayLabel(list[0].observedAt, list[0].utcOffsetMin)}</h3>
-            <button className="btn small" onClick={() => setSheetDay({ key: day, title: dayLabel(list[0].observedAt, list[0].utcOffsetMin) })}>Day sheet</button>
+            <button className="btn small" onClick={() => setSheetDay({ key: day, title: dayLabel(list[0].observedAt, list[0].utcOffsetMin) })}>{t('daySheet.title')}</button>
           </div>
           <div className="list">
             {list.map((s) => {
@@ -124,7 +127,7 @@ export function Notebook() {
                           names.alt(s.speciesCode),
                           s.countMode === 'present' ? 'X' : `${s.countMode === 'estimate' ? '~' : ''}${s.count}`,
                           s.place,
-                          o ? (o.locationName && o.locationName !== s.place ? o.locationName : 'in a checklist') : 'not in a checklist',
+                          o ? (o.locationName && o.locationName !== s.place ? o.locationName : t('notebook.inChecklist')) : t('notebook.notInChecklist'),
                           o?.ebirdChecklistId,
                           s.note
                         ]
@@ -135,7 +138,7 @@ export function Notebook() {
                   </button>
                   {s.deleted && (
                     <button className="btn small" style={{ marginRight: 10 }} onClick={() => restoreSighting(s.id)}>
-                      Restore
+                      {t('common.restore')}
                     </button>
                   )}
                 </div>

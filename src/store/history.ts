@@ -1,21 +1,22 @@
 // eBird history (from "Download My Data"): one import replaces the old one in a single transaction.
-import { lifeList, MAX_HISTORY_BYTES, parseHistory, sameSpecies } from '../core/history';
+import { lifeList, MAX_HISTORY_BYTES, parseHistory, sameSpecies, SPREADSHEET_DATES } from '../core/history';
 import { toggled } from '../core/tags';
 import type { ID, Taxon } from '../core/types';
 import { db } from '../db';
 import { getSettings } from './settings';
+import { t } from '../i18n';
 
 export type ImportResult = { ok: true } | { error: string };
 
 const taxaById = (taxa: Taxon[]) => new Map(taxa.map((t) => [t.code, t]));
 
 export async function importHistory(file: File): Promise<ImportResult> {
-  if (file.size > MAX_HISTORY_BYTES) return { error: 'This file is over 100 MB, so it is not an eBird history file.' };
+  if (file.size > MAX_HISTORY_BYTES) return { error: t('history.tooBig') };
   const tax = await db.taxonomy.get('current');
-  if (!tax) return { error: 'Download the species list first (Setup tab), so the names in the file can be matched.' };
+  if (!tax) return { error: t('history.needNames') };
 
   const parsed = parseHistory(await file.text(), tax.taxa);
-  if ('error' in parsed) return parsed;
+  if ('error' in parsed) return { error: parsed.error === SPREADSHEET_DATES ? t('history.spreadsheetDates') : t('history.notHistory', { detail: parsed.error }) };
 
   await getSettings();
   const species = lifeList(parsed.rows, [], taxaById(tax.taxa)).length;

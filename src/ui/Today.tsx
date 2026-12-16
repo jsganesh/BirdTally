@@ -3,9 +3,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { localDateKey, currentOffsetMin } from '../core/geotime';
 import { tagMarks } from '../core/tags';
 import { db } from '../db';
-import { addMedia, addSighting, deleteSighting, startOuting, stopOuting } from '../store';
+import { addMedia, addSighting, deleteSighting, startOuting, stopOuting, updateSighting } from '../store';
 import { AddBar } from './AddBar';
 import { DaySheet } from './DaySheet';
+import { Hint } from './Hint';
 import { useNames, useSettings, useTaxonomy } from './hooks';
 import { RegionNotice } from './RegionNotice';
 import { UnusualSheet } from './UnusualSheet';
@@ -15,10 +16,12 @@ import { SightingSheet } from './SightingSheet';
 import { TodayHeader } from './TodayHeader';
 import { capturePhoto, dayLabel, timeOf } from './util';
 import { useVoiceNote } from './useVoiceNote';
+import { useI18n } from '../i18n';
 
 export function Today({ go }: { go: (tab: string) => void }) {
   const settings = useSettings();
   const names = useNames();
+  const { t } = useI18n();
   const { info } = useTaxonomy();
   const [toast, setToast] = useState<ToastState>();
   const [open, setOpen] = useState<string>();
@@ -57,21 +60,22 @@ export function Today({ go }: { go: (tab: string) => void }) {
 
   useEffect(() => {
     if (!toast || toast.hold) return;
-    const t = setTimeout(() => setToast(undefined), 5000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setToast(undefined), toast.offerBirding ? 9000 : 5000);
+    return () => clearTimeout(timer);
   }, [toast]);
 
   const add = async (code: string) => {
     if (region.needsConfirm(code)) return setAsking(code);
+    const first = !activeOuting && todays.length === 0;
     const s = await addSighting({ speciesCode: code, unusualHere: region.unusual(code) || undefined });
     if (navigator.vibrate) navigator.vibrate(30);
-    setToast({ id: s.id, text: `${names.name(code)} saved · ${timeOf(s.observedAt, s.utcOffsetMin)}` });
+    setToast({ id: s.id, text: t('today.saved', { name: names.name(code), time: timeOf(s.observedAt, s.utcOffsetMin) }), offerBirding: first || undefined });
   };
 
   const voice = useVoiceNote(async (blob, seconds) => {
     const s = await addSighting({});
     await addMedia(s.id, blob, 'audio', seconds);
-    setToast({ id: s.id, text: `Voice note saved (${seconds}s) · identification pending` });
+    setToast({ id: s.id, text: t('today.voiceSaved', { seconds }) });
   });
 
   const photo = async () => {
@@ -79,34 +83,34 @@ export function Today({ go }: { go: (tab: string) => void }) {
     if (!f) return;
     const s = await addSighting({});
     await addMedia(s.id, f, 'photo');
-    setToast({ id: s.id, text: 'Photo saved · identification pending' });
+    setToast({ id: s.id, text: t('today.photoSaved') });
   };
 
   const unknown = async () => {
     const s = await addSighting({});
-    setToast({ id: s.id, text: 'Unknown bird saved · add a note' });
+    setToast({ id: s.id, text: t('today.unknownSaved') });
     setOpen(s.id);
   };
 
   const backupDue = (settings?.entriesSinceBackup ?? 0) >= 25;
 
   return (
-    <div className="screen has-addbar">
+    <div className="screen">
       {!info && (
         <button className="banner" onClick={() => go('setup')}>
-          ⚠ Species names not downloaded. Tap to open Setup.
+          ⚠ {t('today.noNames')}
         </button>
       )}
       {backupDue && (
         <button className="banner" onClick={() => go('setup')}>
-          💾 {settings?.entriesSinceBackup} entries not backed up. Tap to back up.
+          💾 {t('today.backupDue', { count: settings?.entriesSinceBackup ?? 0 })}
         </button>
       )}
 
       <TodayHeader place={settings?.place} newest={todays[0]} />
 
       {lastFix && (
-        <RegionNotice position={lastFix.position} what={`Your last GPS fix (${names.name(lastFix.speciesCode)}, ${timeOf(lastFix.observedAt, lastFix.utcOffsetMin)})`} onSetup={() => go('setup')} />
+        <RegionNotice position={lastFix.position} what={t('today.lastFix', { name: names.name(lastFix.speciesCode), time: timeOf(lastFix.observedAt, lastFix.utcOffsetMin) })} onSetup={() => go('setup')} />
       )}
 
       <div className={`card outing-banner ${activeOuting ? 'active' : ''}`}>
@@ -114,38 +118,40 @@ export function Today({ go }: { go: (tab: string) => void }) {
           <>
             <span className="rec-dot" aria-hidden />
             <div className="grow">
-              <div style={{ fontWeight: 800 }}>Birding mode on</div>
+              <div style={{ fontWeight: 800 }}>{t('today.birdingOn')}</div>
               <div className="muted small">
-                Since {timeOf(activeOuting.startedAt, activeOuting.utcOffsetMin)} · {live.filter((s) => s.outingId === activeOuting.id).length} entries
+                {t('today.since', { time: timeOf(activeOuting.startedAt, activeOuting.utcOffsetMin) })} · {t('common.entries', { count: live.filter((s) => s.outingId === activeOuting.id).length })}
               </div>
             </div>
             <button className="btn primary" onClick={() => stopOuting()}>
-              Turn off
+              {t('today.turnOff')}
             </button>
           </>
         ) : (
           <>
             <div className="grow">
-              <div style={{ fontWeight: 800 }}>Birding mode off</div>
-              <div className="muted small">Automatically records your start time and duration. You can also add birds and review the suggested checklist later.</div>
+              <div style={{ fontWeight: 800 }}>{t('today.birdingOff')}</div>
+              <Hint>{t('today.birdingOff.help')}</Hint>
             </div>
             <button className="btn primary" onClick={() => startOuting()}>
-              Turn on
+              {t('today.turnOn')}
             </button>
           </>
         )}
       </div>
 
+      <AddBar recent={recent} regional={tripList} onPick={add} />
+
       <div className="btn-row">
         <button className="btn" onClick={voice.toggle} aria-pressed={voice.recording} style={voice.recording ? { borderColor: 'var(--error)', color: 'var(--error)' } : undefined}>
           <span className="ico">{voice.recording ? '■' : '🎙'}</span>
-          {voice.recording ? `Stop ${voice.secs}s` : 'Voice note'}
+          {voice.recording ? t('today.stopVoice', { seconds: voice.secs }) : t('today.voice')}
         </button>
         <button className="btn" onClick={photo}>
-          <span className="ico">📷</span>Photo
+          <span className="ico">📷</span>{t('today.photo')}
         </button>
         <button className="btn" onClick={unknown}>
-          <span className="ico">?</span>Unknown bird
+          <span className="ico">?</span>{t('today.unknown')}
         </button>
       </div>
 
@@ -153,8 +159,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
       {chips.length > 0 && (
         <section className="stack">
           <div className="section-title">
-            <h2>Recent birds</h2>
-            <span className="muted small">Tap to add</span>
+            <h2>{t('today.recent')}</h2>
           </div>
           <div className="chips">
             {chips.map((c) => (
@@ -167,23 +172,22 @@ export function Today({ go }: { go: (tab: string) => void }) {
         </section>
       )}
 
+      {(todays.length > 0 || pendingCount > 0) && (
       <section className="stack">
         <div className="section-title">
-          <h2>Today</h2>
+          <h2>{t('tabs.today')}</h2>
           {pendingCount > 0 && (
             <button className="pill pending" onClick={() => go('notebook')}>
-              {pendingCount} to identify
+              {t('today.toIdentify', { count: pendingCount })}
             </button>
           )}
           {todays.length > 0 && (
             <button className="btn small" onClick={() => setSheet(true)}>
-              Day sheet
+              {t('daySheet.title')}
             </button>
           )}
         </div>
-        {todays.length === 0 ? (
-          <div className="empty card">No birds yet today. Type a name below.</div>
-        ) : (
+        {todays.length > 0 && (
           <div className="list">
             {todays.slice(0, 30).map((s) => (
               <button key={s.id} className={`item ${s.speciesCode ? '' : 'pending'}`} onClick={() => setOpen(s.id)}>
@@ -196,9 +200,9 @@ export function Today({ go }: { go: (tab: string) => void }) {
                   <span className="sub" style={{ display: 'block' }}>
                     {[
                       s.countMode === 'present' ? 'X' : `${s.countMode === 'estimate' ? '~' : ''}${s.count}`,
-                      s.detection === 'heard' ? 'heard' : '',
-                      s.mediaIds.length ? `${s.mediaIds.length} media` : '',
-                      s.positionStatus === 'ok' ? '' : s.positionStatus === 'pending' ? 'GPS…' : 'no GPS',
+                      s.detection === 'heard' ? t('today.heard') : '',
+                      s.mediaIds.length ? t('today.media', { count: s.mediaIds.length }) : '',
+                      s.positionStatus === 'ok' ? '' : s.positionStatus === 'pending' ? 'GPS…' : t('review.entryNoGps'),
                       s.note ?? ''
                     ]
                       .filter(Boolean)
@@ -210,23 +214,29 @@ export function Today({ go }: { go: (tab: string) => void }) {
           </div>
         )}
       </section>
-
-      <AddBar recent={recent} regional={tripList} onPick={add} />
+      )}
 
       {toast && (
         <SavedToast
           toast={toast}
           onUndo={async () => {
             await deleteSighting(toast.id);
-            setToast({ id: toast.id, text: 'Removed', removed: true });
+            setToast({ id: toast.id, text: t('today.removed'), removed: true });
             setTimeout(() => setToast(undefined), 1500);
           }}
           onDetails={() => {
             setOpen(toast.id);
             setToast(undefined);
           }}
+          onBirding={async () => {
+            const s = await db.sightings.get(toast.id);
+            setToast(undefined);
+            if (!s) return;
+            const o = await startOuting({ at: s.observedAt, position: s.position });
+            await updateSighting(s.id, { outingId: o.id });
+          }}
           onKeep={() => setToast({ ...toast })}
-          onHold={(hold) => setToast((t) => (t && t.id === toast.id ? { ...t, hold } : t))}
+          onHold={(hold) => setToast((cur) => (cur && cur.id === toast.id ? { ...cur, hold } : cur))}
         />
       )}
       {sheet && <DaySheet dayKey={todayKey} title={dayLabel(new Date().toISOString(), currentOffsetMin())} onClose={() => setSheet(false)} />}
@@ -239,7 +249,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
           onRecord={async () => {
             const s = await addSighting({ speciesCode: asking, unusualHere: true });
             setAsking(undefined);
-            setToast({ id: s.id, text: `${names.name(asking)} saved as unusual · add a note` });
+            setToast({ id: s.id, text: t('today.unusualSaved', { name: names.name(asking) }) });
             setOpen(s.id);
           }}
         />

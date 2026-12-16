@@ -13,7 +13,7 @@ An offline field notebook for bird photographers. You log birds in a few taps wi
 | One GPS fix per entry, with no continuous tracking; date, a typed place copied onto each entry (with a "Still at …?" check after 2 km), and GPS state shown at the top of Today |
 | Notebook marks on each entry (P, V, PV, A, ♂, ♀, juv, B, ★ lifer, ? check ID), sent to eBird as species-comment words except ★ and ?; a plain-text day sheet to copy or share | | iPhone app on TestFlight (next step) |
 | Voice notes, phone photos, "Unknown bird" entries waiting for an ID | App lock: none for now. Add a Face ID / fingerprint lock later only if users ask for it (no PIN) |
-| Importing eBird's "Download My Data" file (Setup): automatic ★ lifers, known birds first in search, a life list and a "Not on eBird" list in the Notebook | |
+| Importing eBird's "Download My Data" file (Setup): automatic ★ lifers, known birds first in search, a life list and a "Not on eBird" list in My Birds | |
 | Turning Birding mode on and off to record real effort, or having checklists suggested afterwards (split on a new date, a gap over 90 min, or a move over 2 km) | |
 | Checklist review: protocol, the completeness question, count overrides, split and merge, validation | |
 | eBird Record Format CSV export with a preview, ≤ 1 MB files, an export history and a duplicate-file warning | |

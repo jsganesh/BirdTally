@@ -1,0 +1,146 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BirdTally uses the camera only when you tap Photo to take a picture of a bird. Photos stay on this iPhone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BirdTally usa la cámara solo cuando tocas Foto para tomar una imagen de un ave. Las fotos se quedan en este iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BirdTally n’utilise l’appareil photo que lorsque vous touchez Photo pour prendre un oiseau en photo. Les photos restent sur cet iPhone."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BirdTally nutzt die Kamera nur, wenn du auf Foto tippst, um einen Vogel zu fotografieren. Die Fotos bleiben auf diesem iPhone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O BirdTally usa a câmera só quando você toca em Foto para tirar uma foto de uma ave. As fotos ficam neste iPhone."
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BirdTally saves where you saw each bird, so your eBird checklists have the right place. It never tracks you in the background. Your location stays on this iPhone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BirdTally guarda dónde viste cada ave, para que tus listas de eBird tengan el lugar correcto. Nunca te rastrea en segundo plano. Tu ubicación se queda en este iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BirdTally enregistre l’endroit où vous avez vu chaque oiseau, pour que vos listes eBird aient le bon lieu. Elle ne vous suit jamais en arrière-plan. Votre position reste sur cet iPhone."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BirdTally speichert, wo du jeden Vogel gesehen hast, damit deine eBird-Listen den richtigen Ort haben. Es verfolgt dich nie im Hintergrund. Dein Standort bleibt auf diesem iPhone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O BirdTally salva onde você viu cada ave, para que suas listas do eBird tenham o local certo. Ele nunca rastreia você em segundo plano. Sua localização fica neste iPhone."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BirdTally saves where you saw each bird, so your eBird checklists have the right place. Your location stays on this iPhone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BirdTally guarda dónde viste cada ave, para que tus listas de eBird tengan el lugar correcto. Tu ubicación se queda en este iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BirdTally enregistre l’endroit où vous avez vu chaque oiseau, pour que vos listes eBird aient le bon lieu. Votre position reste sur cet iPhone."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BirdTally speichert, wo du jeden Vogel gesehen hast, damit deine eBird-Listen den richtigen Ort haben. Dein Standort bleibt auf diesem iPhone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O BirdTally salva onde você viu cada ave, para que suas listas do eBird tenham o local certo. Sua localização fica neste iPhone."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BirdTally records a voice note about a bird only when you tap to record one. Recordings stay on this iPhone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BirdTally graba una nota de voz sobre un ave solo cuando tocas para grabarla. Las grabaciones se quedan en este iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BirdTally n’enregistre une note vocale sur un oiseau que lorsque vous touchez pour en enregistrer une. Les enregistrements restent sur cet iPhone."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BirdTally nimmt nur dann eine Sprachnotiz zu einem Vogel auf, wenn du zum Aufnehmen tippst. Die Aufnahmen bleiben auf diesem iPhone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O BirdTally grava uma nota de voz sobre uma ave só quando você toca para gravar. As gravações ficam neste iPhone."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

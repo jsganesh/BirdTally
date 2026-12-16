@@ -97,32 +97,32 @@ const SPECS: Record<keyof typeof LABEL, Spec> = { trips: TRIP, outings: OUTING, 
 
 function checkFields(rec: Record<string, unknown>, spec: Spec, where: string) {
   for (const [field, check] of Object.entries(spec))
-    if (!check(rec[field])) throw new Error(`File is damaged: ${where} has a missing or invalid "${field}".`);
+    if (!check(rec[field])) throw new Error(`This file looks damaged: ${where} has a missing or invalid "${field}".`);
 }
 
 function checkList(key: keyof typeof LABEL, list: unknown) {
-  if (!Array.isArray(list)) throw new Error(`File is damaged: "${key}" is missing.`);
+  if (!Array.isArray(list)) throw new Error(`This file looks damaged: "${key}" is missing.`);
   const seen = new Set<unknown>();
   list.forEach((rec, i) => {
     const where = `${LABEL[key]} ${i + 1}`;
-    if (!isObj(rec)) throw new Error(`File is damaged: ${where} is not a record.`);
+    if (!isObj(rec)) throw new Error(`This file looks damaged: ${where} is not a record.`);
     checkFields(rec, SPECS[key], where);
-    if (seen.has(rec.id)) throw new Error(`File is damaged: ${where} repeats id ${String(rec.id)}.`);
+    if (seen.has(rec.id)) throw new Error(`This file looks damaged: ${where} repeats id ${String(rec.id)}.`);
     seen.add(rec.id);
   });
 }
 
 /** Both versions of a clash must be valid records: "Use other" writes one back into storage. */
 function checkConflicts(list: unknown) {
-  if (!Array.isArray(list)) throw new Error('File is damaged: "conflicts" is missing.');
+  if (!Array.isArray(list)) throw new Error('This file looks damaged: "conflicts" is missing.');
   list.forEach((c, i) => {
     const where = `Conflict ${i + 1}`;
-    if (!isObj(c)) throw new Error(`File is damaged: ${where} is not a record.`);
+    if (!isObj(c)) throw new Error(`This file looks damaged: ${where} is not a record.`);
     checkFields(c, CONFLICT, where);
     const spec = SPECS[c.table as 'trips' | 'outings' | 'sightings'];
     for (const side of ['kept', 'other'] as const) {
       const rec = c[side] as Record<string, unknown>;
-      if (rec.id !== c.recordId) throw new Error(`File is damaged: ${where} ("${side}") is for a different record.`);
+      if (rec.id !== c.recordId) throw new Error(`This file looks damaged: ${where} ("${side}") is for a different record.`);
       checkFields(rec, spec, `${where} ("${side}")`);
     }
   });
@@ -130,16 +130,16 @@ function checkConflicts(list: unknown) {
 
 /** Accept a parsed file only if every record has the shape the app relies on. */
 export function validateFile(data: unknown): BirdTallyFile {
-  if (!isObj(data) || data.format !== BACKUP_FORMAT) throw new Error('This is not a BirdTally file.');
+  if (!isObj(data) || data.format !== BACKUP_FORMAT) throw new Error('This isn’t a BirdTally file.');
   const v = data.formatVersion;
-  if (typeof v !== 'number' || !Number.isInteger(v) || v < 1) throw new Error('File is damaged: unknown format version.');
-  if (v > BACKUP_FORMAT_VERSION) throw new Error('This file was made by a newer version of BirdTally. Update the app first.');
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 1) throw new Error('This file looks damaged: unknown format version.');
+  if (v > BACKUP_FORMAT_VERSION) throw new Error('This file comes from a newer version of BirdTally. Update the app, then try again.');
   for (const key of Object.keys(LABEL) as (keyof typeof LABEL)[]) checkList(key, data[key]);
   if (v >= 2 || data.conflicts !== undefined) checkConflicts(data.conflicts);
   const f = data as unknown as BirdTallyFile;
   const sightingIds = new Set(f.sightings.map((s) => s.id));
   f.media.forEach((m, i) => {
-    if (!sightingIds.has(m.sightingId)) throw new Error(`File is damaged: Media item ${i + 1} belongs to a sighting that is not in the file.`);
+    if (!sightingIds.has(m.sightingId)) throw new Error(`This file looks damaged: Media item ${i + 1} belongs to a sighting that is not in the file.`);
   });
   return f;
 }

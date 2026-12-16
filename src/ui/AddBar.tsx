@@ -6,6 +6,8 @@ import { useLife } from './useLife';
 import { useRegion } from './useRegion';
 import { useLargeText } from './textScale';
 import { foldedLabel, useSpeciesSearch } from './useSpeciesSearch';
+import { rich, useI18n } from '../i18n';
+import { TabLink } from './TabLink';
 
 /**
  * The always-visible "add a bird" field. Tap → type 2–3 letters → tap a result = saved.
@@ -14,6 +16,7 @@ import { foldedLabel, useSpeciesSearch } from './useSpeciesSearch';
 export function AddBar({ recent, regional, onPick }: { recent: string[]; regional?: string[]; onPick: (code: string) => void }) {
   const { info } = useTaxonomy();
   const settings = useSettings();
+  const { t } = useI18n();
   const region = useRegion();
   const { codes: life } = useLife();
   const [q, setQ] = useState('');
@@ -37,16 +40,16 @@ export function AddBar({ recent, regional, onPick }: { recent: string[]; regiona
     <div className="addbar">
       <div className="addbar-inner">
         {q.trim() && (
-          <div className="results" role="listbox" aria-label="Matching species">
+          <div className="results" role="listbox" aria-label={t('add.results')}>
             {hits.length === 0 && (
               <div className="result">
-                <span className="name">{info ? 'No match' : 'Download species names in Setup first.'}</span>
-                {info && <span className="meta">Try another spelling or a 4-letter code.</span>}
+                <span className="name">{info ? t('add.noMatch') : rich(t, 'add.needNames', { setup: <TabLink tab="setup">{t('tabs.setup')}</TabLink> })}</span>
+                {info && <span className="meta">{t('add.tryAgain')}</span>}
               </div>
             )}
             {unsure && (
               <div className="result">
-                <span className="meta">Several matches. Select the one that resembles what you saw.</span>
+                <span className="meta">{t('add.several')}</span>
               </div>
             )}
             {hits.map((h, i) => {
@@ -61,14 +64,14 @@ export function AddBar({ recent, regional, onPick }: { recent: string[]; regiona
                 >
                   <span className="name">{h.taxon.en}</span>
                   <span className="meta">
-                    {[region.unusual(h.taxon.code) ? 'unusual here' : '', alt, h.taxon.sci, h.taxon.category !== 'species' ? h.taxon.category : ''].filter(Boolean).join(' · ')}
+                    {[region.unusual(h.taxon.code) ? t('sighting.unusualHere') : '', alt, h.taxon.sci, h.taxon.category !== 'species' ? h.taxon.category : ''].filter(Boolean).join(' · ')}
                   </span>
                 </button>
               );
             })}
             {hidden > 0 && (
               <button className="result" onClick={showFolded}>
-                <span className="meta">{foldedLabel(hidden)}</span>
+                <span className="meta">{foldedLabel(hidden, t)}</span>
               </button>
             )}
           </div>
@@ -82,8 +85,8 @@ export function AddBar({ recent, regional, onPick }: { recent: string[]; regiona
           autoCorrect="off"
           autoCapitalize="none"
           spellCheck={false}
-          aria-label="Add a bird: type a name or code"
-          placeholder={large ? 'Add bird' : 'Add bird: name or code'}
+          aria-label={t('add.label')}
+          placeholder={large ? t('add.placeholderShort') : t('add.placeholder')}
           value={q}
           onChange={(e) => {
             setQ(e.target.value);

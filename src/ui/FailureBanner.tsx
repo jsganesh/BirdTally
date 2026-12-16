@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { t } from '../i18n';
 
 /** Text for an error nobody caught, or undefined when it needs no message (a cancelled share sheet). */
 export function describeFailure(reason: unknown): string | undefined {
@@ -6,8 +7,8 @@ export function describeFailure(reason: unknown): string | undefined {
   const name = e?.inner?.name ?? e?.name; // Dexie wraps the browser's error in `inner`
   if (name === 'AbortError') return undefined;
   if (name === 'QuotaExceededError')
-    return 'This device is out of storage space, so your last change was NOT saved. Save a backup file (Setup), then free up space on the device.';
-  return `Something went wrong and your last change may not have been saved: ${e?.message ?? String(reason)}. Check it before you carry on.`;
+    return t('failure.quota');
+  return t('failure.other', { error: e?.message ?? String(reason) });
 }
 
 /**
@@ -34,7 +35,7 @@ export function FailureBanner() {
   return (
     <div className="banner" role="alert" style={{ margin: '10px 16px 0', borderColor: 'var(--error)' }}>
       <span className="grow">{message}</span>
-      <button className="btn small" onClick={() => setMessage(undefined)}>Dismiss</button>
+      <button className="btn small" onClick={() => setMessage(undefined)}>{t('common.dismiss')}</button>
     </div>
   );
 }
