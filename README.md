@@ -13,7 +13,7 @@ An offline field notebook for bird photographers. You log birds in a few taps wi
 | One GPS fix per entry, with no continuous tracking; date, a typed place copied onto each entry (with a "Still at …?" check after 2 km), and GPS state shown at the top of Today |
 | Notebook marks on each entry (P, V, PV, A, ♂, ♀, juv, B, ★ lifer, ? check ID), sent to eBird as species-comment words except ★ and ?; a plain-text day sheet to copy or share | | iPhone app on TestFlight (next step) |
 | Voice notes, phone photos, "Unknown bird" entries waiting for an ID | App lock: none for now. Add a Face ID / fingerprint lock later only if users ask for it (no PIN) |
-| Importing eBird's "Download My Data" file (Setup): automatic ★ lifers, known birds first in search, a life list and a "Not on eBird" list in My Birds | |
+| Importing eBird's "Download My Data" file (Settings): automatic ★ lifers, known birds first in search, a life list and a "Not on eBird" list in My Birds | |
 | Turning Birding mode on and off to record real effort, or having checklists suggested afterwards (split on a new date, a gap over 90 min, or a move over 2 km) | |
 | Checklist review: protocol, the completeness question, count overrides, split and merge, validation | |
 | eBird Record Format CSV export with a preview, ≤ 1 MB files, an export history and a duplicate-file warning | |
@@ -21,7 +21,7 @@ An offline field notebook for bird photographers. You log birds in a few taps wi
 | Deleted entries stay restorable until you choose to clear them (all, or over 30 days old) for good: details and media are removed, a blank "deleted" mark is kept so merges and old backups cannot bring them back | |
 | Searchable notebook/archive; backup and trip files merged across devices, with conflicts kept for review | |
 | iPhone app (Capacitor), built with Xcode: keeps an automatic copy of the notebook, saves through the share sheet and opens backup and trip files ([docs/IOS.md](docs/IOS.md)) | |
-| Dark, light ("bright sun") and automatic themes; km or miles; short hint lines under buttons that need explaining, with a Setup switch to turn them off | |
+| Dark, light ("bright sun") and automatic themes; km or miles; short hint lines under buttons that need explaining, with a Settings switch to turn them off | |
 | Optional unusual-bird warning: with your own eBird API key and a trip region code (NZ or NZ-AUK, chosen from eBird's country and area lists or typed), a bird never reported in the region asks "Record anyway?", is flagged, and reminds you at review to add a description or photo. Works offline once the lists are downloaded | GPS cross-check: a notice on Today and in checklist review when a GPS fix is outside every region of the trip, using each region's bounding box downloaded with its list, so it works offline ([design](docs/superpowers/specs/2026-11-24-gps-cross-check-design.md)) | Exact region borders: a bounding box is a rectangle, so it catches the wrong country or a distant region, not a neighbouring one |
 
 ## Running it
@@ -86,7 +86,7 @@ src/db.ts      IndexedDB schema (Dexie)
 src/store/     every user action is one atomic local write (settings, sightings, outings, backup, eBird API)
 src/native/    code used only by the iPhone app
 ios/           Xcode project for the iPhone app (Capacitor)
-src/ui/        React screens: Today, Notebook, Checklists, Setup
+src/ui/        React screens: Today, Notebook, Checklists, Trip, Settings
 tests/         unit tests + an end-to-end test through the real storage layer
 docs/          feasibility report, requirements, user guide
 ```

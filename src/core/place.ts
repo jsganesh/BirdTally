@@ -17,3 +17,15 @@ export function stillThere(place: CurrentPlace | undefined, newest: Sighting | u
   const km = haversineKm(place.position, newest.position);
   return km > SPLIT_DISTANCE_KM ? { km: Math.round(km * 10) / 10 } : undefined;
 }
+
+/**
+ * True when a typed place should open the Trip page: no trip is active, and neither a trip nor an earlier entry
+ * already uses this name. Later edits to a known place stay on Today.
+ */
+export function isNewPlace(name: string, activeTripId: string | undefined, tripNames: string[], knownPlaces: Iterable<string>): boolean {
+  const clean = cleanPlace(name)?.toLowerCase();
+  if (!clean || activeTripId) return false;
+  if (tripNames.some((n) => n.trim().toLowerCase() === clean)) return false;
+  for (const p of knownPlaces) if (p.trim().toLowerCase() === clean) return false;
+  return true;
+}

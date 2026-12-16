@@ -14,15 +14,15 @@ import { useRegion } from './useRegion';
 import { SavedToast, type ToastState } from './SavedToast';
 import { SightingSheet } from './SightingSheet';
 import { TodayHeader } from './TodayHeader';
+import { TripLine } from './TripLine';
 import { capturePhoto, dayLabel, timeOf } from './util';
 import { useVoiceNote } from './useVoiceNote';
 import { useI18n } from '../i18n';
 
-export function Today({ go }: { go: (tab: string) => void }) {
+export function Today({ go }: { go: (tab: string, place?: string) => void }) {
   const settings = useSettings();
   const names = useNames();
   const { t } = useI18n();
-  const { info } = useTaxonomy();
   const [toast, setToast] = useState<ToastState>();
   const [open, setOpen] = useState<string>();
   const [asking, setAsking] = useState<string>();
@@ -96,21 +96,17 @@ export function Today({ go }: { go: (tab: string) => void }) {
 
   return (
     <div className="screen">
-      {!info && (
-        <button className="banner" onClick={() => go('setup')}>
-          ⚠ {t('today.noNames')}
-        </button>
-      )}
+      <TripLine go={go} />
       {backupDue && (
         <button className="banner" onClick={() => go('setup')}>
           💾 {t('today.backupDue', { count: settings?.entriesSinceBackup ?? 0 })}
         </button>
       )}
 
-      <TodayHeader place={settings?.place} newest={todays[0]} />
+      <TodayHeader place={settings?.place} newest={todays[0]} onNewPlace={(place) => go('trip', place)} />
 
       {lastFix && (
-        <RegionNotice position={lastFix.position} what={t('today.lastFix', { name: names.name(lastFix.speciesCode), time: timeOf(lastFix.observedAt, lastFix.utcOffsetMin) })} onSetup={() => go('setup')} />
+        <RegionNotice position={lastFix.position} what={t('today.lastFix', { name: names.name(lastFix.speciesCode), time: timeOf(lastFix.observedAt, lastFix.utcOffsetMin) })} onSetup={() => go('trip')} />
       )}
 
       <div className={`card outing-banner ${activeOuting ? 'active' : ''}`}>

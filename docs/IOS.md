@@ -56,10 +56,10 @@ iOS can clear a web view's storage (IndexedDB) when the phone runs short of spac
 These work in Safari or the simulator but need a check on the phone:
 
 - Downloading species names and the regional list (requests to `api.ebird.org` from the app).
-- **Share sheet:** Setup › Save backup file, and an eBird CSV from Checklists. Try Save to Files and AirDrop; cancelling should do nothing.
-- **Import:** Setup › Import / merge a file, and History › import `MyEBirdData.csv` (document picker).
+- **Share sheet:** Settings › Save backup file, and an eBird CSV from Checklists. Try Save to Files and AirDrop; cancelling should do nothing.
+- **Import:** Settings › Import / merge a file, and History › import `MyEBirdData.csv` (document picker).
 - **Open in BirdTally:** AirDrop a backup or trip file to the phone, or tap one in Files, and choose BirdTally. A note should say what was merged.
-- **Automatic copy:** add a bird, wait 20 seconds or leave the app, then look in Files › On My iPhone › BirdTally › Automatic copy. Setup should show the time it was saved.
+- **Automatic copy:** add a bird, wait 20 seconds or leave the app, then look in Files › On My iPhone › BirdTally › Automatic copy. Trip should show the time it was saved.
 - **Restore:** in the simulator, add a few birds, leave the app, then delete the web view's data (Device › Erase is too much; instead delete `Library/WebKit` in the app's data container, found with `xcrun simctl get_app_container booted com.clicksbyg.birdtally data`). Relaunch: the restore banner should appear and **Restore it** should bring the birds back.
 - The location prompt on the first bird, the camera prompt on the first photo, and recording a voice note.
 - **Larger Text:** in Settings › Accessibility › Display & Text Size › Larger Text, turn on Larger Accessibility Sizes and drag to the largest size, then switch back to BirdTally. Text should grow without a restart; the Voice note, Photo and Unknown bird buttons should stack in one column; nothing should be cut off on Today, Notebook, Checklists, Setup or a bird's sheet. Then set it back to the default and check nothing changed from before. The app reads the size from the `-apple-system-body` font (`src/ui/textScale.ts`).

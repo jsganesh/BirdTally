@@ -43,7 +43,7 @@ export function AddBar({ recent, regional, onPick }: { recent: string[]; regiona
           <div className="results" role="listbox" aria-label={t('add.results')}>
             {hits.length === 0 && (
               <div className="result">
-                <span className="name">{info ? t('add.noMatch') : rich(t, 'add.needNames', { setup: <TabLink tab="setup">{t('tabs.setup')}</TabLink> })}</span>
+                <span className="name">{info ? t('add.noMatch') : rich(t, 'add.needNames', { setup: <TabLink tab="trip">{t('tabs.trip')}</TabLink> })}</span>
                 {info && <span className="meta">{t('add.tryAgain')}</span>}
               </div>
             )}
