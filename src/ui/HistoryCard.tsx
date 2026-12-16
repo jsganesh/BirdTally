@@ -26,9 +26,9 @@ export function HistoryCard() {
   return (
     <section className="card stack">
       <h2>{t('history.title')}</h2>
-      <p className="muted small" style={{ margin: 0 }}>
+      <Hint>
         {t('history.intro')}
-      </p>
+      </Hint>
       <Hint>{rich(t, 'history.hint', { myBirds: <TabLink tab="notebook">{t('tabs.notebook')}</TabLink> })}</Hint>
       <div className="row wrap">
         <button className="btn primary" disabled={busy} onClick={pick}>{busy ? t('history.reading') : t('history.import')}</button>

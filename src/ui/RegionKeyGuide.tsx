@@ -1,3 +1,4 @@
+import { Hint } from './Hint';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
 import { missingRegions, regionsToFetch } from '../core/region';
@@ -72,9 +73,7 @@ export function RegionKeyGuide({ trips }: { trips: Trip[] }) {
         </div>
       ) : (
         <>
-          <p className="muted small" style={{ margin: 0 }}>
-            {t('key.intro')}
-          </p>
+          <Hint>{t('key.intro')}</Hint>
           {steps(t)}
           <DraftField className="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" placeholder={t('key.field')} aria-label={t('key.field')} stored={key ?? ''} onSave={(v) => updateSettings({ ebirdApiKey: cleanApiKey(v) || undefined })} />
           {key && <button className="btn small" onClick={() => setChanging(false)}>{t('common.done')}</button>}
