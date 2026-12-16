@@ -156,7 +156,7 @@ export const en = {
   'notOnEbird.hint': "Not on eBird yet. A bird leaves this list once its checklist has an eBird number, or your history shows it.",
   'notOnEbird.empty': "All your birds are on eBird.",
   'common.ok': "OK",
-  'copy.restored': {"one": "Restored {count} record from the automatic copy. Download species names again on the Trip page before you go offline.", "other": "Restored {count} records from the automatic copy. Download species names again in Setup before you go offline."},
+  'copy.restored': {"one": "Restored {count} record from the automatic copy. Download species names again on the Trip page before you go offline.", "other": "Restored {count} records from the automatic copy. Download species names again on the Trip page before you go offline."},
   'copy.setAside': "The old copy is kept in Files › On My iPhone › BirdTally › Automatic copy as {name}.",
   'copy.failed': "Could not do that: {error}",
   'copy.offer': {"one": "Your notebook is empty, but BirdTally has an automatic copy from {when} with {count} entry. iOS may have cleared the app’s storage to free up space.", "other": "Your notebook is empty, but BirdTally has an automatic copy from {when} with {count} entries. iOS may have cleared the app’s storage to free up space."},

@@ -91,7 +91,7 @@ With a history: a new species gets ★ by itself, birds on your life list rank f
 
 ### In the iPhone app
 
-- The app keeps an **automatic copy** of your notebook, in the same format as a backup file, in **Files › On My iPhone › BirdTally › Automatic copy**. It is updated 20 seconds after your last change and whenever you leave the app, and the one before it is kept too. **Setup** shows when it was last saved.
+- The app keeps an **automatic copy** of your notebook, in the same format as a backup file, in **Files › On My iPhone › BirdTally › Automatic copy**. It is updated 20 seconds after your last change and whenever you leave the app, and the one before it is kept too. **Settings** shows when it was last saved.
 - If iOS ever clears the app's storage to free space, BirdTally opens with an empty notebook and offers the automatic copy back: **Restore it**, or **Start empty, keep the copy** (the copy is kept under a new name). Download species names again in Setup afterwards.
 - The automatic copy is part of your iPhone's own backup (iCloud or computer), but it is lost if you delete the app or lose the phone, so still save backup files somewhere else. Like backup files, it leaves out your eBird history and your eBird key.
 - To merge a backup or trip file from AirDrop, Files or Mail, open it and choose BirdTally (in the share menu if it does not open directly). A note at the top of the screen says what was merged.
