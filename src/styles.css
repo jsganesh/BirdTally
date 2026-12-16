@@ -210,7 +210,7 @@ a { color: var(--accent); }
 .btn.small { min-height: max(44px, 2.2em); padding: 4px 12px; font-size: var(--fs-secondary); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.btn-row .btn { flex-direction: column; gap: 2px; min-height: 76px; font-size: var(--fs-secondary); }
+.btn-row .btn { flex-direction: column; gap: 2px; min-height: 76px; padding-inline: 4px; overflow-wrap: normal; font-size: var(--fs-secondary); }
 .btn-row .ico { font-size: 1.5rem; }
 
 /* Outing banner */
