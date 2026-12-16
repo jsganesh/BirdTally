@@ -39,6 +39,15 @@ export async function updateSettings(changes: Partial<SettingsRow>) {
   await db.settings.update('main', changes);
 }
 
+/** Count today as a day of use, once per local date. Returns the new count. */
+export async function recordAppUse(day: string): Promise<number> {
+  const st = await getSettings();
+  if (st.lastActiveDay === day) return st.activeDays ?? 0;
+  const activeDays = (st.activeDays ?? 0) + 1;
+  await db.settings.update('main', { activeDays, lastActiveDay: day });
+  return activeDays;
+}
+
 /** Set the place typed on Today. A new name forgets the old one's position; empty clears it. */
 export async function setPlace(name: string) {
   const st = await getSettings();

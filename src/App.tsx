@@ -7,7 +7,9 @@ import { I18nProvider, useI18n } from './i18n';
 import type { MessageKey } from './i18n/en';
 import { Checklists } from './ui/Checklists';
 import { HintsContext } from './ui/Hint';
-import { hintsOn } from './core/hints';
+import { hintsOn, shouldOfferHintsOff } from './core/hints';
+import { recordAppUse, updateSettings } from './store/settings';
+import { HintsOffPage } from './ui/HintsOffPage';
 import { spellingOf } from './core/spelling';
 import { FailureBanner } from './ui/FailureBanner';
 import { TaxonomyProvider, useOnline, useSettings } from './ui/hooks';
@@ -39,6 +41,8 @@ function Shell() {
   const { t } = useI18n();
   const online = useOnline();
   const [tab, setTab] = useState<Tab>(() => (location.hash.slice(1) as Tab) || 'today');
+  const [offer, setOffer] = useState<boolean | null>(null);
+  const [flash, setFlash] = useState(false);
   const pending = useLiveQuery(() => db.sightings.filter((s) => !s.deleted && !s.speciesCode).count(), []) ?? 0;
   const toReview = useLiveQuery(() => db.outings.filter((o) => !o.deleted && (o.submission === 'draft' || o.submission === 'needs_correction')).count(), []) ?? 0;
   const {
@@ -56,7 +60,42 @@ function Shell() {
     else root.setAttribute('data-theme', settings.theme);
   }, [settings?.theme]);
 
+  const loaded = !!settings;
+  useEffect(() => {
+    if (!loaded || offer !== null) return;
+    void (async () => {
+      const now = new Date();
+      const day = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      const activeDays = await recordAppUse(day);
+      const birds = await db.sightings.filter((s) => !s.deleted).count();
+      const st = await db.settings.get('main');
+      setOffer(!!st && shouldOfferHintsOff({ ...st, activeDays }, birds));
+    })();
+  }, [loaded, offer]);
+  useEffect(() => {
+    if (!flash || tab !== 'setup') return;
+    let tries = 0;
+    let timer = 0;
+    const look = () => {
+      const el = document.getElementById('pref-hints');
+      if (!el) {
+        if (++tries < 20) timer = window.setTimeout(look, 50);
+        return;
+      }
+      el.scrollIntoView({ block: 'center' });
+      el.classList.add('flash');
+      timer = window.setTimeout(() => el.classList.remove('flash'), 2500);
+      setFlash(false);
+    };
+    look();
+    return () => window.clearTimeout(timer);
+  }, [flash, tab]);
+
   if (!settings) return null;
+  const closeOffer = async (changes: { showHints?: boolean }) => {
+    setOffer(false);
+    await updateSettings({ ...changes, hintsPageSeen: true });
+  };
 
   return (
     <TaxonomyProvider locales={settings.displayLocales}>
@@ -85,10 +124,21 @@ function Shell() {
           )}
           <GoContext.Provider value={(next) => setTab(next as Tab)}>
           <main>
-            {tab === 'today' && <Today go={(t) => setTab(t as Tab)} />}
-            {tab === 'notebook' && <Notebook />}
-            {tab === 'checklists' && <Checklists />}
-            {tab === 'setup' && <Setup />}
+            {offer && (
+              <HintsOffPage
+                onTurnOff={() => void closeOffer({ showHints: false })}
+                onSetup={() => {
+                  void closeOffer({});
+                  setTab('setup');
+                  setFlash(true);
+                }}
+                onKeep={() => void closeOffer({})}
+              />
+            )}
+            {!offer && tab === 'today' && <Today go={(t) => setTab(t as Tab)} />}
+            {!offer && tab === 'notebook' && <Notebook />}
+            {!offer && tab === 'checklists' && <Checklists />}
+            {!offer && tab === 'setup' && <Setup />}
           </main>
           </GoContext.Provider>
           <nav className="tabs" aria-label={t('app.mainNav')}>

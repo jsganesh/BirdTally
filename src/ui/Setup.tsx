@@ -263,7 +263,7 @@ export function Setup() {
             <button aria-pressed={spelling === 'uk'} onClick={() => updateSettings({ spelling: 'uk' })}>UK (colour)</button>
           </div>
         </div>}
-        <label className="check">
+        <label className="check" id="pref-hints">
           <input type="checkbox" checked={hintsOn(settings)} onChange={(e) => updateSettings({ showHints: e.target.checked })} />
           {t('setup.prefs.hints')}
         </label>

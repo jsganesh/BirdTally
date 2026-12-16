@@ -396,3 +396,5 @@ html[data-text='large'] .row.wrap > * { flex: 1 1 100%; }
 html[data-text='large'] .item > .grow { flex-basis: 100%; }
 html[data-text='large'] .sheet-head { flex-wrap: wrap; }
 html[data-text='large'] .sheet-head > :first-child { flex: 1 1 100%; }
+
+.flash { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: var(--radius); transition: outline-color .3s; }

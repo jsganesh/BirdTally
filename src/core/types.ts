@@ -193,6 +193,11 @@ export interface Settings {
   defaultObservers: number;
   /** Short hint lines under unclear buttons. Absent counts as on. */
   showHints?: boolean;
+  /** Days the app was opened, counted once per local date. Used to offer the hints-off page. */
+  activeDays?: number;
+  lastActiveDay?: string;
+  /** The one-time hints-off page was shown and answered. */
+  hintsPageSeen?: boolean;
   /** US or UK spelling of the app's own words. Unset: follows the device language. */
   spelling?: 'us' | 'uk';
   ebirdApiKey?: string;
