@@ -39,7 +39,7 @@ Run `npm run ios:sync` again, then Run in Xcode. Xcode does not rebuild the web 
 - Location comes from Capacitor's geolocation plugin (`@capacitor/geolocation`), not the web view's `navigator.geolocation`, which gave no fix in the app. It takes one fix per entry, as on the web.
 - `Info.plist` explains the three permissions the app can ask for: location (where each bird was seen), microphone (voice notes) and camera (record photos, through the photo button's file input). iOS stops an app that asks without them. The plugin also needs `NSLocationAlwaysAndWhenInUseUsageDescription`, although the app never asks for background location. Choosing an existing photo uses iOS's photo picker, which needs no permission.
 - `ITSAppUsesNonExemptEncryption` is false: the app uses only Apple's standard HTTPS.
-- The app icon is `ios/App/App/AppIcon.icon`, an Icon Composer document (Xcode › Open Developer Tool › Icon Composer) made from `docs/icon/layers/`. It holds the default, dark, clear and tinted looks. Xcode allows at most four groups. Xcode also makes the flat icon for iOS 17 and 18 from it, so `AppIcon.appiconset` is only a spare.
+- The app icon is `ios/App/App/AppIcon.icon`, an Icon Composer document (Xcode › Open Developer Tool › Icon Composer) made from `docs/icon/layers/`: `dawn/` is the default look, `dusk/` the dark one. The clear and tinted looks hide the sky, so the glass shows, and use pale birds and fence. Xcode allows at most four groups. Xcode also makes the flat icon for iOS 17 and 18 from it, so `AppIcon.appiconset` is only a spare.
 - The launch screen is made from `public/icon.svg` on the app's dark green.
 
 ## Keeping data safe
