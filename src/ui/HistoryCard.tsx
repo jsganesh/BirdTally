@@ -3,7 +3,8 @@ import { importHistory, removeHistory } from '../store';
 import { Hint } from './Hint';
 import { useSettings } from './hooks';
 import { pickFile } from './util';
-import { useI18n } from '../i18n';
+import { rich, useI18n } from '../i18n';
+import { TabLink } from './TabLink';
 
 /** Setup: bring in eBird's "Download My Data" file, so lifers and your known birds are recognised. */
 export function HistoryCard() {
@@ -28,7 +29,7 @@ export function HistoryCard() {
       <p className="muted small" style={{ margin: 0 }}>
         {t('history.intro')}
       </p>
-      <Hint>{t('history.hint')}</Hint>
+      <Hint>{rich(t, 'history.hint', { myBirds: <TabLink tab="notebook">{t('tabs.notebook')}</TabLink> })}</Hint>
       <div className="row wrap">
         <button className="btn primary" disabled={busy} onClick={pick}>{busy ? t('history.reading') : t('history.import')}</button>
         {status && <button className="btn" onClick={() => removeHistory()}>{t('common.remove')}</button>}

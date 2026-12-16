@@ -4,7 +4,8 @@ import { deleteOuting } from '../store';
 import { Dialog } from './Dialog';
 import { useNames } from './hooks';
 import { dayLabel, timeOf } from './util';
-import { useI18n } from '../i18n';
+import { rich, useI18n } from '../i18n';
+import { TabLink } from './TabLink';
 
 /** Asks what happens to a checklist's birds before deleting it. Birds are kept unless ticked. */
 export function DeleteChecklist({ outing: o, birds, active, onClose, onDeleted }: { outing: Outing; birds: Sighting[]; active: boolean; onClose: () => void; onDeleted: () => void }) {
@@ -36,14 +37,14 @@ export function DeleteChecklist({ outing: o, birds, active, onClose, onDeleted }
             <input type="radio" name="birds" checked={!alsoBirds} onChange={() => setAlsoBirds(false)} />
             <span>
               {t('deleteChecklist.keepBirds')}
-              <span className="sub muted small" style={{ display: 'block', fontWeight: 400 }}>{t('deleteChecklist.keepBirds.help')}</span>
+              <span className="sub muted small" style={{ display: 'block', fontWeight: 400 }}>{rich(t, 'deleteChecklist.keepBirds.help', { myBirds: <TabLink tab="notebook" onGo={onClose}>{t('tabs.notebook')}</TabLink> })}</span>
             </span>
           </label>
           <label className="check" style={{ alignItems: 'flex-start' }}>
             <input type="radio" name="birds" checked={alsoBirds} onChange={() => setAlsoBirds(true)} />
             <span>
               {t('deleteChecklist.alsoBirds')}
-              <span className="sub muted small" style={{ display: 'block', fontWeight: 400 }}>{t('deleteChecklist.alsoBirds.help')}</span>
+              <span className="sub muted small" style={{ display: 'block', fontWeight: 400 }}>{rich(t, 'deleteChecklist.alsoBirds.help', { myBirds: <TabLink tab="notebook" onGo={onClose}>{t('tabs.notebook')}</TabLink> })}</span>
             </span>
           </label>
           {alsoBirds && (

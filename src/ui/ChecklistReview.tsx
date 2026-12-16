@@ -12,7 +12,8 @@ import { useNames, useSettings, useTaxonomy } from './hooks';
 import { RegionNotice } from './RegionNotice';
 import { SightingSheet } from './SightingSheet';
 import { dayLabel, parseChecklistId, timeOf } from './util';
-import { useI18n, type MessageKey } from '../i18n';
+import { rich, useI18n, type MessageKey } from '../i18n';
+import { TabLink } from './TabLink';
 
 const STATE: Record<SubmissionState, MessageKey> = {
   draft: 'state.draft',
@@ -180,7 +181,7 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
           <div className="muted small">{t('review.countHelp')}</div>
 
           <h2>{t('review.entries', { count: mine.length })}</h2>
-          <Hint>{t('review.entries.hint')}</Hint>
+          <Hint>{rich(t, mine.length > 1 ? 'review.entries.hint' : 'review.entries.hint.remove', { myBirds: <TabLink tab="notebook">{t('tabs.notebook')}</TabLink> })}</Hint>
           <div className="list">
             {mine.map((s, i) => (
               <div key={s.id} className="row" style={{ borderBottom: '1px solid var(--line)' }}>
