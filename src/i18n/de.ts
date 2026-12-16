@@ -477,6 +477,7 @@ export const messages: Catalog<MessageKey> = {
   'today.place.placeholder': 'Wo bist du? z. B. Kumarakom, Seeweg',
   'today.stillThere': 'Noch in {place}? Dein letzter Eintrag ist {km} km entfernt.',
   'today.changePlace': 'Ort ändern',
+  'today.header.hint': 'Datum, Uhrzeit und Standort (GPS) werden automatisch gespeichert. Einen eingetippten Ort kannst du ändern.',
   'sighting.gpsPending': 'Dein Standort wird gesucht…',
   'sighting.gpsNoFix': 'Dein Standort konnte nicht gefunden werden.'
 };

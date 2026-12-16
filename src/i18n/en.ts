@@ -459,6 +459,7 @@ export const en = {
   'today.place.placeholder': "Where are you? e.g. Kumarakom, lake trail",
   'today.stillThere': "Still at {place}? Your last entry is {km} km away.",
   'today.changePlace': "Change place",
+  'today.header.hint': "Date, time and location (GPS) are saved automatically. You can edit a typed location.",
   'sighting.gpsPending': "Finding your location…",
   'sighting.gpsNoFix': "Unable to find your location."
 } satisfies Record<string, Message>;

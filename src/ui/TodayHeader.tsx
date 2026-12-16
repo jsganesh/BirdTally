@@ -4,6 +4,7 @@ import { stillThere } from '../core/place';
 import type { CurrentPlace, Sighting } from '../core/types';
 import { confirmPlace, setPlace } from '../store';
 import { DraftField } from './DraftField';
+import { Hint } from './Hint';
 import { dayLabel } from './util';
 import { useI18n } from '../i18n';
 
@@ -34,6 +35,7 @@ export function TodayHeader({ place, newest }: { place?: CurrentPlace; newest?: 
           <button className="btn small" onClick={() => confirmPlace(newest.position!)}>{t('common.yes')}</button>
         </div>
       )}
+      <Hint>{t('today.header.hint')}</Hint>
     </div>
   );
 }
