@@ -13,6 +13,7 @@ import { FailureBanner } from './ui/FailureBanner';
 import { TaxonomyProvider, useOnline, useSettings } from './ui/hooks';
 import { CopyOfferBanner, IncomingFileBanner } from './ui/NativeBanners';
 import { Notebook } from './ui/Notebook';
+import { GoContext } from './ui/TabLink';
 import { Setup } from './ui/Setup';
 import { Today } from './ui/Today';
 
@@ -82,12 +83,14 @@ function Shell() {
               <button className="btn small" onClick={() => updateServiceWorker(true)}>{t('app.update')}</button>
             </div>
           )}
+          <GoContext.Provider value={(next) => setTab(next as Tab)}>
           <main>
             {tab === 'today' && <Today go={(t) => setTab(t as Tab)} />}
             {tab === 'notebook' && <Notebook />}
             {tab === 'checklists' && <Checklists />}
             {tab === 'setup' && <Setup />}
           </main>
+          </GoContext.Provider>
           <nav className="tabs" aria-label={t('app.mainNav')}>
             {TABS.map((item) => {
               const n = item.id === 'notebook' ? pending : item.id === 'checklists' ? toReview : 0;
