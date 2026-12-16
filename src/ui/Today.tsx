@@ -93,7 +93,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
   const backupDue = (settings?.entriesSinceBackup ?? 0) >= 25;
 
   return (
-    <div className="screen has-addbar">
+    <div className="screen">
       {!info && (
         <button className="banner" onClick={() => go('setup')}>
           ⚠ {t('today.noNames')}
@@ -138,6 +138,8 @@ export function Today({ go }: { go: (tab: string) => void }) {
         )}
       </div>
 
+      <AddBar recent={recent} regional={tripList} onPick={add} />
+
       <div className="btn-row">
         <button className="btn" onClick={voice.toggle} aria-pressed={voice.recording} style={voice.recording ? { borderColor: 'var(--error)', color: 'var(--error)' } : undefined}>
           <span className="ico">{voice.recording ? '■' : '🎙'}</span>
@@ -169,6 +171,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
         </section>
       )}
 
+      {(todays.length > 0 || pendingCount > 0) && (
       <section className="stack">
         <div className="section-title">
           <h2>{t('tabs.today')}</h2>
@@ -183,9 +186,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
             </button>
           )}
         </div>
-        {todays.length === 0 ? (
-          <div className="empty card">{t('today.empty')}</div>
-        ) : (
+        {todays.length > 0 && (
           <div className="list">
             {todays.slice(0, 30).map((s) => (
               <button key={s.id} className={`item ${s.speciesCode ? '' : 'pending'}`} onClick={() => setOpen(s.id)}>
@@ -212,8 +213,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
           </div>
         )}
       </section>
-
-      <AddBar recent={recent} regional={tripList} onPick={add} />
+      )}
 
       {toast && (
         <SavedToast
