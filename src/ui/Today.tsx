@@ -6,6 +6,7 @@ import { db } from '../db';
 import { addMedia, addSighting, deleteSighting, startOuting, stopOuting, updateSighting } from '../store';
 import { AddBar } from './AddBar';
 import { DaySheet } from './DaySheet';
+import { Hint } from './Hint';
 import { useNames, useSettings, useTaxonomy } from './hooks';
 import { RegionNotice } from './RegionNotice';
 import { UnusualSheet } from './UnusualSheet';
@@ -130,7 +131,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
           <>
             <div className="grow">
               <div style={{ fontWeight: 800 }}>{t('today.birdingOff')}</div>
-              <div className="muted small">{t('today.birdingOff.help')}</div>
+              <Hint>{t('today.birdingOff.help')}</Hint>
             </div>
             <button className="btn primary" onClick={() => startOuting()}>
               {t('today.turnOn')}

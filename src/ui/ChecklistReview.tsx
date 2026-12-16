@@ -133,7 +133,7 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
           {o.protocol && o.protocol !== 'Incidental' && (
             <div className="card stack">
               <div style={{ fontWeight: 800 }}>{t('review.complete.question')}</div>
-              <div className="muted small">{t('review.complete.help')}</div>
+              <Hint>{t('review.complete.help')}</Hint>
               <div className="seg">
                 <button aria-pressed={o.allReported === 'yes'} onClick={() => set({ allReported: 'yes' })}>{t('review.complete.yes')}</button>
                 <button aria-pressed={o.allReported === 'no'} onClick={() => set({ allReported: 'no' })}>{t('review.complete.no')}</button>
@@ -178,7 +178,7 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
               </div>
             ))}
           </div>
-          <div className="muted small">{t('review.countHelp')}</div>
+          <Hint>{t('review.countHelp')}</Hint>
 
           <h2>{t('review.entries', { count: mine.length })}</h2>
           <Hint>{rich(t, mine.length > 1 ? 'review.entries.hint' : 'review.entries.hint.remove', { myBirds: <TabLink tab="notebook">{t('tabs.notebook')}</TabLink> })}</Hint>
@@ -239,7 +239,7 @@ export function Review({ outing: o, sightings, outings, onBack }: { outing: Outi
             <Hint>{t('review.markReady.hint')}</Hint>
           </>
         ) : o.submission === 'ready' ? (
-          <div className="muted small">{t('review.readyHelp')}</div>
+          <Hint>{rich(t, 'review.readyHelp', { checklists: <TabLink tab="checklists" onGo={onBack}>{t('tabs.checklists')}</TabLink> })}</Hint>
         ) : null}
         {(o.submission === 'exported' || o.submission === 'ready' || o.submission === 'submitted') && (
           <>

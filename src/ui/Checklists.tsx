@@ -11,7 +11,8 @@ import { ExportPanel } from './ExportPanel';
 import { Hint } from './Hint';
 import { useSettings, useTaxonomy } from './hooks';
 import { dayLabel, timeOf } from './util';
-import { useI18n } from '../i18n';
+import { rich, useI18n } from '../i18n';
+import { TabLink } from './TabLink';
 
 export function Checklists() {
   const sightings = useLiveQuery(() => db.sightings.toArray(), []) ?? [];
@@ -52,9 +53,9 @@ export function Checklists() {
       {proposals.length > 0 && (
         <section className="stack">
           <h2>{t('checklists.suggested')}</h2>
-          <p className="muted small" style={{ margin: 0 }}>
+          <Hint>
             {t('checklists.suggested.intro')}
-          </p>
+          </Hint>
           {proposals.map((p) => {
             const list = live.filter((s) => p.sightingIds.includes(s.id));
             const species = new Set(list.filter((s) => s.speciesCode).map((s) => s.speciesCode)).size;
@@ -83,7 +84,7 @@ export function Checklists() {
       )}
 
       {outings.length === 0 && proposals.length === 0 && (
-        <div className="empty card">{t('checklists.empty')}</div>
+        <div className="empty card">{rich(t, 'checklists.empty', { today: <TabLink tab="today">{t('tabs.today')}</TabLink> })}</div>
       )}
 
       {groups.map(([title, list]) =>

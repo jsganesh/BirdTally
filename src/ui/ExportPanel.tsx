@@ -7,6 +7,7 @@ import { newId } from '../core/records';
 import type { Outing, Sighting } from '../core/types';
 import { db } from '../db';
 import { updateOuting } from '../store';
+import { Hint } from './Hint';
 import { useSettings, useTaxonomy } from './hooks';
 import { dayLabel, saveFile, sha256, stamp, timeOf } from './util';
 import { rich, useI18n } from '../i18n';
@@ -90,7 +91,7 @@ export function ExportPanel({ outings, sightings, onBack }: { outings: Outing[];
           <p style={{ margin: 0 }}>
             {rich(t, 'export.done.steps', { submit: <b>Submit → Import Data</b>, format: <b>eBird Record Format</b>, apply: <b>Apply Fixes</b> }, { files: done.map((f) => f.name).join(', ') })}
           </p>
-          <p className="muted small" style={{ margin: 0 }}>{t('export.done.photos')}</p>
+          <Hint>{t('export.done.photos')}</Hint>
           <div className="row wrap">
             <a className="btn small" href="https://support.ebird.org/support/solutions/articles/48000907878" target="_blank" rel="noreferrer">{t('export.help')}</a>
             <a className="btn small" href="https://ebird.org/import/status/all.htm?theme=ebird" target="_blank" rel="noreferrer">{t('export.status')}</a>
@@ -99,9 +100,9 @@ export function ExportPanel({ outings, sightings, onBack }: { outings: Outing[];
         </div>
       ) : (
         <>
-          <p className="muted small" style={{ margin: 0 }}>
+          <Hint>
             {t('export.intro')}
-          </p>
+          </Hint>
           <div className="list">
             {ready.map((o) => (
               <label key={o.id} className="item">

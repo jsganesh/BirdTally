@@ -1,3 +1,4 @@
+import { Hint } from './Hint';
 import { useRef, useState } from 'react';
 import { listRegions, type RegionOption } from '../store';
 import { useCountries } from './useCountries';
@@ -28,7 +29,7 @@ export function RegionPicker({ onAdd }: { onAdd: (code: string) => void }) {
     }
   };
 
-  if (!key) return <p className="muted small" style={{ margin: 0 }}>{t('regions.tipKey')}</p>;
+  if (!key) return <Hint>{t('regions.tipKey')}</Hint>;
   if (!online) return <p className="muted small" style={{ margin: 0 }}>{t('regions.offline')}</p>;
   if (error)
     return (

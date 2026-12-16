@@ -17,6 +17,7 @@ import {
 import { hintsOn } from '../core/hints';
 import { spellingOf } from '../core/spelling';
 import { addRegionCode } from '../core/region';
+import { Hint } from './Hint';
 import { useOnline, useSettings, useTaxonomy } from './hooks';
 import { AppLanguage } from './AppLanguage';
 import { Conflicts } from './Conflicts';
@@ -122,9 +123,9 @@ export function Setup() {
 
       <section className="card stack">
         <h2>{t('setup.offline.title')}</h2>
-        <p className="muted small" style={{ margin: 0 }}>
+        <Hint>
           {t('setup.offline.intro')}
-        </p>
+        </Hint>
         <div className="stack">
           <div style={{ fontWeight: 700 }}>{t('setup.nameLanguages')}</div>
           <div className="row wrap">
@@ -163,9 +164,9 @@ export function Setup() {
 
       <section className="card stack">
         <h2>{t('setup.trip.title')}</h2>
-        <p className="muted small" style={{ margin: 0 }}>
+        <Hint>
           {t('setup.trip.intro')}
-        </p>
+        </Hint>
         {trips.length > 0 && (
           <label className="field">
             {t('setup.trip.active')}
@@ -208,9 +209,9 @@ export function Setup() {
 
       <section className="card stack">
         <h2>{t('setup.backup.title')}</h2>
-        <p className="muted small" style={{ margin: 0 }}>
+        <Hint>
           {t('setup.backup.intro')}
-        </p>
+        </Hint>
         <div className="muted small">
           {t('setup.backup.last', { when: settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleString(locale) : t('setup.backup.never'), count: settings.entriesSinceBackup })}
         </div>
@@ -243,7 +244,7 @@ export function Setup() {
             <button aria-pressed={settings.units === 'km'} onClick={() => updateSettings({ units: 'km' })}>{t('setup.prefs.km')}</button>
             <button aria-pressed={settings.units === 'mi'} onClick={() => updateSettings({ units: 'mi' })}>{t('setup.prefs.mi')}</button>
           </div>
-          <div className="muted small">{t('setup.prefs.unitsHelp')}</div>
+          <Hint>{t('setup.prefs.unitsHelp')}</Hint>
         </div>
         <div className="stack">
           <div style={{ fontWeight: 700 }}>{t('setup.prefs.appearance')}</div>

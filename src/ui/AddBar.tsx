@@ -6,7 +6,8 @@ import { useLife } from './useLife';
 import { useRegion } from './useRegion';
 import { useLargeText } from './textScale';
 import { foldedLabel, useSpeciesSearch } from './useSpeciesSearch';
-import { useI18n } from '../i18n';
+import { rich, useI18n } from '../i18n';
+import { TabLink } from './TabLink';
 
 /**
  * The always-visible "add a bird" field. Tap → type 2–3 letters → tap a result = saved.
@@ -42,7 +43,7 @@ export function AddBar({ recent, regional, onPick }: { recent: string[]; regiona
           <div className="results" role="listbox" aria-label={t('add.results')}>
             {hits.length === 0 && (
               <div className="result">
-                <span className="name">{info ? t('add.noMatch') : t('add.needNames')}</span>
+                <span className="name">{info ? t('add.noMatch') : rich(t, 'add.needNames', { setup: <TabLink tab="setup">{t('tabs.setup')}</TabLink> })}</span>
                 {info && <span className="meta">{t('add.tryAgain')}</span>}
               </div>
             )}

@@ -1,6 +1,7 @@
 import { phoneLanguage, useI18n } from '../i18n';
 import { LANGUAGES, TRANSLATION_EMAIL } from '../i18n/languages';
 import { updateSettings } from '../store';
+import { Hint } from './Hint';
 
 /** Setup's app-language picker. Hidden while English is the only language. */
 export function AppLanguage({ choice }: { choice: string | undefined }) {
@@ -20,7 +21,7 @@ export function AppLanguage({ choice }: { choice: string | undefined }) {
           ))}
         </select>
       </label>
-      <div className="muted small">{t('setup.language.help')}</div>
+      <Hint>{t('setup.language.help')}</Hint>
       {lang !== 'en' && <div className="muted small">{t('setup.language.improve', { email: TRANSLATION_EMAIL })}</div>}
     </div>
   );
