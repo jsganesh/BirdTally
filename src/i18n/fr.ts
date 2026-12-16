@@ -10,7 +10,7 @@ export const messages: Catalog<MessageKey> = {
   'tabs.trip': 'Voyage',
   'trip.newPlace': "Nouveau lieu : {place}. Choisissez ou créez un voyage pour ce lieu.",
   'trip.regionalList': "Liste régionale des espèces (facultatif)",
-  'today.trip.none': "Aucun voyage (observation à la maison)",
+  'today.trip.none': "Aucun voyage (observation près de chez soi)",
   'today.trip.ready': "Prêt à servir hors ligne",
   'today.trip.notReady': "Pas prêt hors ligne : téléchargez les noms d’espèces",
   'today.trip.notProtected': "Noms téléchargés ; stockage pas encore protégé. Ouvrez pour vérifier",
