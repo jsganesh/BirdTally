@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { localDateKey, currentOffsetMin } from '../core/geotime';
 import { tagMarks } from '../core/tags';
 import { db } from '../db';
-import { addMedia, addSighting, deleteSighting, startOuting, stopOuting } from '../store';
+import { addMedia, addSighting, deleteSighting, startOuting, stopOuting, updateSighting } from '../store';
 import { AddBar } from './AddBar';
 import { DaySheet } from './DaySheet';
 import { useNames, useSettings, useTaxonomy } from './hooks';
@@ -59,15 +59,16 @@ export function Today({ go }: { go: (tab: string) => void }) {
 
   useEffect(() => {
     if (!toast || toast.hold) return;
-    const timer = setTimeout(() => setToast(undefined), 5000);
+    const timer = setTimeout(() => setToast(undefined), toast.offerBirding ? 9000 : 5000);
     return () => clearTimeout(timer);
   }, [toast]);
 
   const add = async (code: string) => {
     if (region.needsConfirm(code)) return setAsking(code);
+    const first = !activeOuting && todays.length === 0;
     const s = await addSighting({ speciesCode: code, unusualHere: region.unusual(code) || undefined });
     if (navigator.vibrate) navigator.vibrate(30);
-    setToast({ id: s.id, text: t('today.saved', { name: names.name(code), time: timeOf(s.observedAt, s.utcOffsetMin) }) });
+    setToast({ id: s.id, text: t('today.saved', { name: names.name(code), time: timeOf(s.observedAt, s.utcOffsetMin) }), offerBirding: first || undefined });
   };
 
   const voice = useVoiceNote(async (blob, seconds) => {
@@ -158,7 +159,6 @@ export function Today({ go }: { go: (tab: string) => void }) {
         <section className="stack">
           <div className="section-title">
             <h2>{t('today.recent')}</h2>
-            <span className="muted small">{t('today.tapToAdd')}</span>
           </div>
           <div className="chips">
             {chips.map((c) => (
@@ -226,6 +226,13 @@ export function Today({ go }: { go: (tab: string) => void }) {
           onDetails={() => {
             setOpen(toast.id);
             setToast(undefined);
+          }}
+          onBirding={async () => {
+            const s = await db.sightings.get(toast.id);
+            setToast(undefined);
+            if (!s) return;
+            const o = await startOuting({ at: s.observedAt, position: s.position });
+            await updateSighting(s.id, { outingId: o.id });
           }}
           onKeep={() => setToast({ ...toast })}
           onHold={(hold) => setToast((cur) => (cur && cur.id === toast.id ? { ...cur, hold } : cur))}
