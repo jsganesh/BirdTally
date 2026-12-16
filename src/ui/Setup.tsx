@@ -1,92 +1,35 @@
 import { Capacitor } from '@capacitor/core';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useState } from 'react';
-import { db } from '../db';
+import { useState } from 'react';
 import {
   buildBackup,
-  createTrip,
-  downloadTaxonomy,
   importFile,
-  locationPermission,
   markBackedUp,
   MAX_IMPORT_BYTES,
-  requestPersistentStorage,
   updateSettings,
   type ImportSummary
 } from '../store';
 import { hintsOn } from '../core/hints';
 import { spellingOf } from '../core/spelling';
-import { addRegionCode } from '../core/region';
 import { Hint } from './Hint';
-import { useOnline, useSettings, useTaxonomy } from './hooks';
+import { useSettings } from './hooks';
 import { AppLanguage } from './AppLanguage';
 import { Conflicts } from './Conflicts';
 import { DraftField } from './DraftField';
 import { HistoryCard } from './HistoryCard';
-import { RegionKeyGuide } from './RegionKeyGuide';
-import { RegionPicker } from './RegionPicker';
-import { Check } from './SetupControls';
 import { useCopyStatus } from './NativeBanners';
+import { copyLabel } from './useOfflineStatus';
 import { importSummaryText, pickFile, saveFile, sha256, stamp } from './util';
-import { useI18n, type T } from '../i18n';
-
-/** eBird locales that are useful here; any other eBird locale code can be typed. */
-const LOCALES = ['mi', 'es', 'fr', 'de', 'pt_BR', 'ja', 'zh', 'id', 'th'];
-
-/** A language's name in the app's language, e.g. 'pt_BR' in English is 'Portuguese (Brazil)'. */
-function languageName(code: string, lang: string): string {
-  try {
-    return new Intl.DisplayNames([lang], { type: 'language', languageDisplay: 'standard' }).of(code.replace('_', '-')) ?? code;
-  } catch {
-    return code;
-  }
-}
+import { useI18n } from '../i18n';
 
 export function Setup() {
   const settings = useSettings();
   const { t, lang, locale } = useI18n();
-  const online = useOnline();
-  const { info } = useTaxonomy();
-  const trips = useLiveQuery(() => db.trips.toArray(), []) ?? [];
-  const [locales, setLocales] = useState<string[]>([]);
-  const [extra, setExtra] = useState('');
-  const [progress, setProgress] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [persisted, setPersisted] = useState<boolean>();
-  const [geo, setGeo] = useState<string>('unknown');
-  const [swReady, setSwReady] = useState(false);
   const native = Capacitor.isNativePlatform();
   const copy = useCopyStatus();
-  const [tripName, setTripName] = useState('');
-  const [tripCountries, setTripCountries] = useState('');
   const [importMsg, setImportMsg] = useState<string>();
-
-  useEffect(() => {
-    if (settings && locales.length === 0) setLocales(settings.displayLocales.filter((l) => l !== 'en'));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings?.displayLocales.join()]);
-  useEffect(() => {
-    navigator.storage?.persisted?.().then(setPersisted).catch(() => setPersisted(false));
-    void locationPermission().then(setGeo);
-    // The iOS app carries its own files, so it needs no service worker to work offline.
-    if (native) setSwReady(true);
-    else navigator.serviceWorker?.getRegistration().then((r) => setSwReady(!!r?.active));
-  }, [progress]);
 
   if (!settings) return null;
   const spelling = spellingOf(settings.spelling, navigator.language);
-
-  const download = async () => {
-    setBusy(true);
-    try {
-      await downloadTaxonomy(locales, setProgress);
-      setPersisted(await requestPersistentStorage());
-    } catch (e) {
-      setProgress(t('setup.downloadFailed', { error: (e as Error).message }));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const backup = async (kind: 'backup' | 'trip') => {
     const data = await buildBackup(kind);
@@ -113,99 +56,9 @@ export function Setup() {
     }
   };
 
-  // In the iOS app the automatic copy in Files is what protects the notebook; the web view's own flag is not.
-  const protectedNow = native ? !copy.error && !copy.offer : (persisted ?? false);
-  const ready = !!info && protectedNow;
-
   return (
     <div className="screen">
       <h1>{t('tabs.setup')}</h1>
-
-      <section className="card stack">
-        <h2>{t('setup.offline.title')}</h2>
-        <Hint>
-          {t('setup.offline.intro')}
-        </Hint>
-        <div className="stack">
-          <div style={{ fontWeight: 700 }}>{t('setup.nameLanguages')}</div>
-          <div className="row wrap">
-            {LOCALES.map((code) => (
-              <label key={code} className="check" style={{ minWidth: 150 }}>
-                <input type="checkbox" checked={locales.includes(code)} onChange={(e) => setLocales(e.target.checked ? [...locales, code] : locales.filter((x) => x !== code))} />
-                {code === 'mi' ? 'Te reo Māori' : languageName(code, lang)}
-              </label>
-            ))}
-          </div>
-          <div className="row">
-            <input className="text grow" aria-label={t('setup.otherLocale')} placeholder={t('setup.otherLocale.placeholder')} value={extra} onChange={(e) => setExtra(e.target.value.trim())} />
-            <button className="btn small" disabled={!extra} onClick={() => (setLocales([...new Set([...locales, extra])]), setExtra(''))}>
-              {t('common.add')}
-            </button>
-          </div>
-        </div>
-        <button className="btn primary big" disabled={busy || !online} onClick={download}>
-          {busy ? t('setup.downloading') : online ? (info ? t('setup.updateNames') : t('setup.downloadNames')) : t('setup.connectToDownload')}
-        </button>
-        {progress && <div className="small" role="status">{progress}</div>}
-
-        <div className="stack" aria-label={t('setup.offlineCheck')}>
-          <div style={{ fontWeight: 800 }}>{t('setup.offlineCheck')}</div>
-          <Check ok={!!info} label={info ? t('setup.check.names', { version: info.version, count: info.count, languages: info.locales.join(', ') }) : t('setup.check.noNames')} />
-          <Check ok={swReady} label={swReady ? (native ? t('setup.check.nativeOffline') : t('setup.check.swReady')) : t('setup.check.swNotReady')} />
-          {native ? (
-            <Check ok={protectedNow} label={copyLabel(copy, t, locale)} />
-          ) : (
-            <Check ok={!!persisted} label={persisted ? t('setup.check.persisted') : t('setup.check.notPersisted')} />
-          )}
-          <Check ok={geo === 'granted'} warnOnly label={geo === 'granted' ? t('setup.check.location') : t('setup.check.noLocation')} />
-          {ready && <div className="banner info">✓ {t('setup.ready')}</div>}
-        </div>
-      </section>
-
-      <section className="card stack">
-        <h2>{t('setup.trip.title')}</h2>
-        <Hint>
-          {t('setup.trip.intro')}
-        </Hint>
-        {trips.length > 0 && (
-          <label className="field">
-            {t('setup.trip.active')}
-            <select value={settings.activeTripId ?? ''} onChange={(e) => updateSettings({ activeTripId: e.target.value || undefined })}>
-              <option value="">{t('setup.trip.none')}</option>
-              {trips
-                .filter((trip) => !trip.deleted)
-                .map((trip) => (
-                  <option key={trip.id} value={trip.id}>
-                    {trip.name} ({trip.countryCodes.join(', ')})
-                  </option>
-                ))}
-            </select>
-          </label>
-        )}
-        <RegionPicker onAdd={(code) => setTripCountries(addRegionCode(tripCountries, code))} />
-        <div className="row wrap">
-          <input className="text" style={{ flex: '1 1 100%' }} aria-label={t('setup.trip.name')} placeholder={t('setup.trip.name.placeholder')} value={tripName} onChange={(e) => setTripName(e.target.value)} />
-          <input className="text grow" aria-label={t('setup.trip.regions')} placeholder={t('setup.trip.regions.placeholder')} value={tripCountries} onChange={(e) => setTripCountries(e.target.value)} />
-          <button
-            className="btn small"
-            disabled={!tripName.trim()}
-            onClick={async () => {
-              await createTrip(
-                tripName.trim(),
-                tripCountries
-                  .split(/[ ,]+/)
-                  .map((c) => c.trim().toUpperCase())
-                  .filter((c) => /^[A-Z]{2}(-[A-Z0-9]{1,3})?$/.test(c))
-              );
-              setTripName('');
-              setTripCountries('');
-            }}
-          >
-            {t('setup.trip.create')}
-          </button>
-        </div>
-        <RegionKeyGuide trips={trips} />
-      </section>
 
       <section className="card stack">
         <h2>{t('setup.backup.title')}</h2>
@@ -285,11 +138,4 @@ export function Setup() {
       </section>
     </div>
   );
-}
-
-function copyLabel(c: ReturnType<typeof useCopyStatus>, t: T, locale: string): string {
-  if (c.error) return t('setup.copy.error', { error: c.error });
-  if (c.offer) return t('setup.copy.waiting');
-  if (c.savedAt) return t('setup.copy.saved', { when: new Date(c.savedAt).toLocaleString(locale) });
-  return t('setup.copy.none');
 }

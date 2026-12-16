@@ -2,12 +2,12 @@
 
 ## Before a trip (on Wi-Fi, about 2 minutes)
 
-1. Open **Setup**.
-2. Under **1 · Prepare for offline birding**, tick your name languages (for example te reo Māori, or the language of the country you're visiting). Then tap **Download species names**.
+1. Tap the trip line at the top of **Today**. It opens the **Trip** page.
+2. Under **Prepare for offline birding**, tick your name languages (for example te reo Māori, or the language of the country you're visiting). Then tap **Download species names**.
 3. Check that the **Offline check** shows ✓ for *Species names* and *App saved for offline use*.
 4. Optional:
-   - Under **2 · Trip**, create a trip (for example "Borneo 2027", with countries `MY,ID`) so new entries are tagged with it.
-   - Give the trip a region code: a country (`NZ`) or an area in it (`NZ-AUK` for Auckland). Once your eBird key is saved (next step) you can choose them from lists under **2 · Trip**: pick a country, optionally an area, and tap **Add region**. Without a key or a connection, type the code instead; it is in the address of any eBird region page.
+   - On the **Trip** page, create a trip (for example "Borneo 2027", with countries `MY,ID`) so new entries are tagged with it.
+   - Give the trip a region code: a country (`NZ`) or an area in it (`NZ-AUK` for Auckland). Once your eBird key is saved (next step) you can choose them from lists in the **Regional species list** section: pick a country, optionally an area, and tap **Add region**. Without a key or a connection, type the code instead; it is in the address of any eBird region page.
    - Optional: follow the numbered steps under **Warn about unusual birds** to get your own free eBird key, once. After that every trip's species list downloads by itself when you are online (or tap **Download list**), so a new trip needs no further setup. Those species then appear as one-tap buttons, and a bird that has never been reported in the region asks **Record anyway?** before it is saved. A bird you record anyway is marked unusual, and the checklist review reminds you to add a description in its note or a photo, because eBird reviewers ask for them. If your GPS fix is clearly outside the trip's region (a different country or a distant region), a notice on Today and in the checklist says so, since the warnings would then be judged against the wrong place; it checks a rough box around each region, so it won't notice a neighbouring region. Everything works offline once the lists are downloaded.
 
 ## In the field
@@ -36,7 +36,7 @@ Deleting a checklist asks what happens to its birds. By default they stay in My 
 
 Deleted birds stay in **My Birds → Deleted** so you can restore them, and so a delete reaches your other phone. They never go to eBird, but their photos and voice notes still take space. **Empty Deleted…** (or **Clear those over 30 days old…**) removes their species, notes, GPS positions, photos and voice notes for good; it tells you how many entries and how much space first, and it cannot be undone. Only a blank "deleted" mark is kept, so an older backup or your other phone cannot bring the bird back. Backup files you saved earlier still hold the original details. After you confirm a checklist as submitted, the checklist reminds you if there are deleted entries to clear. Nothing is ever cleared automatically.
 
-Short grey hint lines sit under buttons whose meaning is not obvious (Voice note, Mark as identification pending, Split, Needs correction and so on). Once you know the app, turn them off under **Setup → Preferences → Show hints under buttons that need explaining**.
+Short grey hint lines sit under buttons whose meaning is not obvious (Voice note, Mark as identification pending, Split, Needs correction and so on). Once you know the app, turn them off under **Settings → Preferences → Show hints under buttons that need explaining**.
 
 Date, time and GPS are saved with every entry automatically. The place you type at the top of Today is a name for you (GPS numbers are hard to read, and the app cannot look names up offline). It shows in My Birds and on the day sheet, My Birds search finds it, and you can change it on any entry. If your latest entry is more than 2 km from where you first used the place, Today asks **Still at …?**: tap **Change place** or **Yes**.
 
@@ -69,7 +69,7 @@ Every entry is saved immediately, with its time and one GPS position. The count 
 
 ## eBird history
 
-**Setup → 4 · eBird history** reads eBird's own list of what you have reported, so BirdTally knows your lifers.
+**Settings → eBird history** reads eBird's own list of what you have reported, so BirdTally knows your lifers.
 
 1. On eBird open My eBird → **Download My Data**. eBird emails a zip containing `MyEBirdData.csv`.
 2. Unzip it (on iPhone, tap the zip in Files). Do not open the CSV in Excel or Numbers first: they rewrite the dates and the file is refused.
@@ -81,9 +81,9 @@ With a history: a new species gets ★ by itself, birds on your life list rank f
 
 ## Moving data and backups
 
-- **Setup → Save backup file** saves everything (including voice notes and photos) as one file. On a phone, the share sheet opens: use AirDrop, Files or email.
-- **Setup → Save trip file** (shown when a trip is active) makes a file with only that trip, to share with someone on the same trip without handing over the rest of your notebook. **Save backup file** includes everything, with exact GPS positions, so keep it private.
-- **Setup → Import / merge a file** on another device merges that file in. If the same sighting, checklist or trip was changed on both devices (including deleted on one and edited on the other), both versions are kept; you choose which one to keep under **Changed on two devices**. Choosing **Use the other** changes the content only: a checklist you already exported stays marked as exported and warns you that it has changed since.
+- **Settings → Save backup file** saves everything (including voice notes and photos) as one file. On a phone, the share sheet opens: use AirDrop, Files or email.
+- **Settings → Save trip file** (shown when a trip is active) makes a file with only that trip, to share with someone on the same trip without handing over the rest of your notebook. **Save backup file** includes everything, with exact GPS positions, so keep it private.
+- **Settings → Import / merge a file** on another device merges that file in. If the same sighting, checklist or trip was changed on both devices (including deleted on one and edited on the other), both versions are kept; you choose which one to keep under **Changed on two devices**. Choosing **Use the other** changes the content only: a checklist you already exported stays marked as exported and warns you that it has changed since.
 - Clashes you haven't settled yet are saved in your backup file too, so they survive moving to a new phone.
 - A damaged or edited file is refused with a message saying what is wrong, and nothing from it is stored.
 - If a change can't be saved (for example, the device is full), a notice at the top of the screen says so. Save a backup and free up space before carrying on.

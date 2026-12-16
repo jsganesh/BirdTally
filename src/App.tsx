@@ -17,10 +17,11 @@ import { CopyOfferBanner, IncomingFileBanner } from './ui/NativeBanners';
 import { Notebook } from './ui/Notebook';
 import { GoContext } from './ui/TabLink';
 import { Setup } from './ui/Setup';
+import { Trip } from './ui/Trip';
 import { Today } from './ui/Today';
 
-type Tab = 'today' | 'notebook' | 'checklists' | 'setup';
-const TABS: { id: Tab; label: MessageKey; ico: string }[] = [
+type Tab = 'today' | 'notebook' | 'checklists' | 'setup' | 'trip';
+const TABS: { id: Exclude<Tab, 'trip'>; label: MessageKey; ico: string }[] = [
   { id: 'today', label: 'tabs.today', ico: '＋' },
   { id: 'notebook', label: 'tabs.notebook', ico: '☰' },
   { id: 'checklists', label: 'tabs.checklists', ico: '✓' },
@@ -43,6 +44,7 @@ function Shell() {
   const [tab, setTab] = useState<Tab>(() => (location.hash.slice(1) as Tab) || 'today');
   const [offer, setOffer] = useState<boolean | null>(null);
   const [flash, setFlash] = useState(false);
+  const [newPlace, setNewPlace] = useState<string>();
   const pending = useLiveQuery(() => db.sightings.filter((s) => !s.deleted && !s.speciesCode).count(), []) ?? 0;
   const toReview = useLiveQuery(() => db.outings.filter((o) => !o.deleted && (o.submission === 'draft' || o.submission === 'needs_correction')).count(), []) ?? 0;
   const {
@@ -103,7 +105,6 @@ function Shell() {
         <div className="app">
           <header className="topbar">
             <span className="brand grow">BirdTally</span>
-            {settings.activeTripId && <TripName id={settings.activeTripId} />}
             <span className={`pill ${online ? 'online' : 'offline'}`} role="status">
               <span className="dot" aria-hidden />
               {online ? t('app.online') : t('app.offline')}
@@ -122,7 +123,7 @@ function Shell() {
               <button className="btn small" onClick={() => updateServiceWorker(true)}>{t('app.update')}</button>
             </div>
           )}
-          <GoContext.Provider value={(next) => setTab(next as Tab)}>
+          <GoContext.Provider value={(next) => (setNewPlace(undefined), setTab(next as Tab))}>
           <main>
             {offer && (
               <HintsOffPage
@@ -135,7 +136,8 @@ function Shell() {
                 onKeep={() => void closeOffer({})}
               />
             )}
-            {!offer && tab === 'today' && <Today go={(t) => setTab(t as Tab)} />}
+            {!offer && tab === 'today' && <Today go={(next, place) => (setNewPlace(place), setTab(next as Tab))} />}
+            {!offer && tab === 'trip' && <Trip newPlace={newPlace} back={() => (setNewPlace(undefined), setTab('today'))} />}
             {!offer && tab === 'notebook' && <Notebook />}
             {!offer && tab === 'checklists' && <Checklists />}
             {!offer && tab === 'setup' && <Setup />}
@@ -145,7 +147,7 @@ function Shell() {
             {TABS.map((item) => {
               const n = item.id === 'notebook' ? pending : item.id === 'checklists' ? toReview : 0;
               return (
-                <button key={item.id} aria-current={tab === item.id ? 'page' : undefined} onClick={() => setTab(item.id)}>
+                <button key={item.id} aria-current={tab === item.id || (item.id === 'today' && tab === 'trip') ? 'page' : undefined} onClick={() => (setNewPlace(undefined), setTab(item.id))}>
                   <span className={`ico ${n ? 'badge' : ''}`} data-n={n || undefined} aria-hidden>
                     {item.ico}
                   </span>
@@ -159,9 +161,4 @@ function Shell() {
       </HintsContext.Provider>
     </TaxonomyProvider>
   );
-}
-
-function TripName({ id }: { id: string }) {
-  const t = useLiveQuery(() => db.trips.get(id), [id]);
-  return t ? <span className="pill">{t.name}</span> : null;
 }
