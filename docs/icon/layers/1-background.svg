@@ -1,3 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecd3a0"/><stop offset="0.55" stop-color="#e3ac6e"/><stop offset="1" stop-color="#d4844f"/></linearGradient>
-<linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d6a50"/><stop offset="1" stop-color="#1e3a2b"/></linearGradient></defs>
-<rect width="1024" height="600" fill="url(#sky)"/><rect y="600" width="1024" height="424" fill="url(#wat)"/></svg>

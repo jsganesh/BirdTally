@@ -3,8 +3,8 @@
     {
       "value": {
         "linear-gradient": [
-          "srgb:0.92549,0.82745,0.62745,1.00000",
-          "srgb:0.83137,0.51765,0.30980,1.00000"
+          "srgb:0.30980,0.37255,0.60392,1.00000",
+          "srgb:1.00000,0.81176,0.50196,1.00000"
         ],
         "orientation": {
           "start": {
@@ -13,7 +13,7 @@
           },
           "stop": {
             "x": 0.5,
-            "y": 0.6
+            "y": 0.547
           }
         }
       }
@@ -23,7 +23,7 @@
       "value": {
         "linear-gradient": [
           "srgb:0.11373,0.10588,0.22745,1.00000",
-          "srgb:0.70588,0.32549,0.16471,1.00000"
+          "srgb:0.87843,0.47843,0.22745,1.00000"
         ],
         "orientation": {
           "start": {
@@ -32,7 +32,7 @@
           },
           "stop": {
             "x": 0.5,
-            "y": 0.6
+            "y": 0.547
           }
         }
       }
@@ -44,118 +44,38 @@
         {
           "fill-specializations": [
             {
-              "value": {
-                "solid": "srgb:0.96078,0.96471,0.94902,1.00000"
-              }
-            },
-            {
               "appearance": "tinted",
               "value": {
                 "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
               }
             }
           ],
-          "glass": true,
-          "image-name": "tally.svg",
-          "name": "tally"
-        }
-      ],
-      "name": "Tally",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.3
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.5
-      }
-    },
-    {
-      "layers": [
-        {
-          "fill-specializations": [
+          "glass-specializations": [
             {
-              "value": {
-                "solid": "srgb:0.10196,0.13725,0.10588,1.00000"
-              }
+              "value": false
             },
             {
               "appearance": "dark",
-              "value": {
-                "solid": "srgb:0.95294,0.89020,0.74118,1.00000"
-              }
+              "value": true
             },
             {
               "appearance": "tinted",
-              "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
-              }
+              "value": true
             }
           ],
-          "glass": true,
-          "image-name": "ducks.svg",
-          "name": "ducks"
-        },
-        {
-          "fill-specializations": [
+          "image-name-specializations": [
             {
-              "value": {
-                "solid": "srgb:0.91373,0.77255,0.54118,1.00000"
-              }
+              "value": "birds-dawn.svg"
             },
             {
               "appearance": "dark",
-              "value": {
-                "solid": "srgb:0.85098,0.54118,0.29020,1.00000"
-              }
+              "value": "birds-dusk.svg"
             },
             {
               "appearance": "tinted",
-              "value": {
-                "solid": "srgb:0.69020,0.69020,0.69020,1.00000"
-              }
+              "value": "birds-dawn.svg"
             }
           ],
-          "glass": false,
-          "image-name": "ripples.svg",
-          "name": "ripples",
-          "opacity": 0.7
-        }
-      ],
-      "name": "Ducks",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.3
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.5
-      }
-    },
-    {
-      "layers": [
-        {
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:0.13333,0.15686,0.12157,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:0.95294,0.89020,0.74118,1.00000"
-              }
-            },
-            {
-              "appearance": "tinted",
-              "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
-              }
-            }
-          ],
-          "glass": true,
-          "image-name": "birds.svg",
           "name": "birds"
         }
       ],
@@ -174,42 +94,93 @@
         {
           "fill-specializations": [
             {
+              "appearance": "tinted",
               "value": {
-                "linear-gradient": [
-                  "srgb:1.00000,0.95294,0.85098,1.00000",
-                  "srgb:0.95294,0.74510,0.43922,1.00000"
-                ],
-                "orientation": {
-                  "start": {
-                    "x": 0.5,
-                    "y": 0
-                  },
-                  "stop": {
-                    "x": 0.5,
-                    "y": 1
-                  }
-                }
+                "solid": "srgb:0.89412,0.89412,0.89412,1.00000"
               }
+            }
+          ],
+          "glass": true,
+          "image-name-specializations": [
+            {
+              "value": "fence-dawn.svg"
             },
             {
               "appearance": "dark",
-              "value": {
-                "linear-gradient": [
-                  "srgb:1.00000,0.85098,0.54118,1.00000",
-                  "srgb:0.94118,0.54118,0.23529,1.00000"
-                ],
-                "orientation": {
-                  "start": {
-                    "x": 0.5,
-                    "y": 0
-                  },
-                  "stop": {
-                    "x": 0.5,
-                    "y": 1
-                  }
-                }
-              }
+              "value": "fence-dusk.svg"
             },
+            {
+              "appearance": "tinted",
+              "value": "fence-dawn.svg"
+            }
+          ],
+          "name": "fence"
+        }
+      ],
+      "name": "Fence",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.3
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "layers": [
+        {
+          "fill-specializations": [
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "srgb:0.06275,0.06275,0.06275,1.00000"
+              }
+            }
+          ],
+          "glass": false,
+          "image-name-specializations": [
+            {
+              "value": "bank-dawn.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "bank-dusk.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "bank-dawn.svg"
+            }
+          ],
+          "name": "bank"
+        },
+        {
+          "fill-specializations": [
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "srgb:0.65882,0.65882,0.65882,1.00000"
+              }
+            }
+          ],
+          "glass": false,
+          "image-name-specializations": [
+            {
+              "value": "reflection-dawn.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "reflection-dusk.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "reflection-dawn.svg"
+            }
+          ],
+          "name": "reflection"
+        },
+        {
+          "fill-specializations": [
             {
               "appearance": "tinted",
               "value": {
@@ -218,88 +189,74 @@
             }
           ],
           "glass": true,
-          "image-name": "sun.svg",
+          "image-name-specializations": [
+            {
+              "value": "sun-dawn.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "sun-dusk.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "sun-dawn.svg"
+            }
+          ],
           "name": "sun"
         },
         {
           "fill-specializations": [
             {
-              "value": {
-                "solid": "srgb:0.95294,0.81176,0.56078,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:0.90980,0.58039,0.29020,1.00000"
-              }
-            },
-            {
               "appearance": "tinted",
               "value": {
-                "solid": "srgb:0.62745,0.62745,0.62745,1.00000"
+                "solid": "srgb:0.17255,0.17255,0.17255,1.00000"
               }
             }
           ],
           "glass": false,
-          "image-name": "reflection.svg",
-          "name": "reflection"
+          "image-name-specializations": [
+            {
+              "value": "water-dawn.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "water-dusk.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "water-dawn.svg"
+            }
+          ],
+          "name": "water"
         },
         {
-          "fill-specializations": [
+          "glass": false,
+          "hidden-specializations": [
             {
-              "value": {
-                "linear-gradient": [
-                  "srgb:0.23922,0.41569,0.31373,1.00000",
-                  "srgb:0.11765,0.22745,0.16863,1.00000"
-                ],
-                "orientation": {
-                  "start": {
-                    "x": 0.5,
-                    "y": 0
-                  },
-                  "stop": {
-                    "x": 0.5,
-                    "y": 1
-                  }
-                }
-              }
+              "appearance": "tinted",
+              "value": true
+            }
+          ],
+          "image-name-specializations": [
+            {
+              "value": "sky-dawn.svg"
             },
             {
               "appearance": "dark",
-              "value": {
-                "linear-gradient": [
-                  "srgb:0.10980,0.23922,0.22745,1.00000",
-                  "srgb:0.03137,0.09020,0.10196,1.00000"
-                ],
-                "orientation": {
-                  "start": {
-                    "x": 0.5,
-                    "y": 0
-                  },
-                  "stop": {
-                    "x": 0.5,
-                    "y": 1
-                  }
-                }
-              }
+              "value": "sky-dusk.svg"
             },
             {
               "appearance": "tinted",
-              "value": {
-                "solid": "srgb:0.14118,0.14118,0.14118,1.00000"
-              }
+              "value": "sky-dawn.svg"
             }
           ],
-          "glass": false,
-          "image-name": "water.svg",
-          "name": "water"
+          "name": "sky"
         }
       ],
-      "name": "Sun and water",
+      "name": "Scene",
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.3
+        "opacity": 0.2
       },
       "translucency": {
         "enabled": false,
