@@ -4,6 +4,7 @@ import { readIncoming, removeIncoming } from '../native/files';
 import { importFile, MAX_IMPORT_BYTES, type ImportSummary } from '../store';
 import type { CopyStatus } from '../store/autoCopy';
 import { importSummaryText } from './util';
+import { useI18n } from '../i18n';
 
 /** The automatic copy's state (iOS app only). */
 export function useCopyStatus(): CopyStatus {
@@ -16,13 +17,14 @@ export function useCopyStatus(): CopyStatus {
 /** Shown when the notebook is empty but the automatic copy is not: iOS has most likely cleared the app's storage. */
 export function CopyOfferBanner() {
   const { offer } = useCopyStatus();
+  const { t, locale } = useI18n();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string>();
   if (msg)
     return (
       <div className="banner info" role="status" style={{ margin: '10px 16px 0' }}>
         <span className="grow">{msg}</span>
-        <button className="btn small" onClick={() => setMsg(undefined)}>OK</button>
+        <button className="btn small" onClick={() => setMsg(undefined)}>{t('common.ok')}</button>
       </div>
     );
   if (!offer) return null;
@@ -32,11 +34,11 @@ export function CopyOfferBanner() {
       const r = await keeper.resolveOffer(choice);
       setMsg(
         choice === 'restore'
-          ? `Restored ${(r as ImportSummary).added} records from the automatic copy. Download species names again in Setup before you go offline.`
-          : `The old copy is kept in Files › On My iPhone › BirdTally › Automatic copy as ${String(r).split('/').pop()}.`
+          ? t('copy.restored', { count: (r as ImportSummary).added })
+          : t('copy.setAside', { name: String(r).split('/').pop() ?? '' })
       );
     } catch (e) {
-      setMsg(`Could not do that: ${(e as Error).message}`);
+      setMsg(t('copy.failed', { error: (e as Error).message }));
     } finally {
       setBusy(false);
     }
@@ -44,11 +46,10 @@ export function CopyOfferBanner() {
   return (
     <div className="banner" role="alert" style={{ margin: '10px 16px 0', flexWrap: 'wrap' }}>
       <span className="grow">
-        Your notebook on this iPhone is empty, but BirdTally has an automatic copy from {new Date(offer.savedAt).toLocaleString()} with {offer.entries}{' '}
-        {offer.entries === 1 ? 'entry' : 'entries'}. iOS may have cleared the app’s storage to free space.
+        {t('copy.offer', { when: new Date(offer.savedAt).toLocaleString(locale), count: offer.entries })}
       </span>
-      <button className="btn small primary" disabled={busy} onClick={() => choose('restore')}>Restore it</button>
-      <button className="btn small" disabled={busy} onClick={() => choose('set-aside')}>Start empty, keep the copy</button>
+      <button className="btn small primary" disabled={busy} onClick={() => choose('restore')}>{t('copy.restore')}</button>
+      <button className="btn small" disabled={busy} onClick={() => choose('set-aside')}>{t('copy.startEmpty')}</button>
     </div>
   );
 }
@@ -56,24 +57,25 @@ export function CopyOfferBanner() {
 /** Merges a BirdTally file opened from Files, AirDrop or Mail, and says what it did. */
 export function IncomingFileBanner() {
   const [msg, setMsg] = useState<string>();
+  const { t } = useI18n();
   useEffect(
     () =>
       onIncomingFile(async (url) => {
         try {
           setMsg(importSummaryText(await importFile(await readIncoming(url, MAX_IMPORT_BYTES))));
         } catch (e) {
-          setMsg(`Could not import that file: ${(e as Error).message}`);
+          setMsg(t('copy.importFailed', { error: (e as Error).message }));
         } finally {
           void removeIncoming(url);
         }
       }),
-    []
+    [t]
   );
   if (!msg) return null;
   return (
     <div className="banner info" role="status" style={{ margin: '10px 16px 0' }}>
       <span className="grow">{msg}</span>
-      <button className="btn small" onClick={() => setMsg(undefined)}>OK</button>
+      <button className="btn small" onClick={() => setMsg(undefined)}>{t('common.ok')}</button>
     </div>
   );
 }

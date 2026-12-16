@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { searchTaxa, splitFolded, type SearchHit } from '../core/taxonomy';
 import { useTaxonomy } from './hooks';
+import { t as current, type T } from '../i18n';
 
 /** Enough candidates to count the folded ones as well as fill the visible list. */
 const POOL = 40;
@@ -21,4 +22,4 @@ export function useSpeciesSearch(q: string, limit: number, opts: { recent?: stri
   return { hits, main, hidden: open ? 0 : folded.length, showFolded: () => setShownFor(q) };
 }
 
-export const foldedLabel = (n: number) => `Show ${n} ${n === 1 ? 'hybrid, domestic type or unsure ID' : 'hybrids, domestic types and unsure IDs'}`;
+export const foldedLabel = (n: number, t: T = current) => t('search.folded', { count: n });

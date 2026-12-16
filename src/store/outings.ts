@@ -1,7 +1,7 @@
 import { currentOffsetMin, currentZone } from '../core/geotime';
 import type { OutingProposal } from '../core/outings';
 import { newMeta, touch } from '../core/records';
-import type { ID, Outing } from '../core/types';
+import type { GeoPoint, ID, Outing } from '../core/types';
 import { db } from '../db';
 import { getPosition, getSettings } from './settings';
 
@@ -24,14 +24,16 @@ export async function editOutingTx(id: ID, changes: Partial<Outing>, deviceId: s
 
 export const bumpOutingTx = (id: ID, deviceId: string) => editOutingTx(id, {}, deviceId);
 
-export async function startOuting(): Promise<Outing> {
+/** Turn Birding mode on. `from` starts it at an earlier entry's time and place, for when it is offered after the first bird. */
+export async function startOuting(from?: { at: string; position?: GeoPoint }): Promise<Outing> {
   const st = await getSettings();
-  const now = new Date();
+  const now = new Date(from?.at ?? Date.now());
   const o: Outing = {
-    ...newMeta(st.deviceId, now.toISOString()),
+    ...newMeta(st.deviceId, new Date().toISOString()),
     tripId: st.activeTripId,
     origin: 'tapped',
     startedAt: now.toISOString(),
+    startPosition: from?.position,
     tz: currentZone(),
     utcOffsetMin: currentOffsetMin(now),
     allReported: null,
@@ -44,7 +46,7 @@ export async function startOuting(): Promise<Outing> {
     await db.outings.put(o);
     await db.settings.update('main', { activeOutingId: o.id });
   });
-  void getPosition().then(({ pos }) =>
+  if (!from?.position) void getPosition().then(({ pos }) =>
     db.transaction('rw', db.outings, async () => {
       const cur = await db.outings.get(o.id);
       if (cur && pos && !cur.startPosition) await db.outings.put(touch(cur, { startPosition: pos }, st.deviceId));
