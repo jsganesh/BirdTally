@@ -10,17 +10,24 @@ export function AppLanguage({ choice }: { choice: string | undefined }) {
   const phone = LANGUAGES.find((l) => l.code === phoneLanguage())?.name ?? 'English';
   return (
     <div className="stack">
-      <label className="field">
+      <div className="stack" role="group" aria-label={t('setup.language')}>
         <span style={{ fontWeight: 700 }}>{t('setup.language')}</span>
-        <select value={choice ?? 'auto'} onChange={(e) => updateSettings({ appLanguage: e.target.value })}>
-          <option value="auto">{t('setup.language.auto', { language: phone })}</option>
-          {LANGUAGES.map((l) => (
-            <option key={l.code} value={l.code} lang={l.code}>
+        {/* Buttons, not a native picker: a phone's picker can get stuck after the page changes language. */}
+        <div className="seg" style={{ gridAutoFlow: 'row' }}>
+          {[{ code: 'auto', name: t('setup.language.auto', { language: phone }) }, ...LANGUAGES].map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              lang={l.code === 'auto' ? undefined : l.code}
+              aria-pressed={(choice ?? 'auto') === l.code}
+              style={{ borderRight: 0, borderBottom: '1px solid var(--line)', textAlign: 'left', padding: '0 14px' }}
+              onClick={() => updateSettings({ appLanguage: l.code })}
+            >
               {l.name}
-            </option>
+            </button>
           ))}
-        </select>
-      </label>
+        </div>
+      </div>
       <Hint>{t('setup.language.help')}</Hint>
       {lang !== 'en' && <div className="muted small">{t('setup.language.improve', { email: TRANSLATION_EMAIL })}</div>}
     </div>
