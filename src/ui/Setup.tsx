@@ -18,6 +18,7 @@ import { GoContext } from './TabLink';
 import { useSettings } from './hooks';
 import { AppLanguage } from './AppLanguage';
 import { Conflicts } from './Conflicts';
+import { SupportCard } from './Support';
 import { DraftField } from './DraftField';
 import { HistoryCard } from './HistoryCard';
 import { useCopyStatus } from './NativeBanners';
@@ -148,6 +149,8 @@ export function Setup() {
       </details>
 
       <button className="link" style={{ alignSelf: 'flex-start', minHeight: 44 }} onClick={() => updateSettings({ welcomeDone: false })}>{t('home.showWelcome')}</button>
+
+      <SupportCard />
 
       <section className="stack small muted">
         <div>
