@@ -4,7 +4,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { stripSighting } from '../src/core/clearing';
 import { proposeOutings } from '../src/core/outings';
-import { isNewPlace, stillThere } from '../src/core/place';
+import { stillThere } from '../src/core/place';
 import type { Sighting } from '../src/core/types';
 import { validateFile } from '../src/core/validate';
 import { db } from '../src/db';
@@ -93,21 +93,5 @@ describe('import', () => {
     expect(() => validateFile(file('Lake'))).not.toThrow();
     expect(() => validateFile(file(5))).toThrow(/place/);
     expect(() => validateFile(file('x'.repeat(255)))).toThrow(/place/);
-  });
-});
-
-describe('a place that opens the Trip page', () => {
-  it('is new when no trip is active and nothing has used the name', () => {
-    expect(isNewPlace('Milford Sound', undefined, ['Fiordland'], ['Kumarakom'])).toBe(true);
-  });
-  it('is not new when a trip is active', () => {
-    expect(isNewPlace('Milford Sound', 'trip1', [], [])).toBe(false);
-  });
-  it('is not new when a trip or an earlier entry already uses the name, ignoring case', () => {
-    expect(isNewPlace('fiordland', undefined, ['Fiordland'], [])).toBe(false);
-    expect(isNewPlace(' Kumarakom ', undefined, [], ['kumarakom'])).toBe(false);
-  });
-  it('is not new when cleared', () => {
-    expect(isNewPlace('  ', undefined, [], [])).toBe(false);
   });
 });

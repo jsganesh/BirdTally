@@ -15,11 +15,12 @@ import { SavedToast, type ToastState } from './SavedToast';
 import { SightingSheet } from './SightingSheet';
 import { TodayHeader } from './TodayHeader';
 import { TripLine } from './TripLine';
+import { TripSuggestion } from './TripSuggestion';
 import { capturePhoto, dayLabel, timeOf } from './util';
 import { useVoiceNote } from './useVoiceNote';
 import { useI18n } from '../i18n';
 
-export function Today({ go }: { go: (tab: string, place?: string) => void }) {
+export function Today({ go }: { go: (tab: string) => void }) {
   const settings = useSettings();
   const names = useNames();
   const { t } = useI18n();
@@ -28,26 +29,27 @@ export function Today({ go }: { go: (tab: string, place?: string) => void }) {
   const [asking, setAsking] = useState<string>();
   const [sheet, setSheet] = useState(false);
   const region = useRegion();
+  const { info, taxa } = useTaxonomy();
 
   const activeOuting = useLiveQuery(() => (settings?.activeOutingId ? db.outings.get(settings.activeOutingId) : undefined), [settings?.activeOutingId]);
   const recentRows = useLiveQuery(() => db.sightings.orderBy('observedAt').reverse().limit(400).toArray(), []);
   const tripList = useLiveQuery(async () => {
     const trip = settings?.activeTripId ? await db.trips.get(settings.activeTripId) : undefined;
-    const lists = await Promise.all((trip?.countryCodes ?? []).map((c) => db.tripLists.get(c)));
+    const lists = await Promise.all((trip ? trip.countryCodes : settings?.home?.regions ?? []).map((c) => db.tripLists.get(c)));
     return lists.flatMap((l) => l?.codes ?? []);
-  }, [settings?.activeTripId]);
+  }, [settings?.activeTripId, settings?.home?.regions.join()]);
 
   const todayKey = localDateKey(new Date().toISOString(), currentOffsetMin());
   const live = (recentRows ?? []).filter((s) => !s.deleted);
   const todays = live.filter((s) => localDateKey(s.observedAt, s.utcOffsetMin) === todayKey);
-  const lastFix = live.find((s) => s.tripId === settings?.activeTripId && s.position); // newest first
+  const lastFix = settings?.activeTripId ? live.find((s) => s.tripId === settings.activeTripId && s.position) : undefined; // newest first
+  const homeFix = live.find((s) => s.position); // newest entry with a position
   const pendingCount = live.filter((s) => !s.speciesCode).length;
   const recent = useMemo(() => {
     const seen: string[] = [];
     for (const s of live) if (s.speciesCode && !seen.includes(s.speciesCode)) seen.push(s.speciesCode);
     return seen;
   }, [live]);
-  const { taxa } = useTaxonomy();
   const chips = useMemo(() => {
     const out = recent.slice(0, 12);
     // Fill remaining slots from the downloaded trip list (needs the user's own eBird key).
@@ -96,14 +98,20 @@ export function Today({ go }: { go: (tab: string, place?: string) => void }) {
 
   return (
     <div className="screen">
+      {!info && (
+        <button className="banner" onClick={() => go('trip')}>
+          ⚠ {t('today.noNames')}
+        </button>
+      )}
       <TripLine go={go} />
+      <TripSuggestion go={go} newest={homeFix} />
       {backupDue && (
         <button className="banner" onClick={() => go('setup')}>
           💾 {t('today.backupDue', { count: settings?.entriesSinceBackup ?? 0 })}
         </button>
       )}
 
-      <TodayHeader place={settings?.place} newest={todays[0]} onNewPlace={(place) => go('trip', place)} />
+      <TodayHeader place={settings?.place} newest={todays[0]} />
 
       {lastFix && (
         <RegionNotice position={lastFix.position} what={t('today.lastFix', { name: names.name(lastFix.speciesCode), time: timeOf(lastFix.observedAt, lastFix.utcOffsetMin) })} onSetup={() => go('trip')} />
