@@ -87,7 +87,7 @@ export function Offline({ back }: { back: () => void }) {
 
         <div className="stack" aria-label={t('setup.offlineCheck')}>
           <div style={{ fontWeight: 800 }}>{t('setup.offlineCheck')}</div>
-          <Check ok={!!info} label={info ? t('setup.check.names', { version: info.version, count: info.count, languages: info.locales.join(', ') }) : t('setup.check.noNames')} />
+          <Check ok={!!info} label={info ? t('setup.check.names', { version: String(info.version), count: info.count, languages: info.locales.join(', ') }) : t('setup.check.noNames')} />
           <Check ok={swReady} label={swReady ? (native ? t('setup.check.nativeOffline') : t('setup.check.swReady')) : t('setup.check.swNotReady')} />
           {native ? (
             <Check ok={protectedNow} label={copyLabel(copy, t, locale)} />
