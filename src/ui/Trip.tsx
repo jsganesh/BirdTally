@@ -19,6 +19,7 @@ export function Trip({ back }: { back: () => void }) {
   const [tripName, setTripName] = useState('');
   const [tripRegions, setTripRegions] = useState<string[]>([]);
   const [pending, setPending] = useState<string>();
+  const [round, setRound] = useState(0); // a new form also empties the region field
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   if (!settings) return null;
@@ -32,6 +33,7 @@ export function Trip({ back }: { back: () => void }) {
   const others = live; // every trip can be made active again
 
   const clear = () => {
+    setRound((n) => n + 1);
     setEditing(undefined);
     setTripName('');
     setTripRegions([]);
@@ -52,6 +54,7 @@ export function Trip({ back }: { back: () => void }) {
     if (editing) await updateTrip(editing, { name: tripName.trim(), countryCodes: regions, ...dates });
     else await createTrip(tripName.trim(), regions, dates);
     clear();
+    window.scrollTo(0, 0); // the saved trip shows at the top, as active or planned
   };
   const dates = (trip: TripRecord) =>
     trip.startDate && trip.endDate ? `${dayMonth(trip.startDate, locale)} – ${dayMonth(trip.endDate, locale)}` : trip.startDate ? t('trip.startsOn', { date: dayMonth(trip.startDate, locale) }) : '';
@@ -72,7 +75,7 @@ export function Trip({ back }: { back: () => void }) {
         </label>
       </div>
       <div style={{ fontWeight: 700 }}>{t('trip.regions')}</div>
-      <RegionList key={editing ?? 'new'} codes={tripRegions} onChange={setTripRegions} onPending={setPending} />
+      <RegionList key={`${editing ?? 'new'}-${round}`} codes={tripRegions} onChange={setTripRegions} onPending={setPending} />
       <Hint>{t('trip.regions.hint')}</Hint>
       <button className="btn primary big" disabled={!tripName.trim()} onClick={save}>
         {editing ? t('trip.save') : startDate > today ? t('trip.plan') : t('trip.start')}

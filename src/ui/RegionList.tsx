@@ -5,8 +5,8 @@ import { useI18n } from '../i18n';
 
 /**
  * A list of region codes shown as chips, with the eBird picker (needs the key) and a field for typing a code.
- * A typed code counts even before Add: it is added when the field is left, and `onPending` tells the parent about it
- * so a save button can include it.
+ * A typed code counts even before Add: `onPending` tells the parent about it, so a save button can include it.
+ * (Adding it when the field loses focus would move the save button under the finger as the chip appears.)
  */
 export function RegionList({ codes, onChange, onPending }: { codes: string[]; onChange: (codes: string[]) => void; onPending?: (code: string | undefined) => void }) {
   const { t } = useI18n();
@@ -35,9 +35,6 @@ export function RegionList({ codes, onChange, onPending }: { codes: string[]; on
           placeholder={t('regions.typeCode.placeholder')}
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
-          onBlur={() => {
-            if (typedCode) (add(typedCode), setTyped(''));
-          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.nativeEvent.isComposing && typedCode) (add(typedCode), setTyped(''));
           }}
