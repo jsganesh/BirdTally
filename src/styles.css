@@ -210,9 +210,15 @@ button.link { background: none; border: 0; padding: 0; min-height: 0; font: inhe
 .btn.big { min-height: max(72px, 2.6em); font-size: var(--fs-heading); width: 100%; }
 .btn.small { min-height: max(44px, 2.2em); padding: 4px 12px; font-size: var(--fs-secondary); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+/* A main button that is not ready yet reads as waiting, not as a faded version of itself (muddy in dark mode). */
+.btn.primary:disabled { opacity: 1; background: var(--surface-2); border-color: var(--line); color: var(--muted); }
+/* Four choices in a row (My Birds filters) use the smaller size, so labels like "To identify" stay on one line. */
+.seg:has(> :nth-child(4)) button { font-size: var(--fs-secondary); padding: 0 4px; white-space: nowrap; }
 .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .btn-row .btn { flex-direction: column; gap: 2px; min-height: 76px; padding-inline: 4px; overflow-wrap: normal; font-size: var(--fs-secondary); }
-.btn-row .ico { font-size: 1.5rem; }
+.btn-row .ico { font-size: 1.6rem; display: inline-flex; }
+.icon { display: block; flex: none; }
+.tabs .ico { display: inline-flex; }
 
 /* Outing banner */
 .outing-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

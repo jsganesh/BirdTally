@@ -38,11 +38,13 @@ export function Welcome() {
           </label>
         </section>
         <button className="btn primary big" onClick={() => setStep(1)}>{t('welcome.next')}</button>
+        <button className="link" style={{ alignSelf: 'center', minHeight: 44 }} onClick={skip}>{t('welcome.skip')}</button>
       </div>
     );
 
   return (
     <div className="screen">
+      <button className="btn small" style={{ alignSelf: 'flex-start' }} onClick={() => setStep(0)}>‹ {t('common.back')}</button>
       <h1>{t('welcome.home.title')}</h1>
       <p className="muted" style={{ margin: 0 }}>{t('welcome.home.later')}</p>
       <section className="card stack">

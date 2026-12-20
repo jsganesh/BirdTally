@@ -49,12 +49,12 @@ export function SavedToast({ toast, onUndo, onDetails, onKeep, onHold, onBirding
   );
 }
 
-/** − count + +10 for a flock, right after saving. Present (X) shows as X; the first + makes it 2. */
+/** − count + +10 for a flock, right after saving. Present (X) shows an empty box with "?"; the first + makes it 2. */
 function CountRow({ id, mode, count, onKeep, onHold }: { id: string; mode: string; count?: number; onKeep: () => void; onHold: (on: boolean) => void }) {
   const [typing, setTyping] = useState<string>();
   const cancel = useRef(false);
   const { t } = useI18n();
-  const shown = mode === 'present' ? 'X' : `${mode === 'estimate' ? '~' : ''}${count ?? 1}`;
+  const shown = mode === 'present' ? '' : `${mode === 'estimate' ? '~' : ''}${count ?? 1}`;
   const step = (d: number) => {
     void stepCount(id, d);
     onKeep();
@@ -75,6 +75,7 @@ function CountRow({ id, mode, count, onKeep, onHold }: { id: string; mode: strin
         inputMode="numeric"
         enterKeyHint="done"
         value={typing ?? shown}
+        placeholder="?"
         onFocus={(e) => {
           setTyping(mode === 'present' ? '' : String(count ?? 1));
           onHold(true);
