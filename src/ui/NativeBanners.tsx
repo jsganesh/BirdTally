@@ -45,7 +45,7 @@ export function CopyOfferBanner() {
   };
   return (
     <div className="banner" role="alert" style={{ margin: '10px 16px 0', flexWrap: 'wrap' }}>
-      <span className="grow">
+      <span className="grow" style={{ flexBasis: '14em' }}>
         {t('copy.offer', { when: new Date(offer.savedAt).toLocaleString(locale), count: offer.entries })}
       </span>
       <button className="btn small primary" disabled={busy} onClick={() => choose('restore')}>{t('copy.restore')}</button>
