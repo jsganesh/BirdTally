@@ -19,11 +19,12 @@ import { CopyOfferBanner, IncomingFileBanner } from './ui/NativeBanners';
 import { Notebook } from './ui/Notebook';
 import { GoContext } from './ui/TabLink';
 import { Setup } from './ui/Setup';
+import { Offline } from './ui/Offline';
 import { Trip } from './ui/Trip';
 import { Today } from './ui/Today';
 
-type Tab = 'today' | 'notebook' | 'checklists' | 'setup' | 'trip';
-const TABS: { id: Exclude<Tab, 'trip'>; label: MessageKey; ico: string }[] = [
+type Tab = 'today' | 'notebook' | 'checklists' | 'setup' | 'trip' | 'offline';
+const TABS: { id: Exclude<Tab, 'trip' | 'offline'>; label: MessageKey; ico: string }[] = [
   { id: 'today', label: 'tabs.today', ico: '＋' },
   { id: 'notebook', label: 'tabs.notebook', ico: '☰' },
   { id: 'checklists', label: 'tabs.checklists', ico: '✓' },
@@ -46,6 +47,7 @@ function Shell() {
   const [tab, setTab] = useState<Tab>(() => (location.hash.slice(1) as Tab) || 'today');
   const [offer, setOffer] = useState<boolean | null>(null);
   const [flash, setFlash] = useState(false);
+  const [from, setFrom] = useState<Tab>('today'); // where the Trip and Offline pages go Back to
   const pending = useLiveQuery(() => db.sightings.filter((s) => !s.deleted && !s.speciesCode).count(), []) ?? 0;
   const sightingCount = useLiveQuery(() => db.sightings.count(), []);
   const toReview = useLiveQuery(() => db.outings.filter((o) => !o.deleted && (o.submission === 'draft' || o.submission === 'needs_correction')).count(), []) ?? 0;
@@ -101,6 +103,10 @@ function Shell() {
   if (!settings) return null;
   // New installs see the welcome screens; someone who already has entries never does unless they ask in Settings.
   const welcome = settings.welcomeDone === false || (settings.welcomeDone === undefined && sightingCount === 0);
+  const go = (next: string) => {
+    if (next === 'trip' || next === 'offline') setFrom(tab === 'trip' || tab === 'offline' ? from : tab);
+    setTab(next as Tab);
+  };
   const closeOffer = async (changes: { showHints?: boolean }) => {
     setOffer(false);
     await updateSettings({ ...changes, hintsPageSeen: true });
@@ -130,7 +136,7 @@ function Shell() {
               <button className="btn small" onClick={() => updateServiceWorker(true)}>{t('app.update')}</button>
             </div>
           )}
-          <GoContext.Provider value={(next) => setTab(next as Tab)}>
+          <GoContext.Provider value={go}>
           <main>
             {offer && !welcome && (
               <HintsOffPage
@@ -144,8 +150,9 @@ function Shell() {
               />
             )}
             {welcome && <Welcome />}
-            {!welcome && !offer && tab === 'today' && <Today go={(next) => setTab(next as Tab)} />}
-            {!welcome && !offer && tab === 'trip' && <Trip back={() => setTab('today')} />}
+            {!welcome && !offer && tab === 'today' && <Today go={go} />}
+            {!welcome && !offer && tab === 'trip' && <Trip back={() => setTab(from)} />}
+            {!welcome && !offer && tab === 'offline' && <Offline back={() => setTab(from)} />}
             {!welcome && !offer && tab === 'notebook' && <Notebook />}
             {!welcome && !offer && tab === 'checklists' && <Checklists />}
             {!welcome && !offer && tab === 'setup' && <Setup />}
@@ -155,7 +162,7 @@ function Shell() {
             {TABS.map((item) => {
               const n = item.id === 'notebook' ? pending : item.id === 'checklists' ? toReview : 0;
               return (
-                <button key={item.id} aria-current={tab === item.id || (item.id === 'today' && tab === 'trip') ? 'page' : undefined} onClick={() => setTab(item.id)}>
+                <button key={item.id} aria-current={tab === item.id || (item.id === from && (tab === 'trip' || tab === 'offline')) ? 'page' : undefined} onClick={() => setTab(item.id)}>
                   <span className={`ico ${n ? 'badge' : ''}`} data-n={n || undefined} aria-hidden>
                     {item.ico}
                   </span>

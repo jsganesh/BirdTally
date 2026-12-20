@@ -99,7 +99,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
   return (
     <div className="screen">
       {!info && (
-        <button className="banner" onClick={() => go('trip')}>
+        <button className="banner" onClick={() => go('offline')}>
           ⚠ {t('today.noNames')}
         </button>
       )}

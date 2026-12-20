@@ -8,11 +8,10 @@ BirdTally opens with two short welcome screens. The first sets the app language,
 
 At home there is nothing to start. A trip is for places outside your home regions.
 
-1. Open **Settings › Trips and offline downloads** (or tap the trip line on Today while a trip is active). This is the **Trip** page.
-2. Under **Prepare for offline birding**, tick your name languages (for example te reo Māori, or the language of the country you're visiting). Then tap **Download species names**.
-3. Check that the **Offline check** shows ✓ for *Species names* and *App saved for offline use*.
-4. Under **Start a trip**, give the trip a name, dates and the regions you may pass through, then tap **Start trip**. New entries are tagged with it, and Today shows "Day 2 of 5". The trip ends by itself after its last day, or tap **End trip**.
-5. Optional: choose regions from eBird's lists once your eBird key is saved (see the **Regional species list** section), and follow its steps to get your own free eBird key. After that every region's species list downloads by itself when you are online.
+1. Open **Settings › Offline downloads** (or tap the yellow "Species names not downloaded" line on Today). This is the **Offline** page.
+2. Tick your name languages (for example te reo Māori, or the language of the country you're visiting). Then tap **Download species names**.
+3. Check that the **Offline check** shows ✓ for *Species names* and *App saved for offline use*. Optional: choose regions from eBird's lists once your eBird key is saved (see **Regional species list**, with steps to get your own free key).
+4. Open **Settings › Trips**. Under **Start a trip**, give the trip a name, dates and the regions you may pass through, then tap **Start trip**. New entries are tagged with it, and Today shows "Day 2 of 5". The trip ends by itself after its last day, or tap **End trip**.
 
 BirdTally may suggest a trip when your newest bird is outside your home regions ("Start a trip?"), and may suggest making a region you keep travelling to a home region. Both are quiet lines you can dismiss with **Not now**.
 
@@ -98,7 +97,7 @@ With a history: a new species gets ★ by itself, birds on your life list rank f
 ### In the iPhone app
 
 - The app keeps an **automatic copy** of your notebook, in the same format as a backup file, in **Files › On My iPhone › BirdTally › Automatic copy**. It is updated 20 seconds after your last change and whenever you leave the app, and the one before it is kept too. **Settings** shows when it was last saved.
-- If iOS ever clears the app's storage to free space, BirdTally opens with an empty notebook and offers the automatic copy back: **Restore it**, or **Start empty, keep the copy** (the copy is kept under a new name). Download species names again on the Trip page afterwards.
+- If iOS ever clears the app's storage to free space, BirdTally opens with an empty notebook and offers the automatic copy back: **Restore it**, or **Start empty, keep the copy** (the copy is kept under a new name). Download species names again on the Offline page afterwards.
 - The automatic copy is part of your iPhone's own backup (iCloud or computer), but it is lost if you delete the app or lose the phone, so still save backup files somewhere else. Like backup files, it leaves out your eBird history and your eBird key.
 - To merge a backup or trip file from AirDrop, Files or Mail, open it and choose BirdTally (in the share menu if it does not open directly). A note at the top of the screen says what was merged.
 
