@@ -30,7 +30,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
   const [asking, setAsking] = useState<string>();
   const [sheet, setSheet] = useState(false);
   const region = useRegion();
-  const { info, taxa } = useTaxonomy();
+  const { info, taxa, loading } = useTaxonomy();
 
   const activeOuting = useLiveQuery(() => (settings?.activeOutingId ? db.outings.get(settings.activeOutingId) : undefined), [settings?.activeOutingId]);
   const recentRows = useLiveQuery(() => db.sightings.orderBy('observedAt').reverse().limit(400).toArray(), []);
@@ -99,7 +99,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
 
   return (
     <div className="screen">
-      {!info && (
+      {!loading && !info && (
         <button className="banner" onClick={() => go('offline')}>
           ⚠ {t('today.noNames')}
         </button>
