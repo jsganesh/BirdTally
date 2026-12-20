@@ -196,7 +196,7 @@ export const en = {
   'key.step1': "Sign in at ebird.org (or create a free account).",
   'key.step2': "Open the {link}, fill in the short form and accept eBird’s terms. eBird then shows your key.",
   'key.step2.link': "eBird key page",
-  'key.step3': "Copy the key and paste it below. The key is used to link with eBird and does not get backed up or uploaded anywhere else.",
+  'key.step3': "Copy the key and paste it below. The key is used to link with eBird and does not get backed up or uploaded anywhere else. Keep the key safe and private in another location.",
   'key.saved': "Saved {count} species for {regions}. Unusual-bird warnings are on.",
   'key.status.noRegion': "Off: add a region first.",
   'key.status.noList': "Off: no species list yet for {regions}.",

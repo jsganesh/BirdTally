@@ -206,7 +206,7 @@ export const messages: Catalog<MessageKey> = {
   'key.step1': 'Connectez-vous sur ebird.org (ou créez un compte gratuit).',
   'key.step2': 'Ouvrez la {link}, remplissez le court formulaire et acceptez les conditions d’eBird. eBird affiche alors votre clé.',
   'key.step2.link': 'page des clés eBird',
-  'key.step3': 'Copiez la clé et collez-la ci-dessous. La clé sert à se connecter à eBird et n’est ni sauvegardée ni envoyée ailleurs.',
+  'key.step3': 'Copiez la clé et collez-la ci-dessous. La clé sert à se connecter à eBird et n’est ni sauvegardée ni envoyée ailleurs. Conservez la clé en lieu sûr et privé, ailleurs.',
   'key.saved': '{count} espèces enregistrées pour {regions}. Les alertes sur les oiseaux inhabituels sont actives.',
   'key.status.noRegion': "Désactivé : ajoutez d’abord une région.",
   'key.status.noList': 'Désactivé : pas encore de liste d’espèces pour {regions}.',
