@@ -68,7 +68,10 @@ export function Setup() {
         <h2>{t('home.title')}</h2>
         <Hint>{t('home.hint')}</Hint>
         <RegionList codes={settings.home?.regions ?? []} onChange={(regions) => setHome(regions)} />
-        <button className="btn" onClick={() => go('trip')}>{t('home.openTrip')}</button>
+        <div className="row wrap">
+          <button className="btn" onClick={() => go('trip')}>{t('home.openTrip')}</button>
+          <button className="btn" onClick={() => go('offline')}>{t('home.openOffline')}</button>
+        </div>
       </section>
 
       <section className="card stack">
