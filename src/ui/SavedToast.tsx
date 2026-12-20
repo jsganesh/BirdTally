@@ -83,7 +83,7 @@ function CountRow({ id, mode, count, onKeep, onHold }: { id: string; mode: strin
         onChange={(e) => setTyping(e.target.value.replace(/[^0-9]/g, ''))}
         onBlur={done}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur();
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.currentTarget.blur();
           else if (e.key === 'Escape') {
             cancel.current = true;
             e.currentTarget.blur();

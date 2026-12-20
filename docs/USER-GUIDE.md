@@ -11,7 +11,7 @@ At home there is nothing to start. A trip is for places outside your home region
 1. Open **Settings › Offline downloads** (or tap the yellow "Species names not downloaded" line on Today). This is the **Offline** page.
 2. Tick your name languages (for example te reo Māori, or the language of the country you're visiting). Then tap **Download species names**.
 3. Check that the **Offline check** shows ✓ for *Species names* and *App saved for offline use*. Optional: choose regions from eBird's lists once your eBird key is saved (see **Regional species list**, with steps to get your own free key).
-4. Open **Settings › Trips**. Under **Start a trip**, give the trip a name, dates and the regions you may pass through, then tap **Start trip**. New entries are tagged with it, and Today shows "Day 2 of 5". The trip ends by itself after its last day, or tap **End trip**.
+4. Open **Settings › Trips**. Under **Start a trip**, give the trip a name, dates and the regions you may pass through, then tap **Start trip**. New entries are tagged with it, and Today shows "Day 2 of 5". A trip whose first day is still ahead is saved under **Planned trips** and starts by itself on that day, so birds you log at home before then stay out of it. The trip ends by itself after its last day, or tap **End trip**. Tap **Edit** to change a trip's name, dates or regions. If you pick an ended trip again under **Go back to an earlier trip** (to add late entries), it stays active until you end it.
 
 BirdTally may suggest a trip when your newest bird is outside your home regions ("Start a trip?"), and may suggest making a region you keep travelling to a home region. Both are quiet lines you can dismiss with **Not now**.
 

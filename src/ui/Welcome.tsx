@@ -4,6 +4,7 @@ import { setHome, updateSettings } from '../store';
 import { AppLanguage } from './AppLanguage';
 import { RegionKeyGuide } from './RegionKeyGuide';
 import { RegionList } from './RegionList';
+import { addCode } from '../core/home';
 import { useSettings } from './hooks';
 import { useI18n } from '../i18n';
 
@@ -13,6 +14,7 @@ export function Welcome() {
   const { t } = useI18n();
   const [step, setStep] = useState(0);
   const [regions, setRegions] = useState<string[]>([]);
+  const [pending, setPending] = useState<string>();
   if (!settings) return null;
   const skip = () => updateSettings({ welcomeDone: true });
 
@@ -44,7 +46,7 @@ export function Welcome() {
       <h1>{t('welcome.home.title')}</h1>
       <p className="muted" style={{ margin: 0 }}>{t('welcome.home.later')}</p>
       <section className="card stack">
-        <RegionList codes={regions} onChange={setRegions} />
+        <RegionList codes={regions} onChange={setRegions} onPending={setPending} />
       </section>
       <p className="muted small" style={{ margin: 0 }}>{t('welcome.home.note')}</p>
       <details className="card">
@@ -53,7 +55,7 @@ export function Welcome() {
           <RegionKeyGuide regions={regions} tripKey="welcome" />
         </div>
       </details>
-      <button className="btn primary big" disabled={regions.length === 0} onClick={() => setHome(regions)}>{t('welcome.home.save')}</button>
+      <button className="btn primary big" disabled={regions.length === 0 && !pending} onClick={() => setHome(pending ? addCode(regions, pending) : regions)}>{t('welcome.home.save')}</button>
       <button className="link" style={{ alignSelf: 'center', minHeight: 44 }} onClick={skip}>{t('welcome.skip')}</button>
     </div>
   );
