@@ -91,6 +91,7 @@ function Shell() {
         if (++tries < 20) timer = window.setTimeout(look, 50);
         return;
       }
+      el.closest('details')?.setAttribute('open', '');
       el.scrollIntoView({ block: 'center' });
       el.classList.add('flash');
       timer = window.setTimeout(() => el.classList.remove('flash'), 2500);
