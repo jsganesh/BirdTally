@@ -117,6 +117,7 @@ export const messages: Catalog<MessageKey> = {
   'setup.privacy': 'Datenschutz',
   'setup.support': 'Hilfe',
   'setup.license': 'MIT-Lizenz',
+  'setup.version': "Version {version}",
   'setup.copy.error': 'Automatische Kopie konnte nicht gespeichert werden: {error}',
   'setup.copy.waiting': 'Automatische Kopie wartet: wiederherstellen oder beiseitelegen (oben auf dem Bildschirm)',
   'setup.copy.saved': 'Automatische Kopie gespeichert {when}',

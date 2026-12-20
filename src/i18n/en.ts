@@ -119,6 +119,7 @@ export const en = {
   'setup.privacy': "Privacy",
   'setup.support': "Support",
   'setup.license': "MIT license",
+  'setup.version': "Version {version}",
   'setup.copy.error': "Automatic copy could not be saved: {error}",
   'setup.copy.waiting': "Automatic copy waiting: restore it or set it aside (top of the screen)",
   'setup.copy.saved': "Automatic copy saved {when}",

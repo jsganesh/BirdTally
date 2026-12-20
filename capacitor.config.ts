@@ -5,10 +5,9 @@ const config: CapacitorConfig = {
   appId: 'com.clicksbyg.birdtally',
   appName: 'BirdTally',
   webDir: 'dist-native',
-  backgroundColor: '#141614',
   ios: {
-    // Matches the theme colour, so there is no white flash before the page paints.
-    backgroundColor: '#141614',
+    // No fixed background colour: the web view then uses the system background, white in light mode and black in
+    // dark mode, like the launch screen, so neither mode flashes the other's colour before the page paints.
     // The page already pads for the notch and home bar with env(safe-area-inset-*).
     contentInset: 'never'
   }

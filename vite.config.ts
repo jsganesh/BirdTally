@@ -2,6 +2,10 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
+
+// Shown at the bottom of Settings in the web app. The iOS app shows its own version and build number instead.
+const VERSION: string = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 
 const POLICY = [
   "default-src 'self'",
@@ -25,6 +29,7 @@ const csp = (): Plugin => ({
 // works offline without a service worker, and WKWebView does not run service workers for the app's own pages.
 export default defineConfig(({ mode }) => ({
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(VERSION) },
   plugins: [
     react(),
     csp(),
