@@ -227,7 +227,7 @@ export const messages: Catalog<MessageKey> = {
   'regionNotice.text': '{what} liegt außerhalb von {region}, der Region dieser Reise, daher passen die Warnungen bei ungewöhnlichen Vögeln vielleicht nicht zu deinem Standort. Prüfe die Regionscodes der Reise und die Länder- und Bundesland-Codes dieser Liste.',
   'regionNotice.textSetup': '{what} liegt außerhalb von {region}, der Region dieser Reise, daher passen die Warnungen bei ungewöhnlichen Vögeln vielleicht nicht zu deinem Standort. Prüfe die Regionscodes der Reise im Reiter Reise und die Länder- und Bundesland-Codes dieser Liste.',
   'regionNotice.openSetup': 'Reise öffnen',
-  'regions.tipKey': 'Tipp: Speichere deinen eBird-Schlüssel (Schritt unten), um Regionen aus einer Liste zu wählen, statt Codes zu tippen.',
+  'regions.tipKey': 'Tipp: Speichere deinen eBird-Schlüssel auf der Seite Offline, um Regionen aus einer Liste zu wählen, statt Codes zu tippen.',
   'regions.offline': 'Verbinde dich mit dem Internet, um Regionen aus einer Liste zu wählen, oder tippe die Codes.',
   'regions.countryError': 'Die Länderliste konnte nicht geladen werden: {error}. Du kannst die Regionscodes weiterhin selbst eingeben.',
   'common.tryAgain': 'Erneut versuchen',
