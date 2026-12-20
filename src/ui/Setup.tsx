@@ -1,5 +1,6 @@
+import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import {
   buildBackup,
   importFile,
@@ -157,7 +158,21 @@ export function Setup() {
           <a href="https://clicksbyg.com/birdtally/support/" target="_blank" rel="noreferrer">{t('setup.support')}</a>
           <a href="https://github.com/jsganesh/BirdTally/blob/main/LICENSE" target="_blank" rel="noreferrer">{t('setup.license')}</a>
         </div>
+        <AppVersion />
       </section>
     </div>
   );
+}
+
+/** "Version 1.0 (3)" in the iOS app, "Version 0.1.0" on the web: so Support can tell which build someone has. */
+function AppVersion() {
+  const { t } = useI18n();
+  const [version, setVersion] = useState(Capacitor.isNativePlatform() ? '' : __APP_VERSION__);
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    App.getInfo()
+      .then((info) => setVersion(`${info.version} (${info.build})`))
+      .catch(() => undefined);
+  }, []);
+  return version ? <div>{t('setup.version', { version })}</div> : null;
 }
