@@ -46,7 +46,7 @@ export function Welcome() {
       <section className="card stack">
         <RegionList codes={regions} onChange={setRegions} />
       </section>
-      <div className="banner info">{t('welcome.home.note')}</div>
+      <p className="muted small" style={{ margin: 0 }}>{t('welcome.home.note')}</p>
       <details className="card">
         <summary style={{ fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' }}>{t('trip.regionalList')}</summary>
         <div style={{ marginTop: 12 }}>

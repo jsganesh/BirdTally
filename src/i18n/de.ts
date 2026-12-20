@@ -214,7 +214,7 @@ export const messages: Catalog<MessageKey> = {
   'key.title': 'Bei ungewöhnlichen Vögeln warnen (optional)',
   'key.savedKey': 'eBird-Schlüssel gespeichert. Er gilt für jede Reise.',
   'key.change': 'Schlüssel ändern',
-  'key.intro': "BirdTally fragt „Bist du sicher?“, bevor du einen Vogel erfasst, der in der Region deiner Reise nie gemeldet wurde. Dafür brauchst du deinen eigenen kostenlosen eBird-Schlüssel, einmal online eingerichtet. Die Artenliste jeder Reise lädt sich danach von selbst.",
+  'key.intro': "BirdTally fragt bei dir nach, bevor ein für die Region ungewöhnlicher Vogel erfasst wird. Hol dir deinen kostenlosen eBird-Schlüssel (Anleitung unten), um diese optionale Funktion einzurichten.",
   'key.field': 'Dein eBird-Schlüssel',
   'key.accepted': 'eBird hat deinen Schlüssel akzeptiert.',
   'key.checking': 'Schlüssel wird bei eBird geprüft…',

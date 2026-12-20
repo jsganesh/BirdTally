@@ -204,7 +204,7 @@ export const en = {
   'key.title': "Warn about unusual birds (optional)",
   'key.savedKey': "eBird key saved. It works for every trip.",
   'key.change': "Change key",
-  'key.intro': "BirdTally asks “are you sure?” before you record a bird never reported in your trip’s region. Needs your own free eBird key, set up once online. Each trip’s species list then downloads by itself.",
+  'key.intro': "BirdTally checks with you before recording an unusual bird for the region. Get your free eBird key (instructions below) to set up this optional feature.",
   'key.field': "Your eBird key",
   'key.accepted': "eBird accepted your key.",
   'key.checking': "Checking your key with eBird…",
