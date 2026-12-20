@@ -207,6 +207,12 @@ export interface Settings {
   welcomeDone?: boolean;
   /** The person said "Not now" to a trip suggestion at this time; only a later entry outside home asks again. */
   suggestDismissedAt?: string;
+  /**
+   * What the dates have done to each trip, so each happens once: 'planned' (made for a later start, not active yet),
+   * 'started' (made active on its first day), 'ended' (ended after its last day). A choice made afterwards stands.
+   * Kept on this device only.
+   */
+  tripDates?: Record<string, 'planned' | 'started' | 'ended'>;
   /** The person said "Not now" to making a frequently visited region a home region. */
   homeSuggestDismissedAt?: string;
   /** Copied onto new entries until changed. Kept on this device only. */
