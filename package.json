@@ -12,7 +12,8 @@
     "typecheck": "tsc -b",
     "build:native": "tsc -b && vite build --mode native --outDir dist-native",
     "ios:sync": "npm run build:native && cap sync ios",
-    "ios:open": "cap open ios"
+    "ios:open": "cap open ios",
+    "regions": "node scripts/region-names.mjs"
   },
   "dependencies": {
     "@capacitor/app": "9.0.2",
@@ -33,6 +34,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "fake-indexeddb": "6.2.9",
+    "iso-3166": "4.4.0",
     "typescript": "7.0.2",
     "vite": "8.4.2",
     "vite-plugin-pwa": "2.0.0",

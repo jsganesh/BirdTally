@@ -2,7 +2,7 @@
 
 ## First launch
 
-BirdTally opens with two short welcome screens. The first sets the app language, distance units and hints. The second asks for your **home**: the country and areas you usually bird in (for example `NZ-AUK` and `NZ-WKO`), including places a day trip away. Both can be skipped. Home only decides which regional bird lists to download; it is never shared, and BirdTally does not use GPS to find it. Change it any time in **Settings › Home**, or see the welcome screens again at the bottom of Settings.
+BirdTally opens with two short welcome screens. The first sets the app language, distance units and hints. The second asks for your **home**: the country and areas you usually bird in, including places a day trip away. Search by name (`auck` finds Auckland, New Zealand) or type an eBird code such as `NZ-AUK`; the list of countries and areas works offline. Both can be skipped. Home only decides which regional bird lists to download; it is never shared, and BirdTally does not use GPS to find it. Change it any time in **Settings › Home**, or see the welcome screens again at the bottom of Settings.
 
 ## Before a trip (on Wi-Fi, about 2 minutes)
 
