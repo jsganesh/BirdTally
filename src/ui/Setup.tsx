@@ -97,8 +97,9 @@ export function Setup() {
 
       <HistoryCard />
 
-      <section className="card stack">
-        <h2>{t('setup.prefs.title')}</h2>
+      <details className="card">
+        <summary style={{ fontWeight: 700, fontSize: '1.17em', minHeight: 44, display: 'flex', alignItems: 'center' }}>{t('setup.prefs.title')}</summary>
+        <div className="stack" style={{ marginTop: 12 }}>
         <label className="field">
           {t('setup.prefs.deviceName')}
           <DraftField stored={settings.deviceName} onSave={(v) => updateSettings({ deviceName: v || 'Device' })} />
@@ -137,7 +138,8 @@ export function Setup() {
           {t('setup.prefs.observers')}
           <DraftField inputMode="numeric" stored={String(settings.defaultObservers)} onSave={(v) => updateSettings({ defaultObservers: Math.max(1, parseInt(v, 10) || 1) })} />
         </label>
-      </section>
+      </div>
+      </details>
 
       <button className="link" style={{ alignSelf: 'flex-start', minHeight: 44 }} onClick={() => updateSettings({ welcomeDone: false })}>{t('home.showWelcome')}</button>
 
