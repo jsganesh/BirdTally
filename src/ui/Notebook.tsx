@@ -125,7 +125,7 @@ export function Notebook() {
                       <span className="sub" style={{ display: 'block' }}>
                         {[
                           names.alt(s.speciesCode),
-                          s.countMode === 'present' ? 'X' : `${s.countMode === 'estimate' ? '~' : ''}${s.count}`,
+                          s.countMode === 'present' ? t('count.notCounted') : `${s.countMode === 'estimate' ? '~' : ''}${s.count}`,
                           s.place,
                           o ? (o.locationName && o.locationName !== s.place ? o.locationName : t('notebook.inChecklist')) : t('notebook.notInChecklist'),
                           o?.ebirdChecklistId,

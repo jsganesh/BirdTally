@@ -22,13 +22,14 @@ import { Setup } from './ui/Setup';
 import { Offline } from './ui/Offline';
 import { Trip } from './ui/Trip';
 import { Today } from './ui/Today';
+import { Icon, type IconName } from './ui/Icon';
 
 type Tab = 'today' | 'notebook' | 'checklists' | 'setup' | 'trip' | 'offline';
-const TABS: { id: Exclude<Tab, 'trip' | 'offline'>; label: MessageKey; ico: string }[] = [
-  { id: 'today', label: 'tabs.today', ico: '＋' },
-  { id: 'notebook', label: 'tabs.notebook', ico: '☰' },
-  { id: 'checklists', label: 'tabs.checklists', ico: '✓' },
-  { id: 'setup', label: 'tabs.setup', ico: '⚙' }
+const TABS: { id: Exclude<Tab, 'trip' | 'offline'>; label: MessageKey; ico: IconName }[] = [
+  { id: 'today', label: 'tabs.today', ico: 'add' },
+  { id: 'notebook', label: 'tabs.notebook', ico: 'notebook' },
+  { id: 'checklists', label: 'tabs.checklists', ico: 'checklist' },
+  { id: 'setup', label: 'tabs.setup', ico: 'settings' }
 ];
 
 export function App() {
@@ -119,9 +120,14 @@ function Shell() {
         <div className="app">
           <header className="topbar">
             <span className="brand grow">BirdTally</span>
-            <span className={`pill ${online ? 'online' : 'offline'}`} role="status">
-              <span className="dot" aria-hidden />
-              {online ? t('app.online') : t('app.offline')}
+            {/* The app works the same offline; only say so when it is offline. */}
+            <span role="status">
+              {!online && (
+                <span className="pill offline">
+                  <span className="dot" aria-hidden />
+                  {t('app.offline')}
+                </span>
+              )}
             </span>
           </header>
           <FailureBanner />
@@ -165,7 +171,7 @@ function Shell() {
               return (
                 <button key={item.id} aria-current={tab === item.id || (item.id === from && (tab === 'trip' || tab === 'offline')) ? 'page' : undefined} onClick={() => setTab(item.id)}>
                   <span className={`ico ${n ? 'badge' : ''}`} data-n={n || undefined} aria-hidden>
-                    {item.ico}
+                    <Icon name={item.ico} />
                   </span>
                   {t(item.label)}
                   {n ? <span className="visually-hidden"> ({n})</span> : null}

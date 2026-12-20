@@ -19,6 +19,7 @@ import { TripSuggestion } from './TripSuggestion';
 import { capturePhoto, dayLabel, timeOf } from './util';
 import { useVoiceNote } from './useVoiceNote';
 import { useI18n } from '../i18n';
+import { Icon } from './Icon';
 
 export function Today({ go }: { go: (tab: string) => void }) {
   const settings = useSettings();
@@ -148,14 +149,14 @@ export function Today({ go }: { go: (tab: string) => void }) {
 
       <div className="btn-row">
         <button className="btn" onClick={voice.toggle} aria-pressed={voice.recording} style={voice.recording ? { borderColor: 'var(--error)', color: 'var(--error)' } : undefined}>
-          <span className="ico">{voice.recording ? '■' : '🎙'}</span>
+          <span className="ico"><Icon name={voice.recording ? 'stop' : 'mic'} /></span>
           {voice.recording ? t('today.stopVoice', { seconds: voice.secs }) : t('today.voice')}
         </button>
         <button className="btn" onClick={photo}>
-          <span className="ico">📷</span>{t('today.photo')}
+          <span className="ico"><Icon name="camera" /></span>{t('today.photo')}
         </button>
         <button className="btn" onClick={unknown}>
-          <span className="ico">?</span>{t('today.unknown')}
+          <span className="ico"><Icon name="unknown" /></span>{t('today.unknown')}
         </button>
       </div>
 
@@ -203,7 +204,7 @@ export function Today({ go }: { go: (tab: string) => void }) {
                   </span>
                   <span className="sub" style={{ display: 'block' }}>
                     {[
-                      s.countMode === 'present' ? 'X' : `${s.countMode === 'estimate' ? '~' : ''}${s.count}`,
+                      s.countMode === 'present' ? t('count.notCounted') : `${s.countMode === 'estimate' ? '~' : ''}${s.count}`,
                       s.detection === 'heard' ? t('today.heard') : '',
                       s.mediaIds.length ? t('today.media', { count: s.mediaIds.length }) : '',
                       s.positionStatus === 'ok' ? '' : s.positionStatus === 'pending' ? 'GPS…' : t('review.entryNoGps'),

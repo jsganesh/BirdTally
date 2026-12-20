@@ -40,15 +40,19 @@ export function Checklists() {
     [t('checklists.submitted'), outings.filter((o) => o.submission === 'submitted')]
   ];
 
+  const anyReady = outings.some((o) => o.submission === 'ready');
+
   return (
     <div className="screen">
       <div className="section-title">
         <h1>{t('tabs.checklists')}</h1>
-        <button className="btn small primary" onClick={() => setExporting(true)} disabled={!outings.some((o) => o.submission === 'ready')}>
-          {t('checklists.export')}
-        </button>
+        {anyReady && (
+          <button className="btn small primary" onClick={() => setExporting(true)}>
+            {t('checklists.export')}
+          </button>
+        )}
       </div>
-      <Hint>{t('checklists.export.hint')}</Hint>
+      {anyReady ? <Hint>{t('checklists.export.hint')}</Hint> : <div className="muted small">{t('checklists.export.none')}</div>}
 
       {proposals.length > 0 && (
         <section className="stack">
@@ -64,10 +68,12 @@ export function Checklists() {
                 <div className="row">
                   <div className="grow">
                     <div style={{ fontWeight: 800 }}>
-                      {dayLabel(p.firstAt, p.utcOffsetMin)} · {timeOf(p.firstAt, p.utcOffsetMin)}–{timeOf(p.lastAt, p.utcOffsetMin)}
+                      {dayLabel(p.firstAt, p.utcOffsetMin)} · {timeOf(p.firstAt, p.utcOffsetMin)}
+                      {timeOf(p.lastAt, p.utcOffsetMin) !== timeOf(p.firstAt, p.utcOffsetMin) && `–${timeOf(p.lastAt, p.utcOffsetMin)}`}
                     </div>
                     <div className="muted small">
-                      {t('checklists.proposal', { entries: list.length, species, reason: t(p.why.key, p.why.vars) })}
+                      {/* Why the group starts here matters only when it splits from earlier birds. */}
+                      {[t('checklists.proposal', { entries: list.length, species }), p.why.key === 'proposal.first' ? '' : t(p.why.key, p.why.vars)].filter(Boolean).join(' · ')}
                     </div>
                   </div>
                   <button className="btn primary small" onClick={() => confirmProposal(p)}>
