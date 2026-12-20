@@ -2,7 +2,6 @@ import { Hint } from './Hint';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
 import { missingRegions, regionsToFetch } from '../core/region';
-import type { Trip } from '../core/types';
 import { db } from '../db';
 import { cleanApiKey, downloadRegionList, updateSettings } from '../store';
 import { DraftField } from './DraftField';
@@ -24,7 +23,7 @@ const steps = (t: T) => (
  * The optional step that turns on unusual-bird warnings. The key is set up once; after that each trip
  * region needs only its list, which downloads by itself when the device is online.
  */
-export function RegionKeyGuide({ trips }: { trips: Trip[] }) {
+export function RegionKeyGuide({ regions, tripKey }: { regions: string[]; tripKey?: string }) {
   const settings = useSettings();
   const { t } = useI18n();
   const online = useOnline();
@@ -35,8 +34,6 @@ export function RegionKeyGuide({ trips }: { trips: Trip[] }) {
   const [changing, setChanging] = useState(false);
   const tried = useRef('');
   const key = settings?.ebirdApiKey;
-  const trip = trips.find((tr) => tr.id === settings?.activeTripId);
-  const regions = trip?.countryCodes ?? [];
   const missing = missingRegions(regions, lists.map((l) => l.key));
   const toFetch = regionsToFetch(regions, lists); // also lists saved before bounding boxes existed
 
@@ -54,7 +51,7 @@ export function RegionKeyGuide({ trips }: { trips: Trip[] }) {
 
   // Once per trip and set of regions to fetch, so a refused key or a bad code is not retried in a loop.
   useEffect(() => {
-    const signature = `${trip?.id}:${toFetch.join()}`;
+    const signature = `${tripKey}:${toFetch.join()}`;
     if (!key || !online || !toFetch.length || busy || tried.current === signature) return;
     tried.current = signature;
     void download(toFetch);

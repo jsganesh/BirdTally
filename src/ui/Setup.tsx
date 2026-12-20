@@ -1,16 +1,19 @@
 import { Capacitor } from '@capacitor/core';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import {
   buildBackup,
   importFile,
   markBackedUp,
   MAX_IMPORT_BYTES,
+  setHome,
   updateSettings,
   type ImportSummary
 } from '../store';
 import { hintsOn } from '../core/hints';
 import { spellingOf } from '../core/spelling';
 import { Hint } from './Hint';
+import { RegionList } from './RegionList';
+import { GoContext } from './TabLink';
 import { useSettings } from './hooks';
 import { AppLanguage } from './AppLanguage';
 import { Conflicts } from './Conflicts';
@@ -27,6 +30,7 @@ export function Setup() {
   const native = Capacitor.isNativePlatform();
   const copy = useCopyStatus();
   const [importMsg, setImportMsg] = useState<string>();
+  const go = useContext(GoContext);
 
   if (!settings) return null;
   const spelling = spellingOf(settings.spelling, navigator.language);
@@ -59,6 +63,13 @@ export function Setup() {
   return (
     <div className="screen">
       <h1>{t('tabs.setup')}</h1>
+
+      <section className="card stack">
+        <h2>{t('home.title')}</h2>
+        <Hint>{t('home.hint')}</Hint>
+        <RegionList codes={settings.home?.regions ?? []} onChange={(regions) => setHome(regions)} />
+        <button className="btn" onClick={() => go('trip')}>{t('home.openTrip')}</button>
+      </section>
 
       <section className="card stack">
         <h2>{t('setup.backup.title')}</h2>
@@ -125,6 +136,8 @@ export function Setup() {
           <DraftField inputMode="numeric" stored={String(settings.defaultObservers)} onSave={(v) => updateSettings({ defaultObservers: Math.max(1, parseInt(v, 10) || 1) })} />
         </label>
       </section>
+
+      <button className="link" style={{ alignSelf: 'flex-start', minHeight: 44 }} onClick={() => updateSettings({ welcomeDone: false })}>{t('home.showWelcome')}</button>
 
       <section className="stack small muted">
         <div>

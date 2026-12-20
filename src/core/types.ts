@@ -201,6 +201,14 @@ export interface Settings {
   /** US or UK spelling of the app's own words. Unset: follows the device language. */
   spelling?: 'us' | 'uk';
   ebirdApiKey?: string;
+  /** The regions the person usually birds in. Absent until set, or skipped. Kept on this device only. */
+  home?: { regions: string[] };
+  /** The welcome screens were finished or skipped. Absent on a fresh install. */
+  welcomeDone?: boolean;
+  /** The person said "Not now" to a trip suggestion at this time; only a later entry outside home asks again. */
+  suggestDismissedAt?: string;
+  /** The person said "Not now" to making a frequently visited region a home region. */
+  homeSuggestDismissedAt?: string;
   /** Copied onto new entries until changed. Kept on this device only. */
   place?: CurrentPlace;
   /** Present once an eBird history file has been imported. Not part of backups: eBird can send it again. */

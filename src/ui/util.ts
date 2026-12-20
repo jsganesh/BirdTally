@@ -15,6 +15,12 @@ export function dayLabel(iso: string, offset: number) {
   return dt.toLocaleDateString(language(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
+/** A YYYY-MM-DD day as a short day and month, e.g. 20 Dec. */
+export function dayMonth(key: string, locale: string) {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+}
+
 /** Save a file: share sheet on phones (AirDrop, Files, email), download elsewhere. */
 export async function saveFile(name: string, data: string | Blob, mime: string): Promise<'shared' | 'downloaded'> {
   // In the iOS app the web share sheet cannot be relied on for files, so use the native one.

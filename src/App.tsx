@@ -8,7 +8,9 @@ import type { MessageKey } from './i18n/en';
 import { Checklists } from './ui/Checklists';
 import { HintsContext } from './ui/Hint';
 import { hintsOn, shouldOfferHintsOff } from './core/hints';
-import { recordAppUse, updateSettings } from './store/settings';
+import { endExpiredTrip, recordAppUse, updateSettings } from './store/settings';
+import { localToday } from './core/home';
+import { Welcome } from './ui/Welcome';
 import { HintsOffPage } from './ui/HintsOffPage';
 import { spellingOf } from './core/spelling';
 import { FailureBanner } from './ui/FailureBanner';
@@ -44,8 +46,8 @@ function Shell() {
   const [tab, setTab] = useState<Tab>(() => (location.hash.slice(1) as Tab) || 'today');
   const [offer, setOffer] = useState<boolean | null>(null);
   const [flash, setFlash] = useState(false);
-  const [newPlace, setNewPlace] = useState<string>();
   const pending = useLiveQuery(() => db.sightings.filter((s) => !s.deleted && !s.speciesCode).count(), []) ?? 0;
+  const sightingCount = useLiveQuery(() => db.sightings.count(), []);
   const toReview = useLiveQuery(() => db.outings.filter((o) => !o.deleted && (o.submission === 'draft' || o.submission === 'needs_correction')).count(), []) ?? 0;
   const {
     needRefresh: [needRefresh],
@@ -63,6 +65,9 @@ function Shell() {
   }, [settings?.theme]);
 
   const loaded = !!settings;
+  useEffect(() => {
+    if (loaded) void endExpiredTrip(localToday());
+  }, [loaded]);
   useEffect(() => {
     if (!loaded || offer !== null) return;
     void (async () => {
@@ -94,6 +99,8 @@ function Shell() {
   }, [flash, tab]);
 
   if (!settings) return null;
+  // New installs see the welcome screens; someone who already has entries never does unless they ask in Settings.
+  const welcome = settings.welcomeDone === false || (settings.welcomeDone === undefined && sightingCount === 0);
   const closeOffer = async (changes: { showHints?: boolean }) => {
     setOffer(false);
     await updateSettings({ ...changes, hintsPageSeen: true });
@@ -123,9 +130,9 @@ function Shell() {
               <button className="btn small" onClick={() => updateServiceWorker(true)}>{t('app.update')}</button>
             </div>
           )}
-          <GoContext.Provider value={(next) => (setNewPlace(undefined), setTab(next as Tab))}>
+          <GoContext.Provider value={(next) => setTab(next as Tab)}>
           <main>
-            {offer && (
+            {offer && !welcome && (
               <HintsOffPage
                 onTurnOff={() => void closeOffer({ showHints: false })}
                 onSetup={() => {
@@ -136,18 +143,19 @@ function Shell() {
                 onKeep={() => void closeOffer({})}
               />
             )}
-            {!offer && tab === 'today' && <Today go={(next, place) => (setNewPlace(place), setTab(next as Tab))} />}
-            {!offer && tab === 'trip' && <Trip newPlace={newPlace} back={() => (setNewPlace(undefined), setTab('today'))} />}
-            {!offer && tab === 'notebook' && <Notebook />}
-            {!offer && tab === 'checklists' && <Checklists />}
-            {!offer && tab === 'setup' && <Setup />}
+            {welcome && <Welcome />}
+            {!welcome && !offer && tab === 'today' && <Today go={(next) => setTab(next as Tab)} />}
+            {!welcome && !offer && tab === 'trip' && <Trip back={() => setTab('today')} />}
+            {!welcome && !offer && tab === 'notebook' && <Notebook />}
+            {!welcome && !offer && tab === 'checklists' && <Checklists />}
+            {!welcome && !offer && tab === 'setup' && <Setup />}
           </main>
           </GoContext.Provider>
-          <nav className="tabs" aria-label={t('app.mainNav')}>
+          {!welcome && <nav className="tabs" aria-label={t('app.mainNav')}>
             {TABS.map((item) => {
               const n = item.id === 'notebook' ? pending : item.id === 'checklists' ? toReview : 0;
               return (
-                <button key={item.id} aria-current={tab === item.id || (item.id === 'today' && tab === 'trip') ? 'page' : undefined} onClick={() => (setNewPlace(undefined), setTab(item.id))}>
+                <button key={item.id} aria-current={tab === item.id || (item.id === 'today' && tab === 'trip') ? 'page' : undefined} onClick={() => setTab(item.id)}>
                   <span className={`ico ${n ? 'badge' : ''}`} data-n={n || undefined} aria-hidden>
                     {item.ico}
                   </span>
@@ -156,7 +164,7 @@ function Shell() {
                 </button>
               );
             })}
-          </nav>
+          </nav>}
         </div>
       </HintsContext.Provider>
     </TaxonomyProvider>

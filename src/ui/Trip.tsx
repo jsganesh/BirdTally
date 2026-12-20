@@ -1,12 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { db } from '../db';
-import { createTrip, downloadTaxonomy, requestPersistentStorage, updateSettings } from '../store';
-import { addRegionCode } from '../core/region';
+import { createTrip, downloadTaxonomy, endTrip, requestPersistentStorage, updateSettings } from '../store';
+import { localToday, tripStatus } from '../core/home';
 import { Hint } from './Hint';
 import { useOnline, useSettings } from './hooks';
 import { RegionKeyGuide } from './RegionKeyGuide';
-import { RegionPicker } from './RegionPicker';
+import { RegionList } from './RegionList';
+import { dayMonth } from './util';
 import { Check } from './SetupControls';
 import { copyLabel, useOfflineStatus } from './useOfflineStatus';
 import { useI18n } from '../i18n';
@@ -24,7 +25,7 @@ function languageName(code: string, lang: string): string {
 }
 
 /** Everything to do before a trip: which trip is active, its regions, and the offline downloads. */
-export function Trip({ newPlace, back }: { newPlace?: string; back: () => void }) {
+export function Trip({ back }: { back: () => void }) {
   const settings = useSettings();
   const { t, lang, locale } = useI18n();
   const online = useOnline();
@@ -33,10 +34,12 @@ export function Trip({ newPlace, back }: { newPlace?: string; back: () => void }
   const [extra, setExtra] = useState('');
   const [progress, setProgress] = useState('');
   const [busy, setBusy] = useState(false);
-  const [tripName, setTripName] = useState(newPlace ?? '');
-  const [tripCountries, setTripCountries] = useState('');
-  const status = useOfflineStatus(progress);
-  const { info, copy, native, persisted, geo, swReady, protectedNow, ready } = status;
+  const [tripName, setTripName] = useState('');
+  const [tripRegions, setTripRegions] = useState<string[]>([]);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const offline = useOfflineStatus(progress);
+  const { info, copy, native, persisted, geo, swReady, protectedNow, ready } = offline;
 
   useEffect(() => {
     if (settings && locales.length === 0) setLocales(settings.displayLocales.filter((l) => l !== 'en'));
@@ -44,12 +47,17 @@ export function Trip({ newPlace, back }: { newPlace?: string; back: () => void }
   }, [settings?.displayLocales.join()]);
 
   if (!settings) return null;
+  const live = trips.filter((trip) => !trip.deleted);
+  const active = live.find((trip) => trip.id === settings.activeTripId);
+  const when = active ? tripStatus(active, localToday()) : undefined;
+  const others = live; // every trip can be made active again
+  const regions = active ? active.countryCodes : settings.home?.regions ?? [];
 
   const download = async () => {
     setBusy(true);
     try {
       await downloadTaxonomy(locales, setProgress);
-      status.setPersisted(await requestPersistentStorage());
+      offline.setPersisted(await requestPersistentStorage());
     } catch (e) {
       setProgress(t('setup.downloadFailed', { error: (e as Error).message }));
     } finally {
@@ -61,48 +69,69 @@ export function Trip({ newPlace, back }: { newPlace?: string; back: () => void }
     <div className="screen">
       <button className="btn small" style={{ alignSelf: 'flex-start' }} onClick={back}>‹ {t('tabs.today')}</button>
       <h1>{t('tabs.trip')}</h1>
-      {newPlace && <div className="banner info" role="status">{t('trip.newPlace', { place: newPlace })}</div>}
+
+      {active && (
+        <section className="card stack">
+          <h2>{t('trip.active.title')}</h2>
+          <div>
+            <strong>{active.name}</strong>
+            <div className="muted small">
+              {[
+                when?.day && when.total ? t('trip.dayOf', { day: when.day, total: when.total }) : '',
+                active.startDate && active.endDate ? `${dayMonth(active.startDate, locale)} – ${dayMonth(active.endDate, locale)}` : '',
+                active.countryCodes.join(', ')
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </div>
+          </div>
+          <button className="btn small" style={{ alignSelf: 'flex-start' }} onClick={() => endTrip()}>{t('trip.end')}</button>
+        </section>
+      )}
 
       <section className="card stack">
-        <h2>{t('setup.trip.title')}</h2>
-        <Hint>{t('setup.trip.intro')}</Hint>
-        {trips.length > 0 && (
+        <h2>{t('trip.new.title')}</h2>
+        <Hint>{t('trip.new.hint')}</Hint>
+        <input className="text" aria-label={t('setup.trip.name')} placeholder={t('setup.trip.name.placeholder')} value={tripName} onChange={(e) => setTripName(e.target.value)} />
+        <div className="row">
+          <label className="field grow">
+            {t('trip.from')}
+            <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+          </label>
+          <label className="field grow">
+            {t('trip.to')}
+            <input type="date" min={startDate || undefined} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          </label>
+        </div>
+        <div style={{ fontWeight: 700 }}>{t('trip.regions')}</div>
+        <RegionList codes={tripRegions} onChange={setTripRegions} />
+        <Hint>{t('trip.regions.hint')}</Hint>
+        <button
+          className="btn primary big"
+          disabled={!tripName.trim()}
+          onClick={async () => {
+            await createTrip(tripName.trim(), tripRegions, { startDate: startDate || undefined, endDate: endDate && endDate >= startDate ? endDate : undefined });
+            setTripName('');
+            setTripRegions([]);
+            setStartDate('');
+            setEndDate('');
+          }}
+        >
+          {t('trip.start')}
+        </button>
+        {others.length > 0 && (
           <label className="field">
-            {t('setup.trip.active')}
+            {t('trip.switch')}
             <select value={settings.activeTripId ?? ''} onChange={(e) => updateSettings({ activeTripId: e.target.value || undefined })}>
               <option value="">{t('setup.trip.none')}</option>
-              {trips
-                .filter((trip) => !trip.deleted)
-                .map((trip) => (
-                  <option key={trip.id} value={trip.id}>
-                    {trip.name} ({trip.countryCodes.join(', ')})
-                  </option>
-                ))}
+              {others.map((trip) => (
+                <option key={trip.id} value={trip.id}>
+                  {trip.name} ({trip.countryCodes.join(', ')})
+                </option>
+              ))}
             </select>
           </label>
         )}
-        <RegionPicker onAdd={(code) => setTripCountries(addRegionCode(tripCountries, code))} />
-        <div className="row wrap">
-          <input className="text" style={{ flex: '1 1 100%' }} aria-label={t('setup.trip.name')} placeholder={t('setup.trip.name.placeholder')} value={tripName} onChange={(e) => setTripName(e.target.value)} />
-          <input className="text grow" aria-label={t('setup.trip.regions')} placeholder={t('setup.trip.regions.placeholder')} value={tripCountries} onChange={(e) => setTripCountries(e.target.value)} />
-          <button
-            className="btn small"
-            disabled={!tripName.trim()}
-            onClick={async () => {
-              await createTrip(
-                tripName.trim(),
-                tripCountries
-                  .split(/[ ,]+/)
-                  .map((c) => c.trim().toUpperCase())
-                  .filter((c) => /^[A-Z]{2}(-[A-Z0-9]{1,3})?$/.test(c))
-              );
-              setTripName('');
-              setTripCountries('');
-            }}
-          >
-            {t('setup.trip.create')}
-          </button>
-        </div>
       </section>
 
       <section className="card stack">
@@ -147,7 +176,7 @@ export function Trip({ newPlace, back }: { newPlace?: string; back: () => void }
       <details className="card">
         <summary style={{ fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' }}>{t('trip.regionalList')}</summary>
         <div style={{ marginTop: 12 }}>
-          <RegionKeyGuide trips={trips} />
+          <RegionKeyGuide regions={regions} tripKey={active?.id ?? 'home'} />
         </div>
       </details>
     </div>
