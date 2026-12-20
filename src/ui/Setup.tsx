@@ -22,7 +22,7 @@ import { HistoryCard } from './HistoryCard';
 import { useCopyStatus } from './NativeBanners';
 import { copyLabel } from './useOfflineStatus';
 import { importSummaryText, pickFile, saveFile, sha256, stamp } from './util';
-import { useI18n } from '../i18n';
+import { useI18n, type MessageKey } from '../i18n';
 
 export function Setup() {
   const settings = useSettings();
@@ -73,15 +73,18 @@ export function Setup() {
 
       <section className="card stack">
         <h2>{t('setup.backup.title')}</h2>
-        <Hint>
-          {t('setup.backup.intro')}
-        </Hint>
+        <ul className="muted small bullets">
+          {[1, 2, 3, 4].map((n) => <li key={n}>{t(`setup.backup.intro${n}` as MessageKey)}</li>)}
+        </ul>
         <div className="muted small">
           {t('setup.backup.last', { when: settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleString(locale) : t('setup.backup.never'), count: settings.entriesSinceBackup })}
         </div>
         {native && (
           <div className="muted small">
-            {copyLabel(copy, t, locale)}. {t('setup.backup.autoCopy')}
+            {copyLabel(copy, t, locale)}
+            <ul className="bullets">
+              {[1, 2, 3, 4].map((n) => <li key={n}>{t(`setup.backup.autoCopy${n}` as MessageKey)}</li>)}
+            </ul>
           </div>
         )}
         <div className="row wrap">
