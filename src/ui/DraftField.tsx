@@ -38,9 +38,24 @@ export function useDraft(stored: string, save: (v: string) => unknown) {
       draft.edit(e.target.value);
       rerender((n) => n + 1);
     },
-    onBlur: flush,
+    onBlur: () => {
+      flush();
+      settleViewport();
+    },
     flush
   };
+}
+
+/**
+ * On iPhone the page can stay shifted up after the keyboard closes, so the header sits too high. Once the keyboard
+ * is gone, put the view back if it is still offset.
+ */
+function settleViewport() {
+  setTimeout(() => {
+    const vv = window.visualViewport;
+    if (vv && (vv.offsetTop !== 0 || vv.pageTop !== window.scrollY)) window.scrollTo(0, window.scrollY);
+    if (vv && vv.offsetTop !== 0) window.scrollTo(0, 0);
+  }, 250);
 }
 
 type Own = { stored: string; onSave: (v: string) => unknown };
