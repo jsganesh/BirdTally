@@ -102,7 +102,7 @@ export function AddBar({ recent, regional, onPick }: { recent: string[]; regiona
               e.preventDefault();
               setChose(true);
               setSel((s) => Math.max(s - 1, 0));
-            } else if (e.key === 'Enter' && hits[sel]) {
+            } else if (e.key === 'Enter' && !e.nativeEvent.isComposing && hits[sel]) {
               e.preventDefault();
               if (!unsure) pick(hits[sel].taxon.code);
             } else if (e.key === 'Escape') setQ('');

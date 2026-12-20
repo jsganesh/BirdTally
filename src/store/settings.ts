@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
-import { tripStatus } from '../core/home';
+import { localToday, tripStatus } from '../core/home';
 import { cleanPlace } from '../core/place';
-import { newId, newMeta } from '../core/records';
+import { newId, newMeta, touch } from '../core/records';
 import type { GeoPoint, Sighting, Trip } from '../core/types';
 import { db, type SettingsRow } from '../db';
 
@@ -116,14 +116,37 @@ export async function locationPermission(): Promise<string> {
 
 // ---------- trips ----------
 
-export async function createTrip(name: string, countryCodes: string[], dates: { startDate?: string; endDate?: string } = {}): Promise<Trip> {
+export async function createTrip(
+  name: string,
+  countryCodes: string[],
+  dates: { startDate?: string; endDate?: string } = {},
+  today = localToday()
+): Promise<Trip> {
   const st = await getSettings();
   const t: Trip = { ...newMeta(st.deviceId), name, countryCodes, ...(dates.startDate ? { startDate: dates.startDate } : {}), ...(dates.endDate ? { endDate: dates.endDate } : {}) };
+  // A trip that starts later waits: entries made at home until then stay out of it.
+  const later = !!t.startDate && t.startDate > today;
   await db.transaction('rw', db.trips, db.settings, async () => {
     await db.trips.put(t);
-    await db.settings.update('main', { activeTripId: t.id });
+    await db.settings.update('main', later ? { tripDates: { ...st.tripDates, [t.id]: 'planned' } } : { activeTripId: t.id });
   });
   return t;
+}
+
+/** Change a trip's name, regions or dates. Its dates count afresh, so a trip moved later waits again. */
+export async function updateTrip(id: string, changes: { name: string; countryCodes: string[]; startDate?: string; endDate?: string }, today = localToday()) {
+  const st = await getSettings();
+  await db.transaction('rw', db.trips, db.settings, async () => {
+    const trip = await db.trips.get(id);
+    if (!trip) return;
+    await db.trips.put(touch(trip, { ...changes, startDate: changes.startDate || undefined, endDate: changes.endDate || undefined }, st.deviceId));
+    const later = !!changes.startDate && changes.startDate > today;
+    const tripDates = { ...st.tripDates };
+    delete tripDates[id];
+    if (later) tripDates[id] = 'planned';
+    await db.settings.update('main', { tripDates, ...(later && st.activeTripId === id ? { activeTripId: undefined } : {}) });
+  });
+  await settleTripDates(today);
 }
 
 /** Stop tagging new entries with the active trip. The trip and its entries stay. */
@@ -131,11 +154,29 @@ export async function endTrip() {
   await db.settings.update('main', { activeTripId: undefined });
 }
 
-/** A trip whose last day has passed ends by itself. Called when the app opens. */
-export async function endExpiredTrip(today: string) {
-  const st = await db.settings.get('main');
-  const trip = st?.activeTripId ? await db.trips.get(st.activeTripId) : undefined;
-  if (trip && tripStatus(trip, today).over) await endTrip();
+/**
+ * Let the dates start and end trips. Called when the app opens and when it comes back to the front. A trip that is
+ * over ends once; a planned trip starts on its first day once. Picking a trip again, or ending one, then stands.
+ */
+export async function settleTripDates(today: string) {
+  const st = await getSettings();
+  const marks = { ...st.tripDates };
+  let activeTripId = st.activeTripId;
+  const active = activeTripId ? await db.trips.get(activeTripId) : undefined;
+  if (active && marks[active.id] !== 'ended' && tripStatus(active, today).over) {
+    marks[active.id] = 'ended';
+    activeTripId = undefined;
+  }
+  if (!activeTripId) {
+    const planned = (await db.trips.toArray()).filter((t) => !t.deleted && marks[t.id] === 'planned' && t.startDate && t.startDate <= today && !tripStatus(t, today).over);
+    const next = planned.sort((a, b) => (a.startDate! < b.startDate! ? -1 : 1))[0];
+    if (next) {
+      marks[next.id] = 'started';
+      activeTripId = next.id;
+    }
+  }
+  if (activeTripId !== st.activeTripId || JSON.stringify(marks) !== JSON.stringify(st.tripDates ?? {}))
+    await db.settings.update('main', { activeTripId, tripDates: marks });
 }
 
 /** Set the home regions (replacing the list), and finish the welcome screens. */

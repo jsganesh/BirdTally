@@ -48,12 +48,14 @@ export function useDraft(stored: string, save: (v: string) => unknown) {
 
 /**
  * On iPhone the page can stay shifted up after the keyboard closes, so the header sits too high. Once the keyboard
- * is gone, put the view back if it is still offset.
+ * is gone, put the view back if it is still offset. When focus has moved on to another field the keyboard is still
+ * up, and the offset is expected: leave the view alone.
  */
 function settleViewport() {
   setTimeout(() => {
+    const el = document.activeElement;
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return;
     const vv = window.visualViewport;
-    if (vv && (vv.offsetTop !== 0 || vv.pageTop !== window.scrollY)) window.scrollTo(0, window.scrollY);
     if (vv && vv.offsetTop !== 0) window.scrollTo(0, 0);
   }, 250);
 }
@@ -74,7 +76,7 @@ export function DraftField(props: InputProps | AreaProps) {
       {...bind}
       onKeyDown={(e) => {
         (rest as InputHTMLAttributes<HTMLInputElement>).onKeyDown?.(e);
-        if (e.key === 'Enter' && !e.defaultPrevented) {
+        if (e.key === 'Enter' && !e.defaultPrevented && !e.nativeEvent.isComposing) {
           flush();
           e.currentTarget.blur();
         }

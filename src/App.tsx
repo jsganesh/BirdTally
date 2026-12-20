@@ -8,7 +8,7 @@ import type { MessageKey } from './i18n/en';
 import { Checklists } from './ui/Checklists';
 import { HintsContext } from './ui/Hint';
 import { hintsOn, shouldOfferHintsOff } from './core/hints';
-import { endExpiredTrip, recordAppUse, updateSettings } from './store/settings';
+import { recordAppUse, settleTripDates, updateSettings } from './store/settings';
 import { localToday } from './core/home';
 import { Welcome } from './ui/Welcome';
 import { HintsOffPage } from './ui/HintsOffPage';
@@ -68,7 +68,14 @@ function Shell() {
 
   const loaded = !!settings;
   useEffect(() => {
-    if (loaded) void endExpiredTrip(localToday());
+    if (!loaded) return;
+    const settle = () => {
+      if (document.visibilityState === 'visible') void settleTripDates(localToday());
+    };
+    settle();
+    // A phone left open over midnight, or brought back days later, starts and ends trips too.
+    document.addEventListener('visibilitychange', settle);
+    return () => document.removeEventListener('visibilitychange', settle);
   }, [loaded]);
   useEffect(() => {
     if (!loaded || offer !== null) return;

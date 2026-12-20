@@ -84,7 +84,12 @@ export function Setup() {
         {native && (
           <div className="muted small">
             {copyLabel(copy, t, locale)}
-            <HintList keys={4} prefix="setup.backup.autoCopy" t={t} />
+            <HintList keys={2} prefix="setup.backup.autoCopy" t={t} />
+            {/* The copy dies with the phone or the app: say so even with hints off. */}
+            <ul className="bullets">
+              <li>{t('setup.backup.autoCopy3')}</li>
+              <li>{t('setup.backup.autoCopy4')}</li>
+            </ul>
           </div>
         )}
         <div className="row wrap">
