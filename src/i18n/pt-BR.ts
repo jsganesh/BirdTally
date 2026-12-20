@@ -214,7 +214,7 @@ export const messages: Catalog<MessageKey> = {
   'key.title': 'Avisar sobre aves incomuns (opcional)',
   'key.savedKey': 'Chave do eBird salva. Ela vale para todas as viagens.',
   'key.change': 'Trocar chave',
-  'key.intro': "O BirdTally pergunta “tem certeza?” antes de você registrar uma ave nunca reportada na região da sua viagem. Precisa da sua própria chave gratuita do eBird, configurada uma vez com internet. A lista de espécies de cada viagem é então baixada sozinha.",
+  'key.intro': "O BirdTally confirma com você antes de registrar uma ave incomum para a região. Obtenha sua chave gratuita do eBird (instruções abaixo) para configurar este recurso opcional.",
   'key.field': 'Sua chave do eBird',
   'key.accepted': 'O eBird aceitou sua chave.',
   'key.checking': 'Verificando sua chave no eBird…',
