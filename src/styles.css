@@ -398,3 +398,5 @@ html[data-text='large'] .sheet-head { flex-wrap: wrap; }
 html[data-text='large'] .sheet-head > :first-child { flex: 1 1 100%; }
 
 .flash { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: var(--radius); transition: outline-color .3s; }
+
+.bullets { margin: 4px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
